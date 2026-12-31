@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FranciscoHop</title>
-<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com física clássica de Quake/Source e air strafe. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem três fases, editor para criar e compartilhar as suas, personagem com elmos alados e asas, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
+<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com física clássica de Quake/Source e air strafe. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem três fases, editor para criar e compartilhar as suas, personagem com elmos alados, asas e emotes, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3640">
 <meta name="mobile-web-app-capable" content="yes">
@@ -138,7 +138,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 /* No computador, a prévia fica parada à esquerda enquanto a lista rola à direita. */
 @media (min-width: 761px) {
   html:not(.toque) #painelBoneco { grid-template-columns: 236px minmax(0, 1fr); gap: 16px 20px; } html:not(.toque) #painelBoneco > * { grid-column: 2; }
-  html:not(.toque) #painelBoneco .topo-faca { display: contents; } html:not(.toque) #painelBoneco figure { position: sticky; top: 12px; grid-column: 1; grid-row: 1 / span 5; align-self: start; }
+  html:not(.toque) #painelBoneco .topo-faca { display: contents; } html:not(.toque) #painelBoneco figure { position: sticky; top: 12px; grid-column: 1; grid-row: 1 / span 6; align-self: start; }
   html:not(.toque) #painelBoneco .abas button { padding-inline: 11px; font-size: 16px; }
 }
 .opcoes.figuras > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
@@ -165,6 +165,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 /* --- aba Faca --- */
 .topo-faca { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
 #kPrevia { position: static; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--noite); }
+#bEmotes button[aria-pressed=true] { background: var(--coral); color: var(--coral-tinta); } #bEmotes kbd { margin-left: 8px; } #bEmotes + small, #bEmotes ~ small { display: block; margin-top: 6px; color: var(--suave); }
 #bPrevia { position: static; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: var(--noite); touch-action: pan-y; cursor: grab; } #bPrevia:active { cursor: grabbing; } #bPrevia:focus-visible { outline: 3px solid var(--ouro); }
 .topo-faca figure { margin: 0; }
 .topo-faca figcaption { font-size: 14px; color: var(--suave); margin-top: 4px; }
@@ -331,7 +332,9 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 #tFaca { right: calc(160px + var(--md)); bottom: calc(22px + var(--mb)); }
 #controles #tCheck { right: calc(34px + var(--md)); bottom: calc(158px + var(--mb)); }
 #tCamera { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } #controles #tCamera[aria-pressed=true] svg { fill: var(--ouro); }
-#tDescer { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); }
+#tDescer, #tEmote { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); }
+#tEmotes { position: absolute; left: calc(12px + var(--me)); right: calc(12px + var(--md)); bottom: calc(222px + var(--mb)); display: flex; justify-content: flex-end; gap: 8px; }
+#controles #tEmotes button { position: static; width: auto; height: 48px; padding: 0 14px; font-size: 15px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 #controles .apertado { filter: brightness(1.28); }
 #alavanca {
   position: absolute; left: calc(26px + var(--me)); bottom: calc(24px + var(--mb)); width: 132px; height: 132px; display: grid; place-items: center; opacity: .72; pointer-events: none;
@@ -360,11 +363,12 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 .toque .topo-faca figure { position: sticky; top: 0; z-index: 2; max-width: 330px; }
 .toque .topo-faca figcaption { display: none; }
 .toque #bPrevia { aspect-ratio: 5 / 4; } .toque #bConjuntos { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .toque #bConjuntos button { font-size: 12.5px; }
-@media (orientation: landscape) { .so-empe { display: none; } }
+@media (orientation: landscape) { .so-empe { display: none; } .toque #tEmotes { right: calc(164px + var(--md)); bottom: calc(156px + var(--mb)); } }
 @media (orientation: portrait) {
   .toque .placa.dir { top: 84px; right: 0; padding-right: 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); }
   .toque #velocidade { bottom: 196px; }
   .toque #tCamera { right: calc(34px + var(--md)); bottom: calc(222px + var(--mb)); }
+  .toque #tEmotes { bottom: calc(290px + var(--mb)); }
   /* Em terceira pessoa o personagem ocupa o meio: a velocidade vai para cima do analógico. */
   .toque.terceira #velocidade { left: calc(26px + var(--me)); right: auto; width: 132px; transform: none; bottom: 170px; }
   .toque.terceira #hVel { font-size: 46px; }
@@ -399,13 +403,13 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .ed-barra { left: calc(min(360px, 46%) + 8px); right: calc(8px + var(--md)); top: calc(8px + var(--mt)); gap: 4px; } .toque .ed-barra button { padding: 6px 10px; min-height: 38px; font-size: 13px; }
   .toque .ed-mapa { display: none; }
   .toque .oficina { grid-template-columns: 230px minmax(0, 1fr); gap: 12px 16px; }
-  .toque .oficina > * { grid-column: 2; } .toque .topo-faca figure { grid-column: 1; grid-row: 1 / span 9; align-self: start; } .toque #painelBoneco figure { grid-row-end: span 5; }
+  .toque .oficina > * { grid-column: 2; } .toque .topo-faca figure { grid-column: 1; grid-row: 1 / span 9; align-self: start; } .toque #painelBoneco figure { grid-row-end: span 6; }
   .toque .oficina .duas { grid-template-columns: minmax(0, 1fr); }
   .toque .janela.larga { width: min(100%, 700px); }
   .toque .gaveta > .facetas { padding: calc(12px + var(--mt)) calc(18px + var(--md)) calc(18px + var(--mb)) 44px; gap: 12px; } .toque .gaveta h2 { font-size: 26px; }
 }
-@media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } }
-@media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer { right: calc(222px + var(--md)); } }
+@media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer, #tEmote { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } .toque #tEmotes { bottom: calc(352px + var(--mb)); } }
+@media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer, #tEmote { right: calc(222px + var(--md)); } .toque #tEmotes { right: calc(98px + var(--md)); bottom: calc(152px + var(--mb)); } #controles #tEmotes button { padding-inline: 9px; } }
 @media (prefers-reduced-motion: reduce) { #clarao.mostra { animation: none; } }
 </style>
 </head>
@@ -430,6 +434,8 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   <button type="button" id="tCheck" data-toque="checkpoint" aria-label="Voltar ao checkpoint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2l4.6 6.4L12 21l-4.6-6.4z"/><path d="M3.2 10.8A9.2 9.2 0 0 1 18.4 5.4l1.9-2 .7 6.8-6.8-.6 2-2.1A6.3 6.3 0 0 0 6 11.4z"/></svg></button>
   <button type="button" id="tFaca" data-toque="faca" aria-label="Manobra com a faca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 10.2L20.8 2 22 5.6l-6.7 7z"/><path d="M10.2 11.2l2 1.4-7.6 9.6-2.4-1.9zM13.2 13.2l2.3-.8 3.4 9.4-2.9 1z"/></svg></button>
   <button type="button" id="tCamera" data-toque="camera" aria-label="Terceira pessoa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.2h11.8v9.6H2.5zM15.8 10.6l5.7-3.2v9.2l-5.7-3.2z"/></svg></button>
+  <button type="button" id="tEmote" data-toque="emotes" aria-label="Emotes" aria-expanded="false" aria-controls="tEmotes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 1.8h4.2v4.4h-4.2z"/><path d="M4.2 3.4l1.9-1 3.4 5h5.2l4.6-2.6 1.1 1.9-5.4 3.7v3.4l3.6 3.4-1.6 5-2.3-.7 1.1-3.6-4.2-3.1-3.3 7.6-2.2-1 3-7.6v-4.6z"/></svg></button>
+  <div id="tEmotes" role="group" aria-label="Emotes" hidden><button type="button" data-toque="billy">Billy Bounce</button><button type="button" data-toque="mortal">Mortal</button><button type="button" data-toque="breakdance">Breakdance</button></div>
   <button type="button" id="tDescer" data-toque="descer" hidden>Descer</button>
   <button type="button" id="tPular" data-toque="pular"><span id="tPularNome">Pular</span></button>
 </div>
@@ -492,6 +498,8 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
           <div id="bConjuntos" class="amostras" role="group" aria-label="Conjuntos prontos"></div>
         </div>
         <div id="bCamera"></div>
+        <fieldset class="so-cores"><legend>Emotes</legend><div id="bEmotes" class="linha"></div>
+          <small class="so-teclado">Durante o jogo, parado no chão, aperte 1, 2 ou 3.</small><small class="so-toque">Durante o jogo, parado no chão, toque no botão do dançarino.</small></fieldset>
         <div class="abas" role="tablist" aria-label="O que mudar no personagem">
           <button type="button" role="tab" id="abaBCorpo" aria-controls="bCorpo" aria-selected="true">Corpo</button>
           <button type="button" role="tab" id="abaBItens" aria-controls="bItens" aria-selected="false" tabindex="-1">Acessórios</button>
@@ -533,6 +541,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <span><kbd>T</kbd> reiniciar</span>
       <span><kbd>F</kbd> <kbd>Clique</kbd> girar o canivete</span>
       <span><kbd>F3</kbd> terceira pessoa</span>
+      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> emotes</span>
       <span><kbd>Esc</kbd> pausar</span>
       <span id="tAdmin" hidden><kbd>,</kbd> ou <kbd>.</kbd> painel de admin</span>
     </p>
@@ -1800,6 +1809,13 @@ const som = {
   lamina(forca = 1) {
     this.sopro(5200, 3600, 0.045, 0.2 * forca, 2.2);
     [2350, 3710, 5230].forEach((f, i) => this.tom(f, f * 0.985, 0.09 - i * 0.02, 0.045 * forca, 'sine'));
+  },
+  /* Uma das 16 notas do compasso que acompanha os emotes. */
+  batida({ bumbo, palma, prato, baixo }, i, atraso) {
+    if (bumbo[i] === 'x') this.tom(150, 46, 0.17, 0.34, 'sine', atraso);
+    if (palma[i] === 'x') { this.sopro(1900, 1300, 0.12, 0.2, 0.9, atraso); this.tom(215, 165, 0.07, 0.07, 'triangle', atraso); }
+    if (prato[i] === 'x') this.sopro(9000, 7600, 0.035, 0.06, 1.6, atraso);
+    for (const [n, f] of baixo) if (n === i) { this.tom(f, f * 0.99, 0.27, 0.2, 'triangle', atraso); this.tom(f * 2, f * 1.98, 0.16, 0.05, 'square', atraso); }
   },
   golpe() { this.sopro(700, 3000, 0.16, 0.2, 1.4); },
   clique() { this.tom(620, 880, 0.06, 0.09, 'triangle'); },
@@ -3123,11 +3139,15 @@ const PARTES_DO_BONECO = {
   },
   coxa(m, a, s, p) { tora(m, s, [[1.5, 4, 4.4], [-3, 4.2, 4.5], [-15, 3.3, 3.5]], cor(p.calca)); },
   canela(m, a, s, p) {
-    const calca = cor(p.calca), tenis = cor(p.tenis), sola = cor(mesclarHex(p.tenis, '#0c3640', 0.6));
+    const calca = cor(p.calca);
     tora(m, s, [[0.8, 3.3, 3.5], [-6, 3.2, 3.4], [-11.5, 2.7, 2.9]], calca);
     tora(m, s, [[-11, 2.4, 2.5], [-13, 2.4, 2.5]], cor(p.pele));
-    tora(m, s, [[-12.4, 3, 3.3, 0, 0.2], [-14, 3.3, 5, 0, -1.4], [-15.4, 3.4, 5.6, 0, -2]], tenis);
-    tora(m, s, [[-15.4, 3.6, 5.9, 0, -2], [-16.6, 3.5, 5.8, 0, -2]], sola);
+  },
+  /* O pé gira no tornozelo, 13 abaixo do joelho. Só os emotes mexem nele. */
+  pe(m, a, s, p) {
+    const tenis = cor(p.tenis), sola = cor(mesclarHex(p.tenis, '#0c3640', 0.6));
+    tora(m, s, [[0.6, 3, 3.3, 0, 0.2], [-1, 3.3, 5, 0, -1.4], [-2.4, 3.4, 5.6, 0, -2]], tenis);
+    tora(m, s, [[-2.4, 3.6, 5.9, 0, -2], [-3.6, 3.5, 5.8, 0, -2]], sola);
   },
   /* Os dois ossos escuros de ponta acesa. São menores que uma perna e o resto do espaço fica vazio, mas
      a perna continua valendo inteira para o jogo: altura, passo e colisão não mudam.
@@ -3165,11 +3185,14 @@ const PARTES_DO_BONECO = {
     tora(m, s, [[-1.2, 1.6, 1.6], [-2.6, 2.5, 2.1], [-3.8, 1.8, 1.6]], osso);
     for (const x of [-1.15, 1.15]) tora(m, s, [[-3.4, 0.75, 0.8, x], [-8, 0.55, 0.65, x * 1.15], [-12.4, 0.75, 0.8, x * 0.9]], osso);
     lasca(a, s, [0, -4.4, 0], [0, -11.6, 0], 0.75, brilho, 0.4);
-    tora(m, s, [[-12, 1.7, 1.7], [-13.4, 2.2, 2.3], [-14.6, 1.6, 1.8]], escuro);
-    prisma(m, s, [0, -14.2, 1.4], [0, -16.2, 3.4], 1.2, 0.9, 5, osso);
+  },
+  peDeOsso(m, a, s, p) {
+    const osso = cor(p.osso), escuro = cor(mesclarHex(p.osso, '#2a3140', 0.45));
+    tora(m, s, [[1, 1.7, 1.7], [-0.4, 2.2, 2.3], [-1.6, 1.6, 1.8]], escuro);
+    prisma(m, s, [0, -1.2, 1.4], [0, -3.2, 3.4], 1.2, 0.9, 5, osso);
     for (const x of [-1, 0, 1]) { // três garras
-      prisma(m, s, [x * 1.1, -14.2, -1], [x * 2.6, -15.4, -5], 0.9, 0.75, 5, osso);
-      prisma(m, s, [x * 2.6, -15.4, -5], [x * 3.1, -16.4, -7.6], 0.75, 0.15, 5, escuro);
+      prisma(m, s, [x * 1.1, -1.2, -1], [x * 2.6, -2.4, -5], 0.9, 0.75, 5, osso);
+      prisma(m, s, [x * 2.6, -2.4, -5], [x * 3.1, -3.4, -7.6], 0.75, 0.15, 5, escuro);
     }
   },
 
@@ -3384,10 +3407,10 @@ function criarBoneco() {
   const labaredas = criarLabaredas();
   fogo.add(labaredas.malha);
   const lados = [1, -1].map(l => { // direita, esquerda
-    const braco = osso(tronco, l * 13.4, 17.6, 0), antebraco = osso(braco, 0, -10.6, 0), mao = new THREE.Group(), coxa = osso(quadril, l * 4.4, -1.4, 0), canela = osso(coxa, 0, -15, 0), asa = osso(tronco, l * 2.6, 13.5, 6);
+    const braco = osso(tronco, l * 13.4, 17.6, 0), antebraco = osso(braco, 0, -10.6, 0), mao = new THREE.Group(), coxa = osso(quadril, l * 4.4, -1.4, 0), canela = osso(coxa, 0, -15, 0), pe = osso(canela, 0, -13, 0), asa = osso(tronco, l * 2.6, 13.5, 6);
     mao.position.set(0, -10.6, 0); antebraco.add(mao);
     braco.rotation.order = 'ZXY'; asa.rotation.order = 'YZX';
-    return { l, braco, antebraco, mao, coxa, canela, asa };
+    return { l, braco, antebraco, mao, coxa, canela, pe, asa };
   });
 
   function refazer(o, peca, p, semente) {
@@ -3411,10 +3434,10 @@ function criarBoneco() {
     solto = p.cabeca === 'sem'; ergue = p.cabeca === 'abobora' && p.elmo !== 'nenhum' ? 2.4 : 0; // para não tampar os olhos da abóbora
     for (const d of lados) {
       const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
-      const perna = { normal: ['coxa', 'canela'], curta: d.l > 0 ? ['ossoGrande', 'pontaDoOssoGrande'] : ['ossoPequeno'], espectral: ['coxaDeOsso', 'canelaDeOsso'], sem: [] }[p['perna' + L]];
+      const perna = { normal: ['coxa', 'canela', 'pe'], curta: d.l > 0 ? ['ossoGrande', 'pontaDoOssoGrande'] : ['ossoPequeno'], espectral: ['coxaDeOsso', 'canelaDeOsso', 'peDeOsso'], sem: [] }[p['perna' + L]];
       refazer(d.braco, braco[0], p, 5); refazer(d.antebraco, braco[1], p, 6);
       d.canela.position.set(...(perna[0] === 'ossoGrande' ? JOELHO_DE_OSSO : [0, -15]), 0);
-      refazer(d.coxa, perna[0], p, 7); refazer(d.canela, perna[1], p, 8);
+      refazer(d.coxa, perna[0], p, 7); refazer(d.canela, perna[1], p, 8); refazer(d.pe, perna[2], p, 13);
       refazer(d.asa, p.asas === 'nenhuma' ? null : 'asa', p, 9);
       d.asa.scale.set(d.l * p.asaTam / 100, p.asaTam / 100, p.asaTam / 100);
     }
@@ -3425,9 +3448,11 @@ function criarBoneco() {
   const juntas = { coxaD: 0, coxaE: 0, canelaD: -0.1, canelaE: -0.1, bracoD: 0, bracoE: 0, abreD: 0.1, abreE: 0.1, dobraD: 0.2, dobraE: 0.2, inclina: 0, tomba: 0, quadrilY: 0, deitar: 0, olha: 0, asaFecha: 0.7, asaSobe: 0, pano: -0.06 };
   let passada = 0, relogio = 0, frente = 1, velYAntes = 0, batida = 9, mola = 0, velMola = 0;
 
-  /* `e`: { vel, velY, noChao, desvio (rumo do movimento menos o olhar), giro, pitch, impacto, voando, festa, comFaca, mao } */
+  /* `e`: { vel, velY, noChao, desvio (rumo do movimento menos o olhar), giro, pitch, impacto, voando, festa, comFaca, mao, emote } */
   function animar(dt, e) {
     relogio += dt; batida += dt;
+    const vez = e.emote ? e.emote.vez : 0;
+    if (vez !== vezAntes) { vezAntes = vez; deixa = 1; ossos.forEach((o, i) => retrato[i].copy(o.quaternion)); retratoY.copy(quadril.position); } // entra e sai do emote a partir da pose que estava na tela
     const correndo = limitar(e.vel / 250, 0, 1), rapido = suave(200, 950, e.vel), alvo = {}, seno = Math.sin(passada), cosseno = Math.cos(passada);
     const deCostas = Math.abs(e.desvio) > 1.9, desvio = deCostas ? e.desvio - Math.sign(e.desvio) * PI : e.desvio;
     if (velYAntes < 60 && e.velY > 150 && !e.voando) { frente = -frente; batida = 0; } // novo pulo: troca a perna da frente e bate as asas
@@ -3468,7 +3493,7 @@ function criarBoneco() {
     for (const j in juntas) if (j in alvo) juntas[j] += (alvo[j] - juntas[j]) * (j.startsWith('asa') ? kAsa : k);
 
     const q = juntas;
-    quadril.position.y = ALTURA_QUADRIL + Math.max(-9, mola) + (e.noChao ? -Math.abs(seno) * correndo * 1.4 : 0);
+    quadril.position.set(0, 0, 0).y = ALTURA_QUADRIL + Math.max(-9, mola) + (e.noChao ? -Math.abs(seno) * correndo * 1.4 : 0);
     quadril.rotation.set(q.deitar, q.quadrilY, 0);
     tronco.rotation.set(q.inclina, -q.quadrilY * 0.85, q.tomba);
     cabeca.rotation.set(q.olha, -q.quadrilY * 0.15, -q.tomba * 0.7);
@@ -3484,13 +3509,60 @@ function criarBoneco() {
     const agacha = Math.acos(limitar(1 - Math.max(0, -mola) / 30, 0.5, 1));
     for (const d of lados) {
       const L = d.l > 0 ? 'D' : 'E';
-      d.coxa.rotation.x = q['coxa' + L] + agacha; d.canela.rotation.x = q['canela' + L] - agacha * 2;
+      d.coxa.rotation.x = q['coxa' + L] + agacha; d.canela.rotation.x = q['canela' + L] - agacha * 2; d.pe.rotation.x = 0;
       d.braco.rotation.set(q['braco' + L], 0, d.l * q['abre' + L]); d.antebraco.rotation.x = q['dobra' + L];
       d.asa.rotation.set(0, -d.l * q.asaFecha, d.l * q.asaSobe);
       if (tipoDeAsa === 'fogo') { const c = 1 + Math.sin(relogio * 17 + d.l) * 0.035 + Math.sin(relogio * 29) * 0.025; d.asa.aceso.scale.set(c, 2 - c + 0.02, 1); }
       else if (tipoDeAsa === 'cristal') { d.asa.aceso.scale.setScalar(1); d.asa.aceso.position.y = Math.sin(relogio * 2 + 1) * 1.2; }
       else { d.asa.aceso.scale.setScalar(1); d.asa.aceso.position.y = 0; }
     }
+    if (e.emote) posar(poseDoEmote(e.emote));
+    if (deixa > 0) {
+      deixa = Math.max(0, deixa - dt / 0.24);
+      const k = suave(0, 1, deixa);
+      ossos.forEach((o, i) => o.quaternion.slerp(retrato[i], k)); quadril.position.lerp(retratoY, k);
+    }
+  }
+
+  /* --- emotes: a pose diz onde ficam quadril, mãos e pés, medidos a partir do chão sob o personagem; joelhos e
+     cotovelos saem da conta. Assim o pé e a mão de apoio não escorregam. O formato está em EMOTES. --- */
+  const ossos = [quadril, tronco, cabeca, ...lados.flatMap(d => [d.braco, d.antebraco, d.coxa, d.canela, d.pe])], retrato = ossos.map(() => new THREE.Quaternion()), retratoY = new THREE.Vector3();
+  let vezAntes = 0, deixa = 0;
+  const [vRumo, vPolo, vEixo, vY, vZ, vJunta, vAlvo, vDobra, vCima, vBaixo] = Array.from({ length: 10 }, () => new THREE.Vector3()), base = new THREE.Matrix4(), euler = new THREE.Euler();
+  const [qTronco, qCima, qBaixo, qPe, qAux] = Array.from({ length: 5 }, () => new THREE.Quaternion());
+  const girado = (q, x, y, z, ordem = 'YXZ') => q.setFromEuler(euler.set(x, y, z, ordem));
+  const aoLongo = (q, rumo) => { vY.copy(rumo).negate(); vZ.crossVectors(vEixo, vY); return q.setFromRotationMatrix(base.makeBasis(vEixo, vY, vZ)); };
+  /* Leva a ponta de um membro de dois ossos (a, b) até `alvo`, dobrando para o lado de `dobra`. */
+  function alcancar(cima, baixo, qPai, junta, alvo, dobra, a, b, sinal) {
+    vRumo.subVectors(alvo, junta);
+    const longe = limitar(vRumo.length(), Math.abs(a - b) + 0.5, a + b - 0.02), x = (a * a - b * b + longe * longe) / (2 * longe), y = Math.sqrt(Math.max(0, a * a - x * x));
+    vRumo.normalize();
+    vPolo.copy(dobra).addScaledVector(vRumo, -dobra.dot(vRumo));
+    if (vPolo.lengthSq() < 1e-6) vPolo.set(vRumo.y, vRumo.z, vRumo.x).addScaledVector(vRumo, -(vRumo.x * vRumo.y + vRumo.y * vRumo.z + vRumo.z * vRumo.x));
+    vPolo.normalize();
+    vEixo.crossVectors(vRumo, vPolo).multiplyScalar(-sinal).normalize(); // o eixo da dobradiça
+    aoLongo(qCima, vCima.copy(vRumo).multiplyScalar(x / a).addScaledVector(vPolo, y / a));
+    aoLongo(qBaixo, vBaixo.copy(vRumo).multiplyScalar((longe - x) / b).addScaledVector(vPolo, -y / b));
+    cima.quaternion.copy(qPai).invert().multiply(qCima); baixo.quaternion.copy(qCima).invert().multiply(qBaixo);
+  }
+  function posar(p) {
+    const [x, y, z, rx, ry, rz] = p.quadril;
+    quadril.position.set(x, y, z); girado(quadril.quaternion, rx, ry, rz); girado(tronco.quaternion, ...p.tronco); girado(cabeca.quaternion, ...p.cabeca);
+    qTronco.multiplyQuaternions(quadril.quaternion, tronco.quaternion);
+    for (const d of lados) {
+      const L = d.l > 0 ? 'D' : 'E', pe = p['pe' + L], mao = p['mao' + L];
+      vJunta.copy(d.coxa.position).applyQuaternion(quadril.quaternion).add(quadril.position);
+      alcancar(d.coxa, d.canela, quadril.quaternion, vJunta, vAlvo.fromArray(pe), vDobra.fromArray(pe, 3), 15, 13, -1);
+      girado(qPe, pe[7], pe[6], 0); qAux.copy(qBaixo).multiply(girado(d.pe.quaternion, pe[7], 0, 0)); // no chão, a sola fica plana; no ar, o pé segue a canela
+      d.pe.quaternion.copy(qBaixo).invert().multiply(qPe.slerp(qAux, pe[8]));
+      vJunta.copy(d.braco.position).applyQuaternion(qTronco).add(vCima.copy(tronco.position).applyQuaternion(quadril.quaternion)).add(quadril.position);
+      alcancar(d.braco, d.antebraco, qTronco, vJunta, vAlvo.fromArray(mao), vDobra.fromArray(mao, 3), 10.6, 10.6, 1);
+    }
+    // Capa e cachecol pendem para o chão; deitado de costas, ficam rentes ao corpo e as asas se abrem por baixo.
+    const cai = vAlvo.set(0, -1, 0).applyQuaternion(qAux.copy(qTronco).invert()), deCostas = Math.max(0, cai.z);
+    panos.rotation.x = limitar(-Math.atan2(cai.z, -cai.y) * (1 - deCostas * deCostas), -2.6, -0.06);
+    for (const d of lados) d.asa.rotation.y = -d.l * misturar(0.9, 0, suave(0.4, 0.95, deCostas));
+    if (labaredas.malha.visible) fogo.quaternion.identity().rotateTowards(qAux.multiplyQuaternions(qTronco, cabeca.quaternion).invert(), 0.9);
   }
 
   /* Põe a faca na mão, sempre em pé e um pouco para fora, qualquer que seja a pose do braço. */
@@ -3502,7 +3574,7 @@ function criarBoneco() {
     objeto.quaternion.copy(giroDaMao).multiply(giroDaMao.setFromEuler(inclinado.set(-0.3, l * -0.25, l * -0.5, 'YXZ')));
   }
   /* Em que parte do corpo ou acessório o raio bate primeiro? Devolve o nome da opção. */
-  const donos = [[cabeca, 'cabeca'], [cabelo, 'cabeca'], [elmo, 'elmo'], [alto, 'acessorios'], [fogo, 'acessorios'], [panos, 'acessorios'], [tronco, 'tronco'], ...lados.flatMap(d => { const L = d.l > 0 ? 'D' : 'E'; return [[d.braco, 'braco' + L], [d.antebraco, 'braco' + L], [d.coxa, 'perna' + L], [d.canela, 'perna' + L], [d.asa, 'asas']]; })];
+  const donos = [[cabeca, 'cabeca'], [cabelo, 'cabeca'], [elmo, 'elmo'], [alto, 'acessorios'], [fogo, 'acessorios'], [panos, 'acessorios'], [tronco, 'tronco'], ...lados.flatMap(d => { const L = d.l > 0 ? 'D' : 'E'; return [[d.braco, 'braco' + L], [d.antebraco, 'braco' + L], [d.coxa, 'perna' + L], [d.canela, 'perna' + L], [d.pe, 'perna' + L], [d.asa, 'asas']]; })];
   function parteEm(raio) {
     raiz.updateMatrixWorld(true);
     const malhas = donos.flatMap(([o, nome]) => [o.fosco, o.aceso].filter(m => m.visible).map(m => { m.userData.parte = nome; return m; }));
@@ -3513,7 +3585,206 @@ function criarBoneco() {
 }
 
 /* ==========================================================================
-   15. INTERFACE
+   15. EMOTES
+   Danças e acrobacias do personagem, feitas do zero para este jogo. É só aparência:
+   a caixa de colisão fica parada no lugar.
+
+   Uma pose diz onde estão o quadril, as mãos e os pés, a partir do chão sob o personagem
+   (x para a direita dele, y para cima, z para trás):
+     quadril [x, y, z, giro x, giro y, giro z]    tronco e cabeca [giro x, giro y, giro z]
+     peD, peE [x, y, z do tornozelo; para onde o joelho aponta (3); rumo, inclinação; 0 no chão a 1 solto]
+     maoD, maoE [x, y, z; para onde o cotovelo aponta (3)]
+   ========================================================================== */
+const posesDeEmote = (() => {
+  const SOLA = 3.6, v = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler();
+  const giro = (q, [x, y, z]) => q.setFromEuler(e.set(x, y, z, 'YXZ'));
+  const vetores = (a, b, k) => a.map((n, i) => misturar(n, b[i], k));
+  const juntar = (a, b, k) => k <= 0 ? a : k >= 1 ? b : Object.fromEntries(Object.keys(a).map(n => [n, vetores(a[n], b[n], k)]));
+  /* A pose inteira girada em torno do ponto onde o personagem está. */
+  function virar(p, a) {
+    const c = Math.cos(a), s = Math.sin(a), r = { ...p, quadril: p.quadril.slice() };
+    r.quadril[4] += a;
+    for (const n of ['quadril', 'peD', 'peE', 'maoD', 'maoE']) {
+      const o = r[n] = r[n].slice();
+      for (const i of n === 'quadril' ? [0] : [0, 3]) [o[i], o[i + 2]] = [o[i] * c + o[i + 2] * s, o[i + 2] * c - o[i] * s];
+      if (n.startsWith('pe')) o[6] += a;
+    }
+    return r;
+  }
+  /* Valor no instante t entre marcos [instante, valores]. */
+  const marcos = (t, lista) => {
+    let i = 0;
+    while (i < lista.length - 2 && t >= lista[i + 1][0]) i++;
+    return vetores(lista[i][1], lista[i + 1][1], suave(lista[i][0], lista[i + 1][0], t));
+  };
+  /* Altura do tornozelo para a sola tocar o chão com o calcanhar erguido em `a` (ponta do pé apoiada). */
+  const naPonta = a => SOLA * Math.cos(a) + 7.8 * Math.sin(a);
+  /* Do corpo para o chão: pontos medidos a partir do quadril e do tronco. */
+  const doQuadril = (quadril, p) => { giro(q1, quadril.slice(3)); v.set(...p).applyQuaternion(q1); return [v.x + quadril[0], v.y + quadril[1], v.z + quadril[2]]; };
+  const doTronco = (quadril, tronco, p) => {
+    giro(q1, quadril.slice(3)); giro(q2, tronco);
+    v.set(...p).applyQuaternion(q2); v.y += 0.6; v.applyQuaternion(q1);
+    return [v.x + quadril[0], v.y + quadril[1], v.z + quadril[2]];
+  };
+  const rumoDoCorpo = (quadril, p) => { v.set(...p).applyQuaternion(giro(q1, quadril.slice(3))); return [v.x, v.y, v.z]; };
+  const peSolto = (quadril, p, joelho, ponta = -0.5) => [...doQuadril(quadril, p), ...rumoDoCorpo(quadril, joelho), 0, ponta, 1];
+  const mao = (quadril, tronco, p, cotovelo) => [...doTronco(quadril, tronco, p), ...rumoDoCorpo(quadril, cotovelo)];
+
+  /* --- Billy Bounce: quique no lugar, um chute por batida e os braços balançando contra a perna --- */
+  function billy(b) {
+    const k = Math.floor(b), f = b - k, apoio = k % 2 ? -1 : 1, sobe = Math.sin(PI * f), chute = Math.sin(PI * limitar((f - 0.04) / 0.92, 0, 1));
+    const peso = apoio * misturar(-1, 1, suave(0, 0.62, f)), janela = (de, ate) => suave(de - 0.35, de + 0.35, b) * (1 - suave(ate - 0.35, ate + 0.35, b));
+    const roda = janela(8, 12), alto = janela(12, 15.65), volta = PI2 * suave(8, 12, b); // gira os braços dando uma volta; depois, braços no alto
+    const quadril = [peso * 3, 28.8 + sobe * 3 - roda * 1.6, 0.8, 0.05, peso * 0.16, -peso * 0.09], tronco = [-0.24 + 0.2 * sobe + roda * -0.1 + alto * 0.24, peso * 0.36, -peso * 0.17];
+    const pose = { quadril, tronco, cabeca: [0.16 - 0.14 * sobe, -peso * 0.3, peso * 0.1] };
+    for (const l of [1, -1]) {
+      const L = l > 0 ? 'D' : 'E', noChao = l === apoio, ergue = 0.32 + 0.12 * sobe;
+      pose['pe' + L] = [...(noChao ? [l * 6.2, naPonta(ergue) + sobe * 0.9, 1.5] : [l * (6.2 + 7.5 * chute), naPonta(0.4) + 12 * chute, 1.5 - (13 - 4 * alto) * chute]),
+        l * 0.45, 0, -1, -l * (0.3 + 0.25 * chute * !noChao), noChao ? -ergue : misturar(-0.4, 0.25, chute), 0];
+      const a = b * PI2 + (l > 0 ? 0 : PI);
+      const solto = [l * 8.5 + 11.5 * peso, 2.5 + 8.5 * peso * peso, -10.5 - 1.5 * sobe], rolando = [l * 3.2, 11 + 4.6 * Math.sin(a), -12.5 + 4.6 * Math.cos(a)], erguido = [l * 19 + 6 * peso, 31 + 4 * sobe, -5];
+      pose['mao' + L] = mao(quadril, tronco, vetores(vetores(solto, rolando, roda), erguido, alto), vetores([l, -0.1, 0.5], [l, 0.1 - 0.6 * alto, 0.1], Math.max(roda, alto)));
+    }
+    return virar(pose, volta);
+  }
+
+  /* --- mortal para trás: agacha, salta, gira encolhido e cai de pé. Em movimento é só o giro, e `noAr` diz quanto
+     ele sobe além do pulo do jogador --- */
+  function mortal(t, noAr) {
+    const SAI = noAr ? 0 : 0.36, CAI = noAr ? 0.7 : 1, voo = limitar((t - SAI) / (CAI - SAI), 0, 1), altura = (noAr || 43) * 4 * voo * (1 - voo), gira = PI2 * misturar(voo, suave(0, 1, voo), 0.7);
+    const encolhe = suave(0.08, 0.34, voo) * (1 - suave(0.64, 0.93, voo));
+    const [agacha, curva] = noAr ? [0, 0] : marcos(t, [[0, [0, 0]], [0.22, [1, 1]], [SAI, [-0.05, -0.35]], [0.5, [0, 0]], [CAI - 0.05, [0.05, 0.1]], [CAI + 0.13, [0.95, 0.85]], [CAI + 0.42, [0, -0.12]], [CAI + 0.8, [0, 0]]]);
+    const y = 32.6 - 11.5 * agacha, EIXO = 8, quadril = [0, y + EIXO + altura - EIXO * Math.cos(gira), -EIXO * Math.sin(gira) + 4.5 * Math.max(0, agacha), gira - 0.12 * agacha, 0, 0];
+    const tronco = [-0.62 * curva - 0.75 * encolhe, 0, 0], pose = { quadril, tronco, cabeca: [0.42 * Math.max(0, curva) - 0.3 * encolhe + 0.25 * suave(0.7, 0.95, voo) * (voo < 1), 0, 0] };
+    const noChao = noAr ? 0 : 1 - suave(0, 0.1, voo) + suave(0.93, 1, voo);
+    for (const l of [1, -1]) {
+      const L = l > 0 ? 'D' : 'E', solto = peSolto(quadril, vetores([l * 4.8, -29, 0], [l * 5.4, -9.5, -12.5], encolhe), [l * 0.25, 0, -1], -0.7), naPista = [l * 6, SOLA, 0, l * 0.35, 0, -1, -l * 0.2, 0, 0];
+      pose['pe' + L] = vetores(solto, naPista, noChao);
+      const [mx, my, mz] = noAr ? vetores([l * 19, 12, -5], [l * 8.5, 0.5, -13.5], encolhe)
+        : marcos(t, [[0, [l * 15.5, -2.8, -1.5]], [0.22, [l * 17, 3, 13]], [SAI + 0.01, [l * 11, 37, -4]], [0.57, [l * 8.5, 0.5, -13.5]], [0.77, [l * 8.5, 0.5, -13.5]], [CAI, [l * 27, 14, -9]], [CAI + 0.13, [l * 22, 8, -14]], [CAI + 0.4, [l * 27.5, 31, -2]], [CAI + 0.6, [l * 27.5, 31, -2]], [CAI + 0.8, [l * 15.5, -2.8, -1.5]]]);
+      pose['mao' + L] = mao(quadril, tronco, [mx, my, mz], [l * 0.7, -0.2, 1]);
+    }
+    return pose;
+  }
+
+  /* --- breakdance: passos em pé, perna varrendo o chão, giro de costas e parada de mão --- */
+  function emPe(b) {
+    const k = Math.floor(b), f = b - k, l0 = k % 2 ? -1 : 1, abre = Math.sin(PI * limitar(f / 0.9, 0, 1)), sobe = Math.sin(PI * f), torce = l0 * abre;
+    const quadril = [-torce * 1.5, 29 + 2.6 * sobe, 1.5 - 2 * abre, 0, torce * 0.38, 0], tronco = [-0.24 + 0.2 * abre, torce * 0.22, 0], pose = { quadril, tronco, cabeca: [0.12, -torce * 0.4, 0] };
+    for (const l of [1, -1]) {
+      const L = l > 0 ? 'D' : 'E', cruza = l === l0 ? abre : 0, recua = l === l0 ? 0 : abre, ergue = 0.15 + 0.35 * recua;
+      pose['pe' + L] = [l * 6.5 - l * 11 * cruza, naPonta(ergue) + (l === l0 ? 5 * Math.sin(PI2 * Math.min(f, 0.5)) + 4 * Math.sin(PI * limitar((f - 0.55) / 0.45, 0, 1)) : 0), 1 - 13 * cruza + 5 * recua, l * 0.4, 0, -1, -l * 0.25, -ergue, 0];
+      pose['mao' + L] = mao(quadril, tronco, vetores([-l * 5, 12 + l * 2, -11.5], [l * 31, 21, -4], abre), [l, -0.4, 0.4]);
+    }
+    return pose;
+  }
+  /* Agachado sobre um pé e as duas mãos; a outra perna dá a volta rente ao chão e o resto pula por cima dela. */
+  function varrendo(b) {
+    const a = b * PI, passa = c => Math.max(0, Math.cos(a - c)) ** 5; // o quanto a perna está passando pela direção c (0 = frente, + = direita)
+    const quadril = [2.5 - 2 * Math.sin(a), 15.5 + 2.5 * passa(1.9), 7, 0, -0.28 * Math.sin(a), 0.12 * Math.sin(a)], tronco = [-1.12 + 0.24 * passa(0), 0.2 * Math.sin(a), 0];
+    const pose = { quadril, tronco, cabeca: [0.62, 0.2 * Math.sin(a), 0] };
+    pose.peD = [6.5, naPonta(0.75) + 6.5 * passa(1.9), 4.5, 0.75, 0.2, -1, -0.45, -0.75, 0];
+    const raio = 26.5;
+    pose.peE = [quadril[0] - 3 + raio * Math.sin(a), 4.2, quadril[2] - 0.5 - raio * Math.cos(a), 0, 1, 0, -a, 0.9, 0];
+    for (const l of [1, -1]) pose['mao' + (l > 0 ? 'D' : 'E')] = [l * 11.5, 1.9 + 12 * passa(l * 0.42), -12.5 + 3 * passa(l * 0.42), l, 0.2, 0.7];
+    return pose;
+  }
+  /* Põe no chão o ponto `p` das costas, sob o personagem. */
+  function apoiarCostas(quadril, tronco, p) {
+    const [x, y, z] = doTronco([0, 0, 0, ...quadril.slice(3)], tronco, p);
+    quadril[0] = -x; quadril[1] = 0.6 - y; quadril[2] = -z;
+  }
+  /* De costas no chão: pernas abertas girando e, encolhido, mais depressa. */
+  function deCostas(b) {
+    const encolhe = suave(1.9, 2.6, b), volta = PI2 * (misturar(0, 1.5, limitar(b / 2.2, 0, 1)) + 2.5 * suave(1.6, 4.1, b)), inclina = PI / 2 + 0.34;
+    const quadril = [0, 0, 0, inclina, volta, 0], tronco = [-0.12 - 0.2 * encolhe, 0, 0];
+    apoiarCostas(quadril, tronco, [0, 13, 6]);
+    const pose = { quadril, tronco, cabeca: [-0.74, 0, 0] };
+    for (const l of [1, -1]) {
+      const L = l > 0 ? 'D' : 'E', roda = b * PI * 1.5 + (l > 0 ? 0 : PI);
+      pose['pe' + L] = peSolto(quadril, vetores([l * 18 + 3 * Math.cos(roda), -17 + 5 * Math.sin(roda), -12 + 4 * Math.cos(roda)], [l * 3.6, -9, -14], encolhe), [l * 0.5, 0.2, -1], -0.6);
+      pose['mao' + L] = mao(quadril, tronco, vetores([l * 30, 9, 1.5], [l * 5.5, 1.5, -15], encolhe), [l, -0.6, -0.3]);
+    }
+    return pose;
+  }
+  /* Impulso para a parada de mão: apoiado nos ombros, com as pernas subindo. */
+  function nosOmbros() {
+    const quadril = [0, 0, 0, 2.62, 0, 0], tronco = [-0.3, 0, 0], pose = { quadril, tronco, cabeca: [-1.15, 0, 0] };
+    apoiarCostas(quadril, tronco, [0, 18.5, 5.8]); quadril[1] += 4.4; // a cabeça também encosta
+    for (const l of [1, -1]) { const L = l > 0 ? 'D' : 'E'; pose['pe' + L] = peSolto(quadril, [l * 6, -20, -13], [l * 0.3, 0, -1]); pose['mao' + L] = [l * 15, 1.9, 5, l, 0.4, -0.5]; }
+    return pose;
+  }
+  /* Parada de mão: a cada batida, as pernas trocam de lugar; no fim, uma das mãos sai do chão. */
+  function deMaos(b) {
+    const troca = misturar(-1, 1, suave(1, 1.3, b) * (1 - suave(2, 2.3, b))) + 0.13 * Math.sin(b * PI2), solta = suave(1.9, 2.3, b) * (1 - suave(3.1, 3.45, b)), balanca = Math.sin(b * PI) * 0.03;
+    const quadril = [-9 * solta, 39.6 - 1.2 * solta, 1.5, PI + balanca, 0.25 * solta, 0.16 * solta], tronco = [0.1, 0, 0.1 * solta], pose = { quadril, tronco, cabeca: [-1.05, 0, 0] };
+    for (const l of [1, -1]) {
+      const L = l > 0 ? 'D' : 'E', k = (1 + l * troca) / 2; // 1: perna esticada para trás; 0: joelho dobrado para a frente
+      pose['pe' + L] = peSolto(quadril, vetores([l * 7, -14, -17], [l * 8, -22, 15], k), vetores([l * 0.5, -0.6, -1], [l * 0.3, -0.5, -1], k), -0.8);
+      pose['mao' + L] = [l * 11, 1.9, 1, l, 0.2, -0.6];
+    }
+    pose.maoE = vetores(pose.maoE, mao(quadril, tronco, [-33, 14, -4], [-1, 0, 0.5]), solta);
+    return pose;
+  }
+  function breakdance(b) {
+    const agachado = { quadril: [0, 17, 5, -0.1, 0, 0], tronco: [-0.95, 0, 0], cabeca: [0.6, 0, 0], peD: [8, naPonta(0.6), 4, 0.7, 0, -1, -0.4, -0.6, 0], peE: [-8, naPonta(0.6), 4, -0.7, 0, -1, 0.4, -0.6, 0], maoD: [12, 3, -14, 1, 0.1, 0.7], maoE: [-12, 3, -14, -1, 0.1, 0.7] };
+    const sentado = { quadril: [0, 6.5, 4, 0.75, 0, 0], tronco: [-0.35, 0, 0], cabeca: [-0.2, 0, 0], peD: [9, 9, -20, 0.4, 1, -0.3, 0, 0.3, 1], peE: [-9, 9, -20, -0.4, 1, -0.3, 0, 0.3, 1], maoD: [15, 1.9, 13, 0.6, 0.2, 1], maoE: [-15, 1.9, 13, -0.6, 0.2, 1] };
+    if (b < 4.6) return juntar(emPe(b), agachado, suave(3.8, 4.6, b));
+    if (b < 9) return juntar(agachado, varrendo(b - 5.25), suave(4.6, 5.1, b));
+    if (b < 9.7) return juntar(varrendo(b - 5.25), sentado, suave(9, 9.7, b));
+    const parada = deMaos(limitar(b - 14.6, 0, 4)), meiaVolta = p => virar(p, PI * (suave(13.6, 14.4, b) + suave(18.75, 19.5, b))); // na parada de mão, o rosto fica virado para quem vê
+    if (b < 14) return meiaVolta(juntar(sentado, deCostas(b - 9.9), suave(9.7, 10.3, b)));
+    if (b < 14.7) return meiaVolta(juntar({ ...deCostas(4.1), quadril: deCostas(4.1).quadril.map((n, i) => i === 4 ? 0 : n) }, nosOmbros(), suave(14, 14.7, b)));
+    if (b < 18) return meiaVolta(juntar(nosOmbros(), parada, suave(14.65, 15.25, b)));
+    const deVolta = p => ({ ...p, quadril: p.quadril.map((n, i) => n + (i === 3 ? PI2 : 0)) }); // o corpo completa a cambalhota ao pôr os pés no chão
+    if (b < 18.75) {
+      const desce = juntar(parada, deVolta(agachado), suave(18, 18.75, b));
+      desce.quadril[1] += 5 * Math.sin(PI * suave(18, 18.75, b));
+      desce.cabeca = vetores(parada.cabeca, agachado.cabeca, suave(18.42, 18.75, b)); // o queixo fica no peito até a cabeça sair de baixo
+      return meiaVolta(desce);
+    }
+    const fim = juntar(deVolta(agachado), deVolta(emPe(b - 16)), suave(18.75, 19.35, b)), pulinho = 5 * Math.sin(PI * suave(18.95, 19.6, b));
+    for (const n of ['quadril', 'peD', 'peE']) fim[n][1] += pulinho;
+    return meiaVolta(fim);
+  }
+  return { billy, mortal, breakdance };
+})();
+
+/* bpm: a pose recebe o tempo em batidas; sem ele, em segundos. `quadro`: altura do centro e meia altura e largura da prévia.
+   `virada`: para que lado o corpo se vira em relação à câmera (180° = de frente). */
+const EMOTES = {
+  billy: { nome: 'Billy Bounce', tecla: '1', bpm: 104, batidas: 16, virada: PI - 0.4, centro: 46, quadro: { y: 42, h: 54, w: 34 }, pose: posesDeEmote.billy,
+    ritmo: { bumbo: 'x..x..x.x..x....', palma: '....x.......x...', prato: 'x.xxx.x.x.x.x.xx', baixo: [[0, 55], [3, 55], [6, 65.4], [8, 49], [11, 49], [14, 58.3]] } },
+  mortal: { nome: 'Mortal para trás', tecla: '2', dura: 1.8, duraNoAr: 0.7, virada: PI / 2 + 0.3, centro: 58, quadro: { y: 60, h: 74, w: 40 }, pose: posesDeEmote.mortal },
+  breakdance: { nome: 'Breakdance', tecla: '3', bpm: 112, batidas: 20, virada: PI - 0.7, centro: 40, quadro: { y: 38, h: 52, w: 44 }, pose: posesDeEmote.breakdance,
+    ritmo: { bumbo: 'x.x.......x.....', palma: '....x..x.x..x..x', prato: 'x.x.x.x.x.x.x.x.', baixo: [[0, 41.2], [2, 41.2], [6, 49], [10, 55], [13, 46.2]] } }
+};
+const poseDoEmote = ({ nome, t, noAr }) => { const { pose, bpm, batidas } = EMOTES[nome]; return pose(bpm ? t * bpm / 60 % batidas : t, noAr); };
+const emoteDaTecla = codigo => Object.keys(EMOTES).find(n => codigo === `Digit${EMOTES[n].tecla}` || codigo === `Numpad${EMOTES[n].tecla}`);
+
+/* Quem está fazendo qual emote, e em que ponto dele. O jogo tem um; a prévia da aba Personagem, outro. */
+function criarDancarino(aoMudar) {
+  return {
+    nome: null, t: 0, noAr: 0, vez: 0, nota: 0,
+    tocar(nome, noAr = 0) { Object.assign(this, { nome, noAr, t: 0, nota: 0 }); this.vez++; aoMudar(); },
+    parar() { if (this.nome) { this.nome = null; this.vez++; aoMudar(); } },
+    avancar(dt) {
+      if (!this.nome) return;
+      const { dura, duraNoAr, bpm, ritmo } = EMOTES[this.nome];
+      this.t += dt;
+      if (bpm) { // a música é marcada um pouco antes, na hora exata de cada nota
+        for (const passo = 15 / bpm; this.nota * passo < this.t + 0.12; this.nota++) som.batida(ritmo, this.nota % 16, Math.max(0, this.nota * passo - this.t));
+        return;
+      }
+      if (this.nota === 0 && this.t >= (this.noAr ? 0 : 0.33)) { this.nota = 1; som.golpe(); if (!this.noAr) som.pulo(0); }
+      if (this.nota === 1 && !this.noAr && this.t >= 1) { this.nota = 2; som.pouso(330); }
+      if (this.t >= (this.noAr ? duraNoAr : dura)) this.parar();
+    }
+  };
+}
+
+/* ==========================================================================
+   16. INTERFACE
    ========================================================================== */
 const $ = id => document.getElementById(id);
 const tela = $('tela');
@@ -3753,7 +4024,7 @@ const interface_ = {
 };
 
 /* ==========================================================================
-   16. JOGO
+   17. JOGO
    ========================================================================== */
 const fases = [...FASES, ...dados.fases].map(montarFase); // as três do jogo e, depois delas, as criadas no editor
 const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3945,6 +4216,7 @@ function renascer() {
   entrada.dx = entrada.dy = 0; entrada.bufferPulo = 0;
   Object.assign(jogo.anterior, jogo.jogador.pos);
   jogo.velUltimoPulo = null; jogo.plataforma = p; visao.degrau = 0;
+  terceira.danca.parar();
   interface_.dica(p.dica);
 }
 
@@ -3961,6 +4233,7 @@ function pausar() {
 
 function irAoMenu() {
   jogo.estado = 'menu'; jogo.tentativa++;
+  terceira.danca.parar();
   soltarTudo();
   som.soprarVento(0);
   if (document.pointerLockElement) document.exitPointerLock();
@@ -4132,6 +4405,7 @@ addEventListener('keydown', e => {
     else if (e.code === 'KeyR') renascer();
     else if (e.code === 'KeyT') reiniciar();
     else if (e.code === 'KeyF') canivete.manobra();
+    else if (emoteDaTecla(e.code)) terceira.emote(emoteDaTecla(e.code));
     else if (e.code === 'KeyV' && rede.admin) definirVoo(!ajustes.voando);
     else if (e.code === 'Escape' || e.code === 'KeyP') pausar();
   } else if (e.repeat) { if (e.code === 'Space' || e.code === 'Enter') e.preventDefault(); }
@@ -4338,6 +4612,7 @@ function quadro(agora) {
   canivete.atualizar(estado === 'pausado' && !oficina.aberta() && !camarim.aberto() ? 0 : dt, camera.quaternion, camera.aspect, movimento);
 
   rede.contar();
+  if (!camarim.aberto()) camarim.danca.parar();
   if (oficina.aberta()) oficina.desenharPrevia(); else if (camarim.aberto()) camarim.desenhar(dt);
   terceira.empunhar();
   renderer.clear();
@@ -4349,7 +4624,7 @@ function quadro(agora) {
 
 
 /* ==========================================================================
-   17. TOQUE
+   18. TOQUE
    Celular e tablet: o polegar esquerdo anda, o direito olha. O botão de pular
    também gira a câmera quando o dedo desliza, então um polegar só faz o bhop.
    ========================================================================== */
@@ -4389,15 +4664,21 @@ const toque = {
   },
   mostrar() {
     $('controles').hidden = !this.ativo || jogo.estado !== 'jogando';
-    $('tDescer').hidden = !ajustes.voando;
+    $('tDescer').hidden = !ajustes.voando; $('tEmote').hidden = ajustes.voando;
+    this.abrirEmotes(false);
     interface_.texto('tPularNome', ajustes.voando ? 'Subir' : 'Pular');
   },
 
+  abrirEmotes(abrir) { $('tEmotes').hidden = !abrir; $('tEmote').setAttribute('aria-expanded', abrir); },
   agir(acao) {
+    const aberto = !$('tEmotes').hidden;
+    if (aberto) this.abrirEmotes(false);
     if (acao === 'pausar') pausar();
     else if (acao === 'checkpoint') renascer();
     else if (acao === 'faca') canivete.manobra();
     else if (acao === 'camera') terceira.alternar();
+    else if (acao === 'emotes') this.abrirEmotes(!aberto);
+    else if (acao in EMOTES) terceira.emote(acao);
     else return false;
     return true;
   },
@@ -4407,6 +4688,7 @@ const toque = {
     e.preventDefault();
     const botao = e.target.closest('[data-toque]');
     if (botao && this.agir(botao.dataset.toque)) return;
+    this.abrirEmotes(false);
     const papel = botao ? botao.dataset.toque : e.clientX < innerWidth * TOQUE.LADO_DO_ANALOGICO ? 'andar' : 'olhar';
     if (papel !== 'olhar' && [...this.dedos.values()].some(d => d.papel === papel)) return;
     const dedo = { papel, botao, x: e.clientX, y: e.clientY };
@@ -4480,7 +4762,7 @@ const toque = {
 };
 
 /* ==========================================================================
-   18. ABA FACA
+   19. ABA FACA
    ========================================================================== */
 const oficina = {
   camera: new THREE.PerspectiveCamera(74, 16 / 9, 4, 42000),
@@ -4683,7 +4965,7 @@ const oficina = {
 };
 
 /* ==========================================================================
-   19. TERCEIRA PESSOA (F3)
+   20. TERCEIRA PESSOA (F3)
    Só muda de onde se vê: a física, a mira e os recordes são os mesmos.
    ========================================================================== */
 /* Até que fração do caminho de `a` a `b` uma esfera anda sem encostar em uma plataforma. */
@@ -4709,6 +4991,9 @@ const terceira = {
   ALTURA: 88, RAIO: 9,                   // ponto em torno do qual a câmera gira, acima dos pés; folga até as plataformas
   recuo: 0, olhos: new THREE.Vector3(), pivo: new THREE.Vector3(), destino: new THREE.Vector3(),
   boneco: criarBoneco(), faca: canivete.criarCopia(),
+  danca: criarDancarino(() => terceira.mudouEmote()), // o emote da vez
+  parado: false, rumo: 0,                // feito parado, para onde o corpo se vira; andar ou pular encerra
+  corpo: 0, virando: false, foco: 0, centro: 0, // giro do corpo e quanto a câmera olha para o meio dele
 
   montar() {
     this.boneco.raiz.visible = false;
@@ -4716,62 +5001,90 @@ const terceira = {
     this.vestir();
   },
   /* As malhas só são refeitas quando alguém vai vê-las. */
-  vestir() { if (dados.config.terceira) this.boneco.vestir(dados.personagem); },
+  vestir() { if (this.ligada()) this.boneco.vestir(dados.personagem); },
 
   definir(ligada, anunciar = false) {
     dados.config.terceira = ligada; salvarDados();
-    this.recuo = 0; // ao ligar, a câmera sai dos olhos e recua
+    if (!this.danca.nome) this.recuo = 0; // ao ligar, a câmera sai dos olhos e recua
     this.vestir(); this.mostrar();
     if (!anunciar) return;
     const recado = ligada ? 'Terceira pessoa' : 'Primeira pessoa';
     if (jogo.estado === 'jogando') interface_.avisar(recado); else if (interface_.atual === 'menu') interface_.anotar(`${recado} nas próximas corridas`);
   },
   alternar() { if (jogo.estado !== 'editor') this.definir(!dados.config.terceira, true); },
-  mostrar() { $('cTerceira').checked = dados.config.terceira; camarim.mostrarCamera(); $('tCamera').setAttribute('aria-pressed', dados.config.terceira); document.documentElement.classList.toggle('terceira', dados.config.terceira); },
+  mostrar() { $('cTerceira').checked = dados.config.terceira; camarim.mostrarCamera(); $('tCamera').setAttribute('aria-pressed', dados.config.terceira); document.documentElement.classList.toggle('terceira', this.ligada()); },
+  /* Um emote mostra o personagem mesmo a quem joga em primeira pessoa. */
+  ligada() { return dados.config.terceira || !!this.danca.nome; },
   /* A faca do canto da tela dá lugar à que vai na mão. */
-  semFacaNaTela: () => dados.config.terceira && jogo.estado !== 'menu' && jogo.estado !== 'editor',
+  semFacaNaTela: () => (terceira.ligada() || terceira.recuo > 0) && jogo.estado !== 'menu' && jogo.estado !== 'editor',
+
+  /* Danças, só parado no chão. O mortal também no meio da corrida, para quem joga em terceira pessoa e consegue vê-lo. */
+  emote(nome) {
+    if (jogo.estado !== 'jogando' || jogo.esperandoMouse) return;
+    const j = jogo.jogador, e = EMOTES[nome], parado = !!j.chao && velHorizontal(j) < 40 && !comando.frente && !comando.lado && !ajustes.voando;
+    if (this.danca.nome === nome) { if (!e.dura) this.danca.parar(); return; } // de novo na mesma tecla: para de dançar
+    if (!parado && !(e.duraNoAr && dados.config.terceira && !ajustes.voando)) { interface_.avisar('Pare no chão para fazer o emote'); return; }
+    Object.assign(this, { parado, rumo: olhar.yaw + e.virada, centro: e.centro });
+    this.danca.tocar(nome, parado ? 0 : j.chao ? 20 : 1);
+  },
+  mudouEmote() {
+    const { nome } = this.danca;
+    this.vestir(); this.mostrar();
+    if (jogo.estado === 'jogando') interface_.dica(nome && !EMOTES[nome].dura ? 'Ande ou pule para parar de dançar' : ajustes.voando ? null : jogo.plataforma?.dica);
+  },
 
   /* Recebe a câmera já nos olhos do jogador; se for o caso, recua até atrás dele. */
   acompanhar(dt) {
-    const { raiz } = this.boneco, b = this.olhos.copy(camera.position);
-    if (!dados.config.terceira) { raiz.visible = false; return; }
+    const { raiz } = this.boneco, { danca } = this, b = this.olhos.copy(camera.position), sempre = dados.config.terceira, pausado = jogo.estado === 'pausado';
+    if (danca.nome && this.parado && (comando.frente || comando.lado || !jogo.jogador.chao)) danca.parar();
+    if (!pausado) danca.avancar(dt);
+    const posando = !!danca.nome && this.parado;
+    if (!this.ligada() && (poucoMovimento || this.recuo < 6)) { raiz.visible = this.virando = false; this.recuo = this.foco = 0; this.corpo = olhar.yaw; return; }
     const j = jogo.jogador, blocos = jogo.fase.plataformas, { pivo, destino } = this;
     const pes = b.y - FISICA.OLHOS, dist = dados.config.distancia, cp = Math.cos(olhar.pitch);
     const folga = dados.personagem.acessorios.includes('chifresFogo') ? 13 : 0; // a câmera olha por cima da chama
-    pivo.set(b.x, pes + this.ALTURA + folga, b.z);
+    this.foco += (posando - this.foco) * (sempre ? 1 - Math.exp(-dt * 7) : posando);
+    pivo.set(b.x, pes + misturar(this.ALTURA + folga, this.centro, this.foco), b.z);
     pivo.y = misturar(b.y, pivo.y, caminhoLivre(blocos, b, pivo, this.RAIO));
     destino.set(pivo.x + Math.sin(olhar.yaw) * cp * dist, pivo.y - Math.sin(olhar.pitch) * dist, pivo.z + Math.cos(olhar.yaw) * cp * dist);
     const cabe = dist * caminhoLivre(blocos, pivo, destino, this.RAIO);
-    this.recuo = poucoMovimento || cabe < this.recuo ? cabe : this.recuo + (cabe - this.recuo) * (1 - Math.exp(-dt * 9)); // encosta na hora, afasta com calma
+    if (!this.ligada()) this.recuo = Math.min(cabe, this.recuo * Math.exp(-dt * 18)); // acabou o emote: volta para os olhos
+    else this.recuo = poucoMovimento || cabe < this.recuo ? cabe : this.recuo + (cabe - this.recuo) * (1 - Math.exp(-dt * 9)); // encosta na hora, afasta com calma
     camera.position.lerpVectors(pivo, destino, this.recuo / dist);
+    if (!sempre) camera.position.lerp(b, 1 - suave(0, 70, this.recuo));
 
-    raiz.position.set(b.x, pes, b.z); raiz.rotation.y = olhar.yaw;
+    // No emote o corpo se vira e fica: mexer a câmera dá a volta nele. Depois, volta a olhar para a frente.
+    const falta = Math.atan2(Math.sin((posando ? this.rumo : olhar.yaw) - this.corpo), Math.cos((posando ? this.rumo : olhar.yaw) - this.corpo));
+    this.virando = posando || (this.virando && Math.abs(falta) > 0.03);
+    this.corpo = this.virando ? this.corpo + falta * (1 - Math.exp(-dt * 12)) : olhar.yaw;
+    raiz.position.set(b.x, pes, b.z); raiz.rotation.y = this.corpo;
     const alto = limitar(camera.position.y, pes, pes + 84); // dentro do corpo, só atrapalharia
     raiz.visible = Math.hypot(camera.position.x - b.x, camera.position.y - alto, camera.position.z - b.z) > 34;
 
-    const vel = velHorizontal(j), rumo = vel > 20 ? Math.atan2(-j.vel.x, -j.vel.z) - olhar.yaw : 0, parado = jogo.estado === 'pausado';
-    if (!parado) this.boneco.animar(dt, {
+    const vel = velHorizontal(j), rumo = vel > 20 ? Math.atan2(-j.vel.x, -j.vel.z) - olhar.yaw : 0;
+    if (!pausado) this.boneco.animar(dt, {
       vel, velY: j.vel.y, noChao: !!j.chao, desvio: Math.atan2(Math.sin(rumo), Math.cos(rumo)), giro: movimento.giroX, pitch: olhar.pitch,
-      impacto: movimento.impacto, voando: ajustes.voando, festa: jogo.estado === 'fim', comFaca: dados.faca.mostrar, mao: dados.faca.lado
+      impacto: movimento.impacto, voando: ajustes.voando, festa: jogo.estado === 'fim', comFaca: dados.faca.mostrar && !danca.nome, mao: dados.faca.lado, emote: danca.nome ? danca : null
     });
   },
   /* Logo antes de desenhar: a faca na mão repete a manobra da vez. */
   empunhar() {
     if (!this.boneco.raiz.visible) return;
     this.boneco.segurar(this.faca.raiz, dados.faca.lado);
-    this.faca.raiz.visible = dados.faca.mostrar;
+    this.faca.raiz.visible = dados.faca.mostrar && !this.danca.nome;
     this.faca.acompanhar();
   }
 };
 
 /* ==========================================================================
-   20. ABA PERSONAGEM
+   21. ABA PERSONAGEM
    Tem um cenário próprio e pequeno: um pedestal sob o céu da vez. A prévia e as
    miniaturas dos itens são o próprio boneco, desenhado no canto da tela.
    ========================================================================== */
 const camarim = {
   cena: new THREE.Scene(), camera: new THREE.PerspectiveCamera(28, 1, 4, 4000),
   boneco: criarBoneco(), faca: canivete.criarCopia(),
+  danca: criarDancarino(() => camarim.mostrarEmote()), giroAlvo: null,
   giro: 0.55, alto: 0.1, soltoEm: 0, dedo: null, quadro: null, fila: null,
   repouso: { vel: 0, velY: 0, noChao: true, desvio: 0, giro: 0, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita' },
 
@@ -4821,6 +5134,14 @@ const camarim = {
       const b = e.target.closest('button');
       if (b) { som.clique(); dados.personagem = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] }; this.aplicar(true); }
     });
+    $('bEmotes').innerHTML = Object.entries(EMOTES).map(([nome, e]) => `<button type="button" class="menor" data-emote="${nome}" aria-pressed="false">${e.nome}<kbd class="so-teclado">${e.tecla}</kbd></button>`).join('');
+    $('bEmotes').addEventListener('click', e => {
+      const nome = e.target.closest('button')?.dataset.emote;
+      if (!nome) return;
+      som.iniciar();
+      if (this.danca.nome === nome) { this.danca.parar(); return; }
+      this.danca.tocar(nome); this.giroAlvo = PI - EMOTES[nome].virada;
+    });
     this.abrirAba = ligarAbas(document.querySelector('#painelBoneco .abas'));
     ao('bSortear', () => this.sortear());
     ao('bRestaurar', () => { dados.personagem = { ...PERSONAGEM_PADRAO }; this.aplicar(true); });
@@ -4828,6 +5149,7 @@ const camarim = {
     this.aplicar();
   },
 
+  mostrarEmote() { $('bEmotes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.emote === this.danca.nome)); },
   mostrarCamera() { this.camposDaCamera({ terceira: dados.config.terceira }); },
 
   aplicar(guardar = false) {
@@ -4898,7 +5220,7 @@ const camarim = {
   /* Arrastar ou usar as setas gira o personagem; solto, ele volta a girar sozinho. */
   ligarPrevia() {
     const c = $('bPrevia');
-    const girar = (dx, dy) => { this.giro += dx; this.alto = limitar(this.alto + dy, -0.35, 0.9); this.soltoEm = performance.now(); };
+    const girar = (dx, dy) => { this.giroAlvo = null; this.giro += dx; this.alto = limitar(this.alto + dy, -0.35, 0.9); this.soltoEm = performance.now(); };
     c.addEventListener('pointerdown', e => {
       if (this.dedo) return;
       this.dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, andou: 0 };
@@ -4932,12 +5254,16 @@ const camarim = {
     this.fila ??= [...document.querySelectorAll('canvas[data-item]')];
     if (this.fila.length) this.fotografar(this.fila.shift());
     const p = dados.personagem, razao = Math.min(2, devicePixelRatio || 1, tela.width / larg, tela.height / alt), asa = p.asas === 'nenhuma' ? 0 : p.asaTam / 100;
-    if (!poucoMovimento && !this.dedo && performance.now() - this.soltoEm > 2500) this.giro += dt * 0.5;
+    const { danca } = this;
+    danca.avancar(dt);
+    const emote = danca.nome ? EMOTES[danca.nome].quadro : null;
+    if (emote && this.giroAlvo !== null) this.giro += Math.atan2(Math.sin(this.giroAlvo - this.giro), Math.cos(this.giroAlvo - this.giro)) * (poucoMovimento ? 1 : 1 - Math.exp(-dt * 10));
+    else if (!emote && !poucoMovimento && !this.dedo && performance.now() - this.soltoEm > 2500) this.giro += dt * 0.5;
     this.boneco.vestir(p);
-    this.boneco.animar(dt, { ...this.repouso, comFaca: dados.faca.mostrar, mao: dados.faca.lado });
-    this.boneco.segurar(this.faca.raiz, dados.faca.lado); this.faca.raiz.visible = dados.faca.mostrar; this.faca.acompanhar();
+    this.boneco.animar(dt, { ...this.repouso, comFaca: dados.faca.mostrar && !emote, mao: dados.faca.lado, emote: emote ? danca : null });
+    this.boneco.segurar(this.faca.raiz, dados.faca.lado); this.faca.raiz.visible = dados.faca.mostrar && !emote; this.faca.acompanhar();
     // Abre o quadro para caberem as asas e o elmo, sem tranco ao trocar de item.
-    const comAlto = /chifres|aureola/.test(p.acessorios), topo = Math.max(/chifresFogo/.test(p.acessorios) ? 99 : p.elmo === 'nenhum' ? comAlto ? 86 : 78 : 92, 47 + 36 * asa), alvo = { y: (topo - 10) / 2, h: (topo + 14) / 2, w: Math.max(26, 47 * asa) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
+    const comAlto = /chifres|aureola/.test(p.acessorios), topo = Math.max(/chifresFogo/.test(p.acessorios) ? 99 : p.elmo === 'nenhum' ? comAlto ? 86 : 78 : 92, 47 + 36 * asa), alvo = { y: emote ? emote.y : (topo - 10) / 2, h: Math.max((topo + 14) / 2, emote ? emote.h : 0), w: Math.max(26, 47 * asa, emote ? emote.w : 0) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
     this.quadro ??= { ...alvo };
     for (const n in alvo) this.quadro[n] += (alvo[n] - this.quadro[n]) * k;
     this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt);
@@ -4972,7 +5298,7 @@ const camarim = {
 };
 
 /* ==========================================================================
-   21. EDITOR DE FASES
+   22. EDITOR DE FASES
    Edita a mesma lista de passos das fases do jogo. Tudo fica salvo a cada
    mudança; Desfazer e Refazer guardam cópias da fase.
    ========================================================================== */
@@ -5369,7 +5695,7 @@ const editor = {
 };
 
 /* ==========================================================================
-   22. ONLINE E ADMIN
+   23. ONLINE E ADMIN
    O jogo funciona sozinho. Quando a página está hospedada no Claude, `window.claude`
    oferece quem é a pessoa, quem está com o jogo aberto e um banco em que só quem
    administra escreve: é isso que faz o banimento valer para os outros.
