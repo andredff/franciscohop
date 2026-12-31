@@ -21,6 +21,13 @@
   --noite: #06232b; --fundo: #0c3640; --claro: #14505c; --borda: #2a7480;
   --tinta: #fff3dc; --suave: #b5d2cf;
   --coral: #ff7250; --coral-tinta: #2c0c04; --agua: #35e3c8; --ouro: #ffcb4a;
+  /* Derivadas: a tela "Cores da interface" recalcula todas a partir das cores escolhidas. */
+  --noite-rgb: 6 35 43; --sobre: #1b6472; --marcado: #1a6170; --vago: #86aaa9; --tecla: #c9b88f; --pino: var(--tinta);
+  --botao-tinta: var(--tinta); --principal: var(--coral); --principal-sobre: #ff8a6c; --ouro-tinta: var(--noite);
+  --perda: var(--coral); --mapa: #ff8d70; --alerta: #ffb3a1; --placa: rgb(6 35 43 / .82);
+  --lapidado: conic-gradient(from 22.5deg, rgb(20 80 92 / .78) 45deg, rgb(12 54 64 / .78) 0 90deg, rgb(10 46 55 / .78) 0 135deg, rgb(8 38 46 / .78) 0 180deg, rgb(12 54 64 / .78) 0 225deg, rgb(16 66 77 / .78) 0 270deg, rgb(24 90 104 / .78) 0 315deg, rgb(32 104 119 / .78) 0);
+  --lapidado-claro: conic-gradient(from 22.5deg, rgb(20 80 92 / .6) 45deg, rgb(12 54 64 / .6) 0 90deg, rgb(10 46 55 / .6) 0 135deg, rgb(8 38 46 / .6) 0 180deg, rgb(12 54 64 / .6) 0 225deg, rgb(16 66 77 / .6) 0 270deg, rgb(24 90 104 / .6) 0 315deg, rgb(32 104 119 / .6) 0);
+  --lapidado-pular: conic-gradient(from 22.5deg, rgb(255 132 101 / .86) 45deg, rgb(243 100 66 / .86) 0 90deg, rgb(230 88 56 / .86) 0 135deg, rgb(214 78 48 / .86) 0 180deg, rgb(232 92 60 / .86) 0 225deg, rgb(255 114 80 / .86) 0 270deg, rgb(255 146 117 / .86) 0 315deg, rgb(255 160 132 / .86) 0);
   --titulo: italic 900 1em/1.05 "Exo 2", "Arial Black", system-ui, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -40,32 +47,32 @@ ol { list-style: none; }
 
 /* --- botões e controles --- */
 button {
-  font: 700 16px/1.2 "Exo 2", system-ui, sans-serif; color: var(--tinta); cursor: pointer;
+  font: 700 16px/1.2 "Exo 2", system-ui, sans-serif; color: var(--botao-tinta); cursor: pointer;
   background: var(--claro); border: 0; padding: 13px 20px; min-height: 46px;
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
-button:hover { background: #1b6472; }
-button.principal { background: var(--coral); color: var(--coral-tinta); }
-button.principal:hover { background: #ff8a6c; }
+button:hover { background: var(--sobre); }
+button.principal { background: var(--principal); color: var(--coral-tinta); }
+button.principal:hover { background: var(--principal-sobre); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button.menor { font-size: 15px; padding: 9px 16px; min-height: 40px; }
-button.perigo { background: #7c2430; }
+button.perigo { background: #7c2430; color: #fff3dc; }
 button.perigo:hover, button.perigo.certeza { background: #c2333f; }
 input[type=text], textarea, select {
   font: 500 16px/1.3 "Exo 2", system-ui, sans-serif; color: var(--tinta); background: var(--noite);
   border: 1px solid var(--borda); border-radius: 0; padding: 9px 12px; min-height: 42px; width: 100%;
 }
 textarea { resize: vertical; min-height: 84px; overflow-wrap: anywhere; font-size: 14px; }
-::placeholder { color: #86aaa9; opacity: 1; }
+::placeholder { color: var(--vago); opacity: 1; }
 :focus-visible { outline: 3px solid var(--ouro); outline-offset: -3px; }
 kbd {
   display: inline-block; font: 700 13px/1 "Exo 2", system-ui, sans-serif; color: var(--noite);
-  background: var(--tinta); padding: 5px 7px; border-radius: 3px; box-shadow: 0 2px 0 #c9b88f; white-space: nowrap;
+  background: var(--tinta); padding: 5px 7px; border-radius: 3px; box-shadow: 0 2px 0 var(--tecla); white-space: nowrap;
 }
 
 /* --- telas --- */
 .tela { position: fixed; inset: 0; overflow: auto; display: grid; }
-.tela.centro { place-items: center; padding: 16px; background: rgb(6 35 43 / .55); }
+.tela.centro { place-items: center; padding: 16px; background: rgb(var(--noite-rgb) / .55); }
 /* Painéis facetados: triângulos em tons vizinhos, como as pedras do cenário. */
 .facetas { position: relative; isolation: isolate; }
 .facetas > svg.fundo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
@@ -80,13 +87,14 @@ h1 i b { display: inline-block; font-weight: inherit; transform: translateY(var(
 .lista-fases { display: grid; gap: 10px; }
 .jogar {
   width: 100%; display: grid; grid-template-columns: 104px minmax(0, 1fr) auto 34px; gap: 4px 18px; align-items: center;
-  text-align: left; padding: 10px 30px 10px 16px; background: rgb(6 35 43 / .72); font-weight: 500;
+  text-align: left; padding: 10px 30px 10px 16px; color: var(--tinta); background: rgb(var(--noite-rgb) / .72); font-weight: 500;
   clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
 }
-.jogar:hover, .jogar:focus-visible { background: #1a6170; }
-.jogar::after { content: ""; width: 34px; height: 38px; background: var(--coral); clip-path: polygon(12% 0, 100% 50%, 0 100%); transition: transform .12s; }
-.jogar:hover::after, .jogar:focus-visible::after { transform: translateX(6px); background: #ff8a6c; }
+.jogar:hover, .jogar:focus-visible { background: var(--marcado); }
+.jogar::after { content: ""; width: 34px; height: 38px; background: var(--principal); clip-path: polygon(12% 0, 100% 50%, 0 100%); transition: transform .12s; }
+.jogar:hover::after, .jogar:focus-visible::after { transform: translateX(6px); background: var(--principal-sobre); }
 .jogar svg { width: 104px; height: 62px; display: block; }
+.m-inicio { fill: var(--tinta); stroke: var(--tinta); } .m-check { fill: var(--agua); stroke: var(--agua); } .m-fim { fill: var(--ouro); stroke: var(--ouro); } .m-normal { fill: var(--mapa); stroke: var(--mapa); }
 .jogar strong { display: block; font: var(--titulo); font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .12em; }
 .jogar small { display: block; font-size: 14px; color: var(--suave); margin-top: 3px; }
 .jogar .marca { text-align: right; font-size: 13px; color: var(--suave); }
@@ -99,7 +107,7 @@ h1 i b { display: inline-block; font-weight: inherit; transform: translateY(var(
 /* --- abas e grupos de controles --- */
 .abas { display: flex; flex-wrap: wrap; gap: 4px; }
 .abas button { background: none; color: var(--suave); padding: 10px 18px; min-height: 44px; font-size: 17px; clip-path: none; border-bottom: 4px solid transparent; }
-.abas button:hover { color: var(--tinta); background: rgb(6 35 43 / .5); }
+.abas button:hover { color: var(--tinta); background: rgb(var(--noite-rgb) / .5); }
 .abas button[aria-selected=true] { color: var(--tinta); border-bottom-color: var(--coral); }
 .grupo { display: grid; gap: 16px; align-content: start; }
 .vazio { color: var(--suave); max-width: 46ch; }
@@ -118,11 +126,11 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .opcoes label { cursor: pointer; }
 .opcoes input { position: absolute; opacity: 0; pointer-events: none; }
 .opcoes label span { display: block; padding: 9px 14px; background: var(--noite); font-size: 15px; transform: skewX(-8deg); }
-.opcoes label:hover span { background: #1a6170; }
-.opcoes input:checked + span { background: var(--coral); color: var(--coral-tinta); font-weight: 700; }
+.opcoes label:hover span { background: var(--marcado); }
+.opcoes input:checked + span { background: var(--principal); color: var(--coral-tinta); font-weight: 700; }
 .opcoes input:focus-visible + span { outline: 3px solid var(--ouro); }
 .amostras { display: flex; flex-wrap: wrap; gap: 6px; }
-.amostras button { padding: 0; min-height: 0; background: rgb(6 35 43 / .72); clip-path: none; font-size: 14px; font-weight: 500; width: 104px; text-align: left; border: 2px solid transparent; }
+.amostras button { padding: 0; min-height: 0; background: rgb(var(--noite-rgb) / .72); color: var(--tinta); clip-path: none; font-size: 14px; font-weight: 500; width: 104px; text-align: left; border: 2px solid transparent; }
 .amostras button i { display: block; height: 30px; }
 .amostras button span { display: block; padding: 5px 8px 6px; }
 .amostras canvas, .figuras canvas { position: static; display: block; width: 100%; height: auto; }
@@ -136,12 +144,23 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .opcoes.figuras > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .opcoes.figuras label span { padding: 0 0 6px; text-align: center; font-size: 14px; transform: none; border: 2px solid transparent; }
 .opcoes.figuras canvas { aspect-ratio: 4 / 3; margin-bottom: 5px; }
-.opcoes.figuras input:checked + span { background: #1a6170; color: var(--tinta); border-color: var(--ouro); font-weight: inherit; } /* sem negrito: o rótulo não muda de tamanho ao ser escolhido */
+.opcoes.figuras input:checked + span { background: var(--marcado); color: var(--tinta); border-color: var(--ouro); font-weight: inherit; } /* sem negrito: o rótulo não muda de tamanho ao ser escolhido */
 .opcoes.figuras label { display: grid; }
 #painelBoneco .opcoes { scroll-margin-top: 14px; } .achada { animation: achada 1.2s ease-out; } @keyframes achada { from { box-shadow: -8px 0 0 var(--ouro); } to { box-shadow: -8px 0 0 transparent; } }
 .opcoes > small { display: block; margin: -2px 0 8px; font-size: 14px; color: var(--suave); }
-.amostras button:hover { background: #1a6170; }
+.amostras button:hover { background: var(--marcado); }
 .amostras button[aria-pressed=true] { border-color: var(--ouro); }
+
+/* --- cores da interface --- */
+#gTemas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #gTemas button { width: auto; display: grid; align-content: start; }
+#gTemas button i { height: 40px; position: relative; } #gTemas button b { position: absolute; bottom: 7px; height: 9px; transform: skewX(-12deg); }
+#gTemas b:nth-child(1) { left: 11px; width: 34%; } #gTemas b:nth-child(2) { left: calc(34% + 15px); width: 18%; } #gTemas b:nth-child(3) { left: calc(52% + 19px); width: 9px; }
+#aparencia .cores { gap: 12px 20px; } #aparencia .cor { width: 80px; } #gFim .cor { width: 116px; }
+#gAviso { font-size: 15px; color: var(--suave); } #gAviso:empty { display: none; }
+/* Pedaço do jogo por trás das placas, para escolher as cores sem sair daqui. */
+.amostra-jogo { position: relative; height: 152px; overflow: hidden; background: linear-gradient(#6d4a7c, #e9906f 58%, #f6c98d 82%, #c96f58 82%); }
+.amostra-jogo .vel { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font: var(--titulo); font-size: 54px; line-height: 1; text-shadow: 0 0 14px rgb(var(--noite-rgb) / .8), 0 3px 0 rgb(var(--noite-rgb) / .85); }
+.amostra-jogo .vel i { position: absolute; left: calc(100% + 10px); top: 14px; font-size: 24px; color: var(--agua); }
 
 /* --- aba Faca --- */
 .topo-faca { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -163,7 +182,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 
 /* --- janelas centrais --- */
 .janela { width: min(100%, 460px); padding: 34px 36px 32px; display: grid; gap: 18px; }
-.janela h2 { font: var(--titulo); font-size: 38px; }
+.janela h2 { font: var(--titulo); font-size: min(38px, 10.4vw); }
 .janela .coluna { display: grid; gap: 10px; }
 .campo { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
 .campo output { font: var(--titulo); font-size: 19px; font-variant-numeric: tabular-nums; }
@@ -178,13 +197,13 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 26px; background: var
 .chave input { appearance: none; -webkit-appearance: none; width: 58px; height: 30px; margin: 0; background: var(--noite); position: relative; transform: skewX(-12deg); cursor: pointer; }
 .chave input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; background: var(--suave); transition: left .12s; }
 .chave input:checked { background: var(--coral); }
-.chave input:checked::after { left: 32px; background: var(--tinta); }
+.chave input:checked::after { left: 32px; background: var(--pino); }
 
 /* --- chegada --- */
 #fim .janela { width: min(100%, 520px); }
 #fTempo { font: var(--titulo); font-size: clamp(52px, 13vw, 78px); font-variant-numeric: tabular-nums; line-height: 1; }
 #fDiferenca { font-size: 17px; color: var(--suave); margin-top: 6px; }
-#fRecorde { justify-self: start; font: var(--titulo); font-size: 24px; color: var(--noite); background: var(--ouro); padding: 9px 22px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+#fRecorde { justify-self: start; font: var(--titulo); font-size: 24px; color: var(--ouro-tinta); background: var(--ouro); padding: 9px 22px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 .numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .numeros dt { font-size: 14px; color: var(--suave); }
 .numeros dd { margin: 2px 0 0; font: var(--titulo); font-size: 23px; font-variant-numeric: tabular-nums; }
@@ -195,12 +214,12 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 26px; background: var
 .gaveta header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .gaveta h2 { font: var(--titulo); font-size: 34px; }
 .gaveta h3 { font: var(--titulo); font-size: 21px; }
-.pessoa { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 8px 10px; background: rgb(6 35 43 / .72); }
+.pessoa { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 8px 10px; background: rgb(var(--noite-rgb) / .72); }
 .pessoa img { width: 38px; height: 38px; border-radius: 50%; display: block; }
 .pessoa strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pessoa small { display: block; color: var(--suave); font-size: 14px; }
 .lista { display: grid; gap: 6px; list-style: none; }
-.aviso-admin { background: rgb(6 35 43 / .72); padding: 12px 14px; font-size: 15px; }
+.aviso-admin { background: rgb(var(--noite-rgb) / .72); padding: 12px 14px; font-size: 15px; }
 
 /* --- editor: painel à esquerda, pista ao vivo à direita --- */
 #editor { pointer-events: none; overflow: hidden; }
@@ -210,48 +229,48 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 26px; background: var
 #eNome { font: var(--titulo); font-size: 24px; padding: 7px 12px; }
 #ePecas { display: flex; flex-wrap: wrap; gap: 4px; }
 #ePecas button { padding: 0; width: 36px; height: 36px; min-height: 0; clip-path: none; font-size: 15px; background: #b9503a; color: #fff; }
-#ePecas button.check { background: #0c7f70; } #ePecas button.fim { background: var(--ouro); color: var(--noite); } #ePecas button.inicio { background: var(--tinta); color: var(--noite); }
+#ePecas button.check { background: #0c7f70; } #ePecas button.fim { background: var(--ouro); color: var(--ouro-tinta); } #ePecas button.inicio { background: var(--tinta); color: var(--noite); }
 #ePecas button:hover { filter: brightness(1.15); }
 #ePecas button[aria-pressed=true] { outline: 3px solid var(--tinta); outline-offset: 2px; }
 #ePecas button.problema { box-shadow: inset 0 -5px 0 #ff2d3f; }
 #ePeca h3 { font: var(--titulo); font-size: 21px; }
 #eSalto { font-size: 15px; padding-left: 12px; border-left: 5px solid var(--nivel, var(--agua)); }
-#eProblemas { color: #ffb3a1; font-size: 15px; } #eProblemas:empty { display: none; }
+#eProblemas { color: var(--alerta); font-size: 15px; } #eProblemas:empty { display: none; }
 .ed-barra { position: absolute; top: 14px; right: 14px; left: 444px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; pointer-events: none; }
 .ed-barra > * { pointer-events: auto; }
 .ed-barra button { font-size: 14px; padding: 9px 13px; }
-.ed-mapa { position: absolute; right: 14px; bottom: 14px; width: 270px; background: rgb(6 35 43 / .82); padding: 8px; }
+.ed-mapa { position: absolute; right: 14px; bottom: 14px; width: 270px; background: var(--placa); padding: 8px; }
 .ed-mapa svg { display: block; width: 100%; height: 170px; }
 .ed-mapa polygon { cursor: pointer; }
-.ed-mapa polygon.atual { stroke: #fff; stroke-width: 3; }
-.ed-dica { position: absolute; left: 444px; bottom: 14px; max-width: min(440px, calc(100% - 760px)); font-size: 14px; background: rgb(6 35 43 / .82); padding: 8px 12px; }
+.ed-mapa polygon.atual { stroke: var(--tinta); stroke-width: 3; }
+.ed-dica { position: absolute; left: 444px; bottom: 14px; max-width: min(440px, calc(100% - 760px)); font-size: 14px; background: var(--placa); padding: 8px 12px; }
 #eEstado { font-size: 14px; color: var(--suave); }
 dialog { border: 0; padding: 0; background: none; color: inherit; width: min(560px, calc(100% - 32px)); max-width: none; }
-dialog::backdrop { background: rgb(6 35 43 / .7); }
+dialog::backdrop { background: rgb(var(--noite-rgb, 6 35 43) / .7); } /* navegador antigo não passa as variáveis para cá */
 dialog .janela { width: 100%; }
 
 /* --- HUD --- */
 #hud { position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
-.placa { position: absolute; top: 14px; background: rgb(6 35 43 / .8); padding: 8px 22px 9px; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); }
+.placa { position: absolute; top: 14px; background: var(--placa); padding: 8px 22px 9px; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); }
 .placa b { display: block; font: var(--titulo); font-size: 21px; font-variant-numeric: tabular-nums; }
 .placa span { display: block; font-size: 13px; color: var(--suave); font-variant-numeric: tabular-nums; }
 .placa.meio { left: 50%; transform: translateX(-50%); text-align: center; min-width: 214px; }
 .placa.meio b { font-size: 34px; }
 .placa.esq { left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); padding-left: 16px; }
 .placa.dir { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); text-align: right; padding-right: 16px; }
-#mira { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; background: var(--tinta); box-shadow: 0 0 0 1.5px rgb(6 35 43 / .7); transform: rotate(45deg); }
-#velocidade { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; justify-items: center; text-shadow: 0 0 14px rgb(6 35 43 / .8), 0 3px 0 rgb(6 35 43 / .85); }
+#mira { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; background: var(--tinta); box-shadow: 0 0 0 1.5px rgb(var(--noite-rgb) / .7); transform: rotate(45deg); }
+#velocidade { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; justify-items: center; text-shadow: 0 0 14px rgb(var(--noite-rgb) / .8), 0 3px 0 rgb(var(--noite-rgb) / .85); }
 #hVel { font: var(--titulo); font-size: clamp(64px, 11vh, 92px); line-height: .92; font-variant-numeric: tabular-nums; }
 #velocidade small { font: 700 16px/1 "Exo 2", system-ui, sans-serif; }
 #hGanho { font: var(--titulo); font-size: 24px; height: 28px; opacity: 0; }
 #hGanho.mostra { animation: some .75s ease-in forwards; }
 @keyframes some { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 #dica, #aviso { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; width: max-content; max-width: min(620px, calc(100% - 32px)); }
-#dica { top: 21%; background: rgb(6 35 43 / .86); padding: 13px 26px; font-size: 19px; font-weight: 700; line-height: 1.35; text-wrap: balance; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); }
-#aviso { top: 35%; font: var(--titulo); font-size: 27px; color: var(--agua); text-shadow: 0 0 12px rgb(6 35 43 / .9), 0 2px 0 var(--noite); opacity: 0; }
+#dica { top: 21%; background: var(--placa); padding: 13px 26px; font-size: 19px; font-weight: 700; line-height: 1.35; text-wrap: balance; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); }
+#aviso { top: 35%; font: var(--titulo); font-size: 27px; color: var(--agua); text-shadow: 0 0 12px rgb(var(--noite-rgb) / .9), 0 2px 0 var(--noite); opacity: 0; }
 #aviso.mostra { animation: some 2s ease-in forwards; }
 #aviso.queda { color: var(--tinta); }
-#modoAdmin { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); background: var(--ouro); color: var(--noite); font-weight: 700; font-size: 15px; padding: 5px 18px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); white-space: nowrap; }
+#modoAdmin { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); background: var(--ouro); color: var(--ouro-tinta); font-weight: 700; font-size: 15px; padding: 5px 18px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); white-space: nowrap; }
 #clarao { position: absolute; inset: 0; background: #ffd9a8; opacity: 0; }
 #clarao.mostra { animation: clarao .3s ease-out; }
 @keyframes clarao { from { opacity: .8; } to { opacity: 0; } }
@@ -300,14 +319,14 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 /* Botões lapidados: um octógono em oito facetas de tons vizinhos. */
 #controles button, #alavanca, #alavanca i { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
 #controles button {
-  position: absolute; width: 56px; height: 56px; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 13px;
-  background: conic-gradient(from 22.5deg, rgb(20 80 92 / .78) 45deg, rgb(12 54 64 / .78) 0 90deg, rgb(10 46 55 / .78) 0 135deg, rgb(8 38 46 / .78) 0 180deg, rgb(12 54 64 / .78) 0 225deg, rgb(16 66 77 / .78) 0 270deg, rgb(24 90 104 / .78) 0 315deg, rgb(32 104 119 / .78) 0);
+  position: absolute; width: 56px; height: 56px; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 13px; color: var(--tinta);
+  background: var(--lapidado);
 }
 #controles svg { width: 27px; height: 27px; fill: var(--tinta); }
 #tPausar { top: calc(10px + var(--mt)); right: calc(10px + var(--md)); }
 #controles #tPular {
   right: calc(24px + var(--md)); bottom: calc(22px + var(--mb)); width: 124px; height: 124px; font: var(--titulo); font-size: 27px; color: var(--coral-tinta);
-  background: conic-gradient(from 22.5deg, rgb(255 132 101 / .86) 45deg, rgb(243 100 66 / .86) 0 90deg, rgb(230 88 56 / .86) 0 135deg, rgb(214 78 48 / .86) 0 180deg, rgb(232 92 60 / .86) 0 225deg, rgb(255 114 80 / .86) 0 270deg, rgb(255 146 117 / .86) 0 315deg, rgb(255 160 132 / .86) 0);
+  background: var(--lapidado-pular);
 }
 #tFaca { right: calc(160px + var(--md)); bottom: calc(22px + var(--mb)); }
 #controles #tCheck { right: calc(34px + var(--md)); bottom: calc(158px + var(--mb)); }
@@ -316,7 +335,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 #controles .apertado { filter: brightness(1.28); }
 #alavanca {
   position: absolute; left: calc(26px + var(--me)); bottom: calc(24px + var(--mb)); width: 132px; height: 132px; display: grid; place-items: center; opacity: .72; pointer-events: none;
-  background: conic-gradient(from 22.5deg, rgb(20 80 92 / .6) 45deg, rgb(12 54 64 / .6) 0 90deg, rgb(10 46 55 / .6) 0 135deg, rgb(8 38 46 / .6) 0 180deg, rgb(12 54 64 / .6) 0 225deg, rgb(16 66 77 / .6) 0 270deg, rgb(24 90 104 / .6) 0 315deg, rgb(32 104 119 / .6) 0);
+  background: var(--lapidado-claro);
 }
 #alavanca i { width: 58px; height: 58px; background: var(--tinta); opacity: .82; }
 #alavanca.apertado { opacity: 1; }
@@ -325,7 +344,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 .toque input[type=range] { height: 38px; touch-action: pan-y; }
 .toque input[type=range]::-webkit-slider-thumb { width: 24px; height: 32px; margin-top: -12px; }
 .toque textarea { font-size: 16px; } /* menor que isso, o iPhone dá zoom ao tocar */
-.toque .menor { min-height: 44px; }
+.toque .menor, .toque .chave { min-height: 44px; } .toque .opcoes:not(.figuras) label span { padding-block: 12px; }
 .toque .tela, .toque .gaveta, .toque .ed-painel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .toque .teclas b { color: var(--tinta); } #mInicio { white-space: normal; }
 .toque .ed-dica { display: none; }
@@ -335,7 +354,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 .toque .gaveta > .facetas { padding-top: calc(18px + var(--mt)); padding-bottom: calc(24px + var(--mb)); padding-right: calc(18px + var(--md)); }
 .toque .ed-barra { top: calc(10px + var(--mt)); } .toque .ed-painel > .facetas { padding-bottom: calc(20px + var(--mb)); }
 .toque #ePecas button { width: 42px; height: 42px; }
-#eSubir[aria-pressed=true] { background: var(--ouro); color: var(--noite); }
+#eSubir[aria-pressed=true] { background: var(--ouro); color: var(--ouro-tinta); }
 /* A prévia acompanha a rolagem: dá para ver a faca mudar enquanto se mexe nos controles. */
 .toque .topo-faca { display: contents; }
 .toque .topo-faca figure { position: sticky; top: 0; z-index: 2; max-width: 330px; }
@@ -495,6 +514,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
     <p id="nota" class="nota" role="status">Carregando o jogo…</p>
     <div class="acoes">
       <button id="mConfig" type="button">Configurações</button>
+      <button id="mCores" type="button">Cores</button>
       <button id="mTelaCheia" type="button">Tela cheia</button>
       <button id="mAdmin" type="button" hidden>Admin</button>
     </div>
@@ -573,7 +593,25 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <input id="cAutoPulo" type="checkbox" role="switch"></label>
     <label class="campo chave so-toque"><span>Strafe automático<small>No ar, virar a câmera já ganha velocidade</small></span>
       <input id="cStrafeAuto" type="checkbox" role="switch"></label>
+    <button id="cCores" type="button">Cores da interface</button>
     <button id="cVoltar" type="button" class="principal">Voltar</button>
+  </div>
+</section>
+
+<section id="aparencia" class="tela centro" aria-labelledby="gTitulo" hidden>
+  <div class="facetas janela larga">
+    <h2 id="gTitulo">Cores da interface</h2>
+    <div class="amostra-jogo" aria-hidden="true"><div class="placa meio"><b>00:21,480</b><span>Recorde 00:20,936</span></div><b class="vel">412<i>+18</i></b></div>
+    <div id="gTemas" class="amostras" role="group" aria-label="Combinações prontas"></div>
+    <div id="gCores" class="cores" role="group" aria-label="Suas cores"></div>
+    <div id="gDegrade"></div>
+    <div id="gFim" class="cores" role="group" aria-label="Cores do fim do degradê"></div>
+    <div id="gDirecao"></div>
+    <p id="gAviso" role="status"></p>
+    <div class="linha">
+      <button id="gVoltar" type="button" class="principal">Voltar</button>
+      <button id="gRestaurar" type="button">Restaurar o original</button>
+    </div>
   </div>
 </section>
 
@@ -1433,7 +1471,204 @@ function aplicarAmbiente(a) {
 }
 
 /* ==========================================================================
-   8. RECORDES E CONFIGURAÇÕES
+   8. CORES DA INTERFACE
+   A pessoa escolhe poucas cores; os outros tons saem delas. Texto, botões e
+   seleção continuam visíveis com qualquer escolha.
+   ========================================================================== */
+const CORES_INTERFACE = { painel: 'Painéis', botao: 'Botões', destaque: 'Destaque', detalhe: 'Recordes', aviso: 'Avisos', texto: 'Texto' };
+const CORES_DEGRADE = { painel2: 'Fim dos painéis', destaque2: 'Fim do destaque' };
+const DIRECOES = { baixo: ['Para baixo', '180deg'], lado: ['Para a direita', '90deg'], diagonal: ['Na diagonal', '135deg'] };
+const INTERFACE_PADRAO = {
+  painel: '#0c3640', botao: '#14505c', destaque: '#ff7250', detalhe: '#ffcb4a', aviso: '#35e3c8', texto: '#fff3dc',
+  degrade: false, direcao: 'baixo', painel2: '#54305f', destaque2: '#ffb347'
+};
+const TEMAS = [
+  ['Original', {}],
+  ['Crepúsculo', { painel: '#33185a', botao: '#5c3088', destaque: '#ff9a3d', detalhe: '#ffe08a', aviso: '#8ff0df', texto: '#fff0e4', degrade: true, painel2: '#902b45', destaque2: '#ff5f8a' }],
+  ['Oceano', { painel: '#0b2c63', botao: '#1a4f97', destaque: '#38d4ff', detalhe: '#ffe07a', aviso: '#84ffd4', texto: '#eaf6ff', degrade: true, painel2: '#065a63', destaque2: '#62f7ae' }],
+  ['Aurora', { painel: '#121d42', botao: '#28407c', destaque: '#66f59b', detalhe: '#f5e36b', aviso: '#7fd8ff', texto: '#ecf7f2', degrade: true, direcao: 'diagonal', painel2: '#0c5746', destaque2: '#53c9ff' }],
+  ['Vulcão', { painel: '#2b1215', botao: '#5c2629', destaque: '#ff6a2b', detalhe: '#ffc44f', aviso: '#ffab8a', texto: '#ffeedd', degrade: true, painel2: '#74210f', destaque2: '#ffb92e' }],
+  ['Neon', { painel: '#0b0b16', botao: '#28284a', destaque: '#ff3fb4', detalhe: '#f4ff4a', aviso: '#2cf3ff', texto: '#f5f2ff', degrade: true, direcao: 'diagonal', painel2: '#35105c', destaque2: '#ff8a5c' }],
+  ['Floresta', { painel: '#17321f', botao: '#2b573a', destaque: '#cde04e', detalhe: '#f6c452', aviso: '#83e494', texto: '#f4f5e2', painel2: '#0f4a4a', destaque2: '#6fd46a' }],
+  ['Uva', { painel: '#2d204d', botao: '#4c387d', destaque: '#c49bff', detalhe: '#ffd27d', aviso: '#8be8ff', texto: '#f6effc', painel2: '#661f58', destaque2: '#ff9ccf' }],
+  ['Carvão', { painel: '#161616', botao: '#5e5e5e', destaque: '#ffffff', detalhe: '#ffffff', aviso: '#d2d2d2', texto: '#ffffff', painel2: '#3e3e3e', destaque2: '#a6a6a6' }],
+  ['Neve', { painel: '#e7f0f5', botao: '#9fc3d6', destaque: '#1c64c4', detalhe: '#6f4200', aviso: '#00645a', texto: '#12303f', painel2: '#c3dcef', destaque2: '#0d7f97' }],
+  ['Chiclete', { painel: '#ffd6e8', botao: '#f7a9cb', destaque: '#c22673', detalhe: '#84360a', aviso: '#07596a', texto: '#47203f', degrade: true, direcao: 'lado', painel2: '#cfe2ff', destaque2: '#6a4be0' }],
+  ['Areia', { painel: '#f1e0c1', botao: '#cfac70', destaque: '#ad3a25', detalhe: '#6a3900', aviso: '#0a5b50', texto: '#382313', painel2: '#f2c39c', destaque2: '#945000' }]
+];
+
+function validarInterface(bruta) {
+  const i = { ...INTERFACE_PADRAO };
+  if (!bruta || typeof bruta !== 'object') return i;
+  for (const c in { ...CORES_INTERFACE, ...CORES_DEGRADE }) if (COR_HEX.test(bruta[c])) i[c] = bruta[c].toLowerCase();
+  if (typeof bruta.degrade === 'boolean') i.degrade = bruta.degrade;
+  if (typeof bruta.direcao === 'string' && Object.hasOwn(DIRECOES, bruta.direcao)) i.direcao = bruta.direcao;
+  return i;
+}
+
+/* --- contas de cor --- */
+const canais = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const luzDe = hex => canais(hex).reduce((soma, c, i) => soma + [0.2126, 0.7152, 0.0722][i] * ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), 0);
+/* Contraste da WCAG entre uma cor e o pior dos fundos: de 1 (some) a 21. Texto pede 4,5. */
+const contraste = (hex, fundos) => { const a = luzDe(hex); return Math.min(...fundos.map(luzDe).map(b => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))); };
+/* Diferença entre uma cor e o fundo mais parecido, contando o matiz. Botões e seleção não têm letra fina: basta destoarem. */
+const distancia = (hex, fundos) => { const a = canais(hex); return Math.min(...fundos.map(f => Math.hypot(...canais(f).map((v, i) => v - a[i])))); };
+const comAlfa = (hex, alfa) => `rgb(${canais(hex).join(' ')} / ${alfa})`;
+
+/* A própria cor ou, se ela sumir nos fundos, o tom mais próximo que aparece. */
+function legivel(hex, fundos, minimo = 4.5, medida = contraste) {
+  if (medida(hex, fundos) >= minimo) return hex;
+  const rumo = contraste('#ffffff', fundos) >= contraste('#000000', fundos) ? '#ffffff' : '#000000';
+  for (let t = 0.08; t < 1; t += 0.08) { const c = mesclarHex(hex, rumo, t); if (medida(c, fundos) >= minimo) return c; }
+  return rumo;
+}
+/* Nenhum texto se lê sobre um degradê que vai do claro ao escuro, então o fim cede em direção
+   ao começo até o texto caber nos dois. Devolve [começo, fim, texto]. */
+function casarTexto(de, ate, texto, amostras) {
+  for (let t = 0; t <= 1; t += 0.125) {
+    const fim = mesclarHex(ate, de, t), fundos = amostras(de, fim), c = legivel(texto, fundos);
+    if (contraste(c, fundos) >= 4.5) return [de, fim, c];
+  }
+  de = mesclarHex(de, luzDe(de) < 0.18 ? '#000000' : '#ffffff', 0.18); // meio-tom: nem branco nem preto se leem bem nele
+  return [de, de, legivel(texto, amostras(de, de))];
+}
+/* As pedras dos painéis: cinco tons vizinhos da mesma cor. Em cor clara a diferença diminui; no preto, soma um pouco de luz. */
+const TONS_FACETA = [1, 1.12, 0.9, 1.25, 1.06];
+function faceta(hex, k) {
+  const c = canais(hex), d = (TONS_FACETA[k] - 1) * misturar(1, 0.22, Math.sqrt(luzDe(hex))), sombra = 24 * Math.max(0, 1 - Math.max(...c) / 64);
+  return '#' + c.map(v => Math.round(limitar(v * (1 + d) + d * sombra, 0, 255)).toString(16).padStart(2, '0')).join('');
+}
+const trecho = (de, ate) => [0, 0.25, 0.5, 0.75, 1].map(t => mesclarHex(de, ate, t));
+const trechoFacetado = (de, ate) => trecho(de, ate).flatMap(c => [c, faceta(c, 2), faceta(c, 3)]);
+
+/* Botão de toque: octógono em oito facetas, com a luz vindo de cima à esquerda. */
+function lapidar(de, ate, direcao, alfa, tons) {
+  const cores = tons.map((f, i) => {
+    const a = (i + 1) * PI / 4, x = Math.sin(a), y = -Math.cos(a); // centro da faceta, a partir do alto e no sentido do relógio
+    const c = mesclarHex(de, ate, ({ baixo: y, lado: x, diagonal: (x + y) / Math.SQRT2 }[direcao] + 1) / 2);
+    return comAlfa(f < 1 ? mesclarHex(c, '#000000', 1 - f) : mesclarHex(c, '#ffffff', f - 1), alfa);
+  });
+  return `conic-gradient(from 22.5deg, ${cores.map((c, i) => i ? `${c} 0 ${(i + 1) * 45}deg` : `${c} 45deg`).join(', ')})`;
+}
+
+/* De uma escolha, todas as variáveis de estilo, as cores dos painéis e o que precisou de ajuste. */
+function tonsDaInterface(i) {
+  const degrade = (de, ate, alfa) => {
+    const [a, b] = alfa ? [comAlfa(de, alfa), comAlfa(ate, alfa)] : [de, ate];
+    return i.degrade ? `linear-gradient(${DIRECOES[i.direcao][1]}, ${a}, ${b})` : a;
+  };
+  const [painel, painel2, texto] = casarTexto(i.painel, i.degrade ? i.painel2 : i.painel, i.texto, trechoFacetado);
+  const fundos = trechoFacetado(painel, painel2), escuro = luzDe(texto) > luzDe(painel);
+  const fundir = c => mesclarHex(c, escuro ? '#000000' : '#ffffff', escuro ? 0.36 : 0.5);
+  const noite = fundir(painel), noite2 = fundir(painel2), suave = legivel(mesclarHex(texto, painel, 0.27), fundos);
+
+  const botao = legivel(i.botao, fundos, 16, distancia);
+  let sobre = mesclarHex(botao, escuro ? '#ffffff' : '#000000', 0.09), botaoTinta = legivel(texto, [botao, sobre]);
+  if (contraste(botaoTinta, [botao, sobre]) < 4.5) { botaoTinta = legivel(texto, [botao]); sobre = mesclarHex(botao, luzDe(botaoTinta) > luzDe(botao) ? '#000000' : '#ffffff', 0.09); } // meio-tom: o mouse puxa para longe do texto
+  let marcado = sobre; // opção escolhida ou sob o mouse: leva o texto dos painéis, então não pode se aproximar dele
+  for (let t = 0.1; t <= 1 && Math.min(contraste(texto, [marcado]), contraste(suave, [marcado])) < 4.5; t += 0.1) marcado = mesclarHex(sobre, noite, t);
+
+  const forte = legivel(i.destaque, fundos, 60, distancia), aberto = luzDe(forte) > 0.18, realce = c => mesclarHex(c, aberto ? '#ffffff' : '#000000', 0.16);
+  const [destaque, destaque2, destaqueTinta] = casarTexto(forte, i.degrade ? legivel(i.destaque2, fundos, 60, distancia) : forte,
+    aberto ? mesclarHex(forte, '#000000', 0.84) : mesclarHex(forte, '#ffffff', 0.92), (a, b) => [...trecho(a, b), realce(a), realce(b)]);
+  const detalhe = legivel(i.detalhe, [...fundos, noite, noite2]), aviso = legivel(i.aviso, [noite, noite2]);
+  const tonsToque = [1.06, 1, 0.86, 0.72, 1, 1.03, 1.1, 1.16];
+
+  const usado = { painel, botao, destaque, detalhe, aviso, texto, ...(i.degrade && { painel2, destaque2 }) };
+  return {
+    painel, painel2, texto, escuro, usado,
+    ajustes: Object.keys(usado).filter(c => usado[c] !== i[c]),
+    ficha: mesclarHex(painel, botao, 0.4), fichaClara: mesclarHex(painel, '#ffffff', 0.55),
+    vars: {
+      '--noite': noite, '--noite-rgb': canais(noite).join(' '), '--fundo': painel, '--claro': botao, '--sobre': sobre, '--marcado': marcado,
+      '--borda': mesclarHex(botao, texto, 0.18), '--tinta': texto, '--suave': suave, '--vago': legivel(mesclarHex(texto, noite, 0.45), [noite]),
+      '--botao-tinta': botaoTinta, '--coral': destaque, '--coral-tinta': destaqueTinta, '--principal': degrade(destaque, destaque2), '--principal-sobre': degrade(realce(destaque), realce(destaque2)),
+      '--agua': aviso, '--ouro': detalhe, '--ouro-tinta': legivel(noite, [detalhe]), '--perda': legivel(destaque, [noite, noite2], 3),
+      '--mapa': legivel(mesclarHex(destaque, '#ffffff', 0.18), [noite], 2), '--alerta': legivel('#ffb3a1', fundos), '--tecla': mesclarHex(texto, '#000000', 0.22),
+      '--pino': contraste(texto, [destaque]) >= 1.5 ? texto : destaqueTinta, '--placa': degrade(noite, noite2, 0.82),
+      '--lapidado': lapidar(painel, painel2, i.direcao, 0.78, tonsToque), '--lapidado-claro': lapidar(painel, painel2, i.direcao, 0.6, tonsToque),
+      '--lapidado-pular': lapidar(destaque, destaque2, i.direcao, 0.86, [1.09, 0.95, 0.9, 0.84, 0.91, 1, 1.16, 1.24])
+    }
+  };
+}
+
+const aparencia = {
+  ficha: '#0f4552', fichaClara: '#8fc3c4', texto: INTERFACE_PADRAO.texto,
+
+  montar() {
+    const mudar = (nome, valor, terminou) => { dados.interface[nome] = valor; this.aplicar(terminou); };
+    const cores = lista => Object.entries(lista).map(([nome, rotulo]) => ({ nome, rotulo, tipo: 'cor' }));
+    $('gTemas').innerHTML = TEMAS.map(([nome, t], n) => {
+      const i = { ...INTERFACE_PADRAO, ...t }, giro = DIRECOES[i.direcao][1], faixa = (a, b) => `linear-gradient(${giro}, ${a}, ${i.degrade ? b : a})`;
+      return `<button type="button" data-i="${n}"><i style="background:${faixa(i.painel, i.painel2)}"><b style="background:${faixa(i.destaque, i.destaque2)}"></b><b style="background:${i.botao}"></b><b style="background:${i.texto}"></b></i><span>${nome}</span></button>`;
+    }).join('');
+    $('gTemas').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      som.iniciar(); som.clique();
+      Object.assign(dados.interface, INTERFACE_PADRAO, TEMAS[b.dataset.i][1]);
+      this.aplicar(true);
+    });
+    const pintores = [
+      montarCampos($('gCores'), cores(CORES_INTERFACE), mudar),
+      montarCampos($('gDegrade'), [{ nome: 'degrade', rotulo: 'Degradê', tipo: 'chave', detalhe: 'Painéis, placas e botões de destaque passam de uma cor para outra' }], mudar),
+      montarCampos($('gFim'), cores(CORES_DEGRADE), mudar),
+      montarCampos($('gDirecao'), [{ nome: 'direcao', rotulo: 'Direção', tipo: 'opcoes', opcoes: Object.fromEntries(Object.entries(DIRECOES).map(([v, [r]]) => [v, r])) }], mudar)
+    ];
+    this.mostrarCampos = () => pintores.forEach(p => p(dados.interface));
+    this.aplicar(false);
+  },
+
+  igualA(t) {
+    const i = dados.interface, alvo = { ...INTERFACE_PADRAO, ...t };
+    return [...Object.keys(CORES_INTERFACE), 'degrade', ...(i.degrade ? [...Object.keys(CORES_DEGRADE), 'direcao'] : [])].every(c => i[c] === alvo[c]);
+  },
+
+  aplicar(guardar) {
+    const i = dados.interface, tons = tonsDaInterface(i), original = this.igualA({}), estilo = document.documentElement.style;
+    for (const nome in tons.vars) original ? estilo.removeProperty(nome) : estilo.setProperty(nome, tons.vars[nome]);
+    document.body.style.colorScheme = tons.escuro ? 'dark' : 'light';
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', tons.painel); // barra do navegador, na versão hospedada
+    this.pintarFacetas(tons);
+
+    // Miniaturas do personagem: o fundo delas é fotografado junto, então refaz quando a aba abrir.
+    const { ficha, fichaClara } = original ? { ficha: '#0f4552', fichaClara: '#8fc3c4' } : tons;
+    if (ficha !== this.ficha || fichaClara !== this.fichaClara) { Object.assign(this, { ficha, fichaClara }); camarim.refazerMiniaturas(); }
+    this.texto = tons.texto;
+
+    this.mostrarCampos();
+    $('gFim').hidden = $('gDirecao').hidden = !i.degrade;
+    $('gTemas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', this.igualA(TEMAS[b.dataset.i][1])));
+    const rotulos = { ...CORES_INTERFACE, ...CORES_DEGRADE }, nomes = tons.ajustes.map(c => rotulos[c].toLowerCase());
+    const aviso = nomes.length ? `Ajustei o tom para tudo continuar visível: ${nomes.join(', ')}.` : '';
+    if ($('gAviso').textContent !== aviso) $('gAviso').textContent = aviso;
+    if (guardar) salvarDados();
+  },
+
+  pintarFacetas({ painel, painel2 }) {
+    const { degrade, direcao } = dados.interface, fim = { baixo: [0, 100], lado: [100, 0], diagonal: [100, 100] }[direcao];
+    const de = TONS_FACETA.map((_, k) => faceta(painel, k)), ate = TONS_FACETA.map((_, k) => faceta(painel2, k));
+    document.querySelectorAll('.facetas > svg.fundo').forEach(svg => {
+      svg.querySelectorAll('linearGradient').forEach((g, k) => {
+        g.setAttribute('x2', fim[0]); g.setAttribute('y2', fim[1]);
+        g.children[0].setAttribute('stop-color', de[k]); g.children[1].setAttribute('stop-color', ate[k]);
+      });
+      svg.querySelectorAll('polygon').forEach(p => {
+        const k = p.dataset.tom, tinta = degrade ? `url(#${svg.querySelectorAll('linearGradient')[k].id})` : de[k];
+        p.setAttribute('fill', tinta); p.setAttribute('stroke', tinta);
+      });
+    });
+  },
+
+  abrir(de) { this.anterior = de; interface_.mostrar('aparencia'); $('aparencia').scrollTop = 0; $('gTemas').firstElementChild.focus({ preventScroll: true }); },
+  voltar() {
+    interface_.mostrar(this.anterior); $(this.anterior === 'menu' ? 'mCores' : 'cCores').focus();
+    if (!$('kImagens').hidden) oficina.mostrarImagem(); // o contorno da peça usa a cor do texto
+  }
+};
+
+/* ==========================================================================
+   9. RECORDES E CONFIGURAÇÕES
    ========================================================================== */
 const CHAVE = 'franciscohop.v1';
 const LIMITES = { sensibilidade: [0.1, 10, 2], toque: [0.5, 10, 4], fov: [70, 120, 90], volume: [0, 100, 70], distancia: [110, 260, 170] }; // [mínimo, máximo, padrão]
@@ -1465,7 +1700,7 @@ function lerDados() {
       if (typeof r.pista === 'string') recordes[id].pista = r.pista;
     }
   }
-  return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), ambiente: validarAmbiente(salvo.ambiente) };
+  return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), interface: validarInterface(salvo.interface), ambiente: validarAmbiente(salvo.ambiente) };
 }
 
 /* Recorde que ainda vale: numa fase criada, mudar as peças invalida o tempo antigo. */
@@ -1489,7 +1724,7 @@ const segundos = ms => `${(ms / 1000).toFixed(3).replace('.', ',')} s`;
 const formatarDiferenca = ms => (ms < 0 ? '−' : '+') + segundos(Math.abs(ms));
 
 /* ==========================================================================
-   9. SOM
+   10. SOM
    Tudo sintetizado na hora com Web Audio; nenhum arquivo é carregado.
    ========================================================================== */
 const som = {
@@ -1577,7 +1812,7 @@ const som = {
 };
 
 /* ==========================================================================
-   10. CENÁRIO
+   11. CENÁRIO
    Cânion low poly ao pôr do sol. Cada fase vira poucas malhas fundidas com
    cor por vértice, para gastar poucas chamadas de desenho.
    ========================================================================== */
@@ -2053,7 +2288,7 @@ function criarCiscos() {
 }
 
 /* ==========================================================================
-   11. IMAGENS NA FACA
+   12. IMAGENS NA FACA
    Cada peça tem uma folha: um desenho dela deitada, com a ponta para a direita.
    A imagem do jogador é desenhada na folha, e a folha veste a peça no jogo.
    Nada sai do aparelho: as imagens ficam no navegador, numa chave só delas.
@@ -2172,7 +2407,7 @@ function mapear(geometria, peca, desvio = 0) {
 }
 
 /* ==========================================================================
-   12. CANIVETE BORBOLETA
+   13. CANIVETE BORBOLETA
    Um treinador branco, de ponta redonda e sem fio, que flutua no canto da tela.
    Vive em uma cena própria, desenhada por cima do mundo, para nunca atravessar
    paredes nem deformar com o campo de visão. É só visual: não altera a física.
@@ -2613,7 +2848,7 @@ function criarCanivete(renderer) {
 }
 
 /* ==========================================================================
-   13. BONECO
+   14. BONECO
    O personagem visto em terceira pessoa. Só visual: a física continua sendo a
    caixa de 32 x 72. Olha para -z, com os pés na origem. Cada osso é um grupo com
    duas malhas, uma que recebe luz e outra que brilha sozinha; trocar um item
@@ -3170,7 +3405,7 @@ function criarBoneco() {
 }
 
 /* ==========================================================================
-   14. INTERFACE
+   15. INTERFACE
    ========================================================================== */
 const $ = id => document.getElementById(id);
 const tela = $('tela');
@@ -3289,13 +3524,11 @@ function facetar(elemento, contorno, semente) {
     }
     pontos.push(linha);
   });
-  const tons = ['#0c3640', '#0e3d48', '#0a313a', '#104450', '#0d3943'];
-  let html = '';
+  let html = `<defs>${TONS_FACETA.map((_, k) => `<linearGradient id="faceta-${semente}-${k}" gradientUnits="userSpaceOnUse" x1="0" y1="0"><stop offset="0"/><stop offset="1"/></linearGradient>`).join('')}</defs>`;
   for (let i = 0; i < linhas; i++) for (let k = 0; k < colunas; k++) {
     const [a, b, c, d] = [pontos[i][k], pontos[i][k + 1], pontos[i + 1][k + 1], pontos[i + 1][k]];
     for (const t of sorte() < 0.5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) {
-      const tom = tons[Math.floor(sorte() * tons.length)];
-      html += `<polygon points="${t.map(p => p.map(n => n.toFixed(2)).join()).join(' ')}" fill="${tom}" stroke="${tom}" stroke-width=".25"/>`;
+      html += `<polygon data-tom="${Math.floor(sorte() * TONS_FACETA.length)}" points="${t.map(p => p.map(n => n.toFixed(2)).join()).join(' ')}" stroke-width=".25"/>`; // quem pinta é `aparencia`
     }
   }
   elemento.insertAdjacentHTML('afterbegin', `<svg class="fundo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${html}</svg>`);
@@ -3303,13 +3536,12 @@ function facetar(elemento, contorno, semente) {
 
 /* Miniatura fiel da pista, vista de cima, com a largada à esquerda. */
 function desenharMapa(fase, atual = -1) {
-  const tons = { inicio: '#fff3dc', check: '#35e3c8', fim: '#ffcb4a', normal: '#ff8d70' };
   const cantos = p => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, l]) => pontoEm(p, a * p.comp / 2, l * p.larg / 2, 0)).map(([x, , z]) => [-z, x]);
-  const formas = fase.plataformas.map((p, i) => ({ c: cantos(p), tom: tons[p.tipo], i }));
+  const formas = fase.plataformas.map((p, i) => ({ c: cantos(p), tipo: p.tipo, i }));
   const xs = formas.flatMap(f => f.c.map(q => q[0])), ys = formas.flatMap(f => f.c.map(q => q[1])), folga = 160;
   const x = Math.min(...xs) - folga, y = Math.min(...ys) - folga;
   return `<svg viewBox="${x.toFixed(0)} ${y.toFixed(0)} ${(Math.max(...xs) + folga - x).toFixed(0)} ${(Math.max(...ys) + folga - y).toFixed(0)}" aria-hidden="true">${
-    formas.map(f => `<polygon data-i="${f.i}"${f.i === atual ? ' class="atual"' : ''} points="${f.c.map(q => q.map(n => n.toFixed(0)).join()).join(' ')}" fill="${f.tom}" stroke="${f.tom}" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`;
+    formas.map(f => `<polygon data-i="${f.i}" class="m-${f.tipo}${f.i === atual ? ' atual' : ''}" points="${f.c.map(q => q.map(n => n.toFixed(0)).join()).join(' ')}" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`;
 }
 
 const interface_ = {
@@ -3319,7 +3551,7 @@ const interface_ = {
     $('logo').insertAdjacentHTML('beforeend', [['H', '-.1em', '-5deg', 'var(--coral)'], ['o', '-.27em', '3deg', 'var(--agua)'], ['p', '-.13em', '8deg', 'var(--ouro)']]
       .map(([l, y, r, b]) => `<i aria-hidden="true" style="--y:${y};--r:${r};--barra:${b}"><b>${l}</b></i>`).join(''));
     facetar(document.querySelector('#menu .facetas'), [[0, 100], [0, 91], [0, 96], [0, 87], [0, 90]], 11);
-    document.querySelectorAll('.janela').forEach((j, i) => facetar(j, [[3, 98], [0, 100], [1.5, 98.5], [0, 97]], 21 + i * 7));
+    document.querySelectorAll('.janela').forEach((j, i) => facetar(j, [[3, 98], [0, 100], [1.5, 98.5], [0, 97]], 100 + i * 7));
     facetar(document.querySelector('#admin .facetas'), [[9, 100], [3, 100], [7, 100], [1, 100], [6, 100]], 63);
     facetar(document.querySelector('#editor .facetas'), [[0, 97], [0, 92], [0, 96], [0, 91], [0, 95]], 71);
 
@@ -3365,7 +3597,7 @@ const interface_ = {
 
   mostrar(nome) {
     this.atual = nome;
-    for (const id of ['menu', 'pausa', 'fim', 'config', 'ajusteFaca', 'ajustePersonagem', 'banido', 'editor', 'admin']) $(id).hidden = id !== nome;
+    for (const id of ['menu', 'pausa', 'fim', 'config', 'aparencia', 'ajusteFaca', 'ajustePersonagem', 'banido', 'editor', 'admin']) $(id).hidden = id !== nome;
     toque.mostrar();
     $('hud').hidden = nome === 'fim' || (jogo.estado !== 'jogando' && jogo.estado !== 'pausado');
   },
@@ -3381,7 +3613,7 @@ const interface_ = {
   ganho(delta) {
     const e = $('hGanho');
     e.textContent = delta >= 0 ? `+${delta}` : `−${-delta}`;
-    e.style.color = delta >= 0 ? 'var(--agua)' : 'var(--coral)';
+    e.style.color = delta >= 0 ? 'var(--agua)' : 'var(--perda)';
     this.animar('hGanho');
   },
 
@@ -3413,7 +3645,7 @@ const interface_ = {
 };
 
 /* ==========================================================================
-   15. JOGO
+   16. JOGO
    ========================================================================== */
 const fases = [...FASES, ...dados.fases].map(montarFase); // as três do jogo e, depois delas, as criadas no editor
 const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3799,6 +4031,7 @@ addEventListener('keydown', e => {
   else if (jogo.estado === 'editor') editor.tecla(e);
   else if (jogo.estado === 'pausado' && interface_.atual === 'pausa' && e.code === 'KeyP') entrarEmJogo();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'config') fecharConfig();
+  else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'aparencia') aparencia.voltar();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajusteFaca') oficina.voltar();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajustePersonagem') camarim.voltar();
   else if (jogo.estado === 'fim' && !$('fim').hidden && e.code === 'KeyT') { reiniciar(); entrarEmJogo(); }
@@ -3846,6 +4079,10 @@ ao('pConfig', () => abrirConfig('pausa'));
 ao('mAdmin', () => admin.tecla());
 ao('pAdmin', () => admin.tecla());
 ao('cVoltar', fecharConfig);
+ao('mCores', () => aparencia.abrir('menu'));
+ao('cCores', () => aparencia.abrir('config'));
+ao('gVoltar', () => aparencia.voltar());
+ao('gRestaurar', () => { Object.assign(dados.interface, INTERFACE_PADRAO); aparencia.aplicar(true); });
 ao('mTelaCheia', () => {
   const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   if (toque.ativo) p?.then?.(() => document.fullscreenElement && screen.orientation?.lock?.('landscape')).catch(() => {}); // onde o celular permitir, já deita a tela
@@ -4004,7 +4241,7 @@ function quadro(agora) {
 
 
 /* ==========================================================================
-   16. TOQUE
+   17. TOQUE
    Celular e tablet: o polegar esquerdo anda, o direito olha. O botão de pular
    também gira a câmera quando o dedo desliza, então um polegar só faz o bhop.
    ========================================================================== */
@@ -4135,7 +4372,7 @@ const toque = {
 };
 
 /* ==========================================================================
-   17. ABA FACA
+   18. ABA FACA
    ========================================================================== */
 const oficina = {
   camera: new THREE.PerspectiveCamera(74, 16 / 9, 4, 42000),
@@ -4267,7 +4504,7 @@ const oficina = {
     p.beginPath();
     for (const contorno of canivete.contornos(this.peca)) { contorno.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); }
     p.save(); p.clip('evenodd'); folha(); p.restore();
-    p.lineWidth = 0.05; p.strokeStyle = '#fff3dc'; p.stroke();
+    p.lineWidth = 0.05; p.strokeStyle = aparencia.texto; p.stroke();
   },
 
   /* Um dedo ou o mouse arrasta; dois dedos aumentam e diminuem; as setas do teclado também movem. */
@@ -4332,12 +4569,12 @@ const oficina = {
       canivete.comoNoJogo(c.quaternion, 16 / 9, () => renderer.render(canivete.cena, canivete.camera));
     });
     raiz.visible = visivel;
-    p.fillStyle = '#fff3dc'; p.fillRect(w / 2 - 2, h / 2 - 2, 4, 4);
+    p.fillStyle = aparencia.texto; p.fillRect(w / 2 - 2, h / 2 - 2, 4, 4);
   }
 };
 
 /* ==========================================================================
-   18. TERCEIRA PESSOA (F3)
+   19. TERCEIRA PESSOA (F3)
    Só muda de onde se vê: a física, a mira e os recordes são os mesmos.
    ========================================================================== */
 /* Até que fração do caminho de `a` a `b` uma esfera anda sem encostar em uma plataforma. */
@@ -4419,7 +4656,7 @@ const terceira = {
 };
 
 /* ==========================================================================
-   19. ABA PERSONAGEM
+   20. ABA PERSONAGEM
    Tem um cenário próprio e pequeno: um pedestal sob o céu da vez. A prévia e as
    miniaturas dos itens são o próprio boneco, desenhado no canto da tela.
    ========================================================================== */
@@ -4598,6 +4835,8 @@ const camarim = {
     desenharNoCanto(destino, Math.round(larg * razao), Math.round(alt * razao), () => renderer.render(this.cena, this.camera));
   },
 
+  refazerMiniaturas() { if (this.fila) this.fila = [...document.querySelectorAll('canvas[data-item]')]; },
+
   /* Miniatura de um item ou conjunto, uma por quadro, com um manequim. */
   fotografar(destino) {
     const [tipo, qual] = destino.dataset.item.split('/'), { boneco } = this, manequim = this.manequim ??= criarBoneco();
@@ -4612,7 +4851,7 @@ const camarim = {
     for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
     this.cena.remove(boneco.raiz); this.cena.add(manequim.raiz);
     this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto';
-    renderer.setClearColor(tipo.startsWith('perna') ? '#8fc3c4' : '#0f4552'); // fundo claro: os ossos da perna são escuros
+    renderer.setClearColor(tipo.startsWith('perna') ? aparencia.fichaClara : aparencia.ficha); // fundo claro: os ossos da perna são escuros
     this.enquadrar(giro, alto, y, h, w, destino.width / destino.height, tipo.startsWith('braco') ? lado * 11 : tipo.startsWith('perna') ? lado * 3 : 0);
     const k = Math.min(2, devicePixelRatio || 1, tela.width / destino.width, tela.height / destino.height);
     desenharNoCanto(destino, Math.round(destino.width * k), Math.round(destino.height * k), () => renderer.render(this.cena, this.camera));
@@ -4624,7 +4863,7 @@ const camarim = {
 };
 
 /* ==========================================================================
-   20. EDITOR DE FASES
+   21. EDITOR DE FASES
    Edita a mesma lista de passos das fases do jogo. Tudo fica salvo a cada
    mudança; Desfazer e Refazer guardam cópias da fase.
    ========================================================================== */
@@ -5021,7 +5260,7 @@ const editor = {
 };
 
 /* ==========================================================================
-   21. ONLINE E ADMIN
+   22. ONLINE E ADMIN
    O jogo funciona sozinho. Quando a página está hospedada no Claude, `window.claude`
    oferece quem é a pessoa, quem está com o jogo aberto e um banco em que só quem
    administra escreve: é isso que faz o banimento valer para os outros.
@@ -5266,6 +5505,7 @@ interface_.ligarConfig(nome => {
   if (nome === 'volume') { som.iniciar(); som.volume(dados.config.volume); }
   else if (nome === 'terceira') terceira.definir(dados.config.terceira);
 });
+aparencia.montar();
 toque.montar();
 redimensionar();
 trocarMundo(0);
