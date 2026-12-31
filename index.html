@@ -1260,13 +1260,13 @@ function validarFaca(bruta) {
    6. PERSONAGEM: O QUE DÁ PARA PERSONALIZAR
    Todos os itens são desenhos próprios deste jogo.
    ========================================================================== */
-const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol' };
+const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol' };
 /* Cada parte do corpo se escolhe sozinha. É só aparência: o jogador continua sendo a mesma caixa. */
-const PERNAS = { normal: 'Normal', curta: 'Osso curto', espectral: 'Espectral', sem: 'Sem perna' }, BRACOS = { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem braço' };
+const PERNAS = curta => ({ normal: 'Normal', curta, espectral: 'Espectral', sem: 'Sem perna' }), BRACOS = { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem braço' };
 const PARTES_DO_CORPO = { cabeca: 'Cabeça', tronco: 'Tronco', bracoD: 'Braço direito', bracoE: 'Braço esquerdo', pernaD: 'Perna direita', pernaE: 'Perna esquerda' };
 const OPCOES_PERSONAGEM = {
   cabeca: { normal: 'Normal', sem: 'Sem cabeça', caveira: 'Caveira', abobora: 'Abóbora' },
-  tronco: { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem tronco' }, bracoD: BRACOS, bracoE: BRACOS, pernaD: PERNAS, pernaE: PERNAS,
+  tronco: { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem tronco' }, bracoD: BRACOS, bracoE: BRACOS, pernaD: PERNAS('Osso grande'), pernaE: PERNAS('Osso menor'),
   elmo: { nenhum: 'Nenhum', ouro: 'Dourado', gelo: 'Gelo', brasa: 'Brasa', sombra: 'Sombrio', mata: 'Mata', aurora: 'Aurora' },
   rosto: { sorriso: 'Sorriso', serio: 'Sério', bravo: 'Bravo', oculos: 'Óculos', mascara: 'Máscara' },
   penteado: { curto: 'Curto', espetado: 'Espetado', longo: 'Longo', rabo: 'Rabo de cavalo', nenhum: 'Sem cabelo' },
@@ -1289,7 +1289,7 @@ const LIMITES_PERSONAGEM = { asaTam: [60, 140, 100] }; // [mínimo, máximo, pad
 const PERSONAGEM_PADRAO = {
   cabeca: 'normal', tronco: 'normal', bracoD: 'normal', bracoE: 'normal', pernaD: 'normal', pernaE: 'normal',
   elmo: 'nenhum', asas: 'nenhuma', asaTam: 100, acessorios: '', rosto: 'sorriso', penteado: 'curto',
-  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f'
+  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f'
 };
 const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
 const CONJUNTOS = [
@@ -1297,7 +1297,7 @@ const CONJUNTOS = [
   ['Guerreira alada', { elmo: 'ouro', penteado: 'longo', cabelo: '#e0a84a', rosto: 'serio', camisa: '#f4ead2', calca: '#a8743a', tenis: '#6b4423', ...comAsas('anjo') }],
   ['Cavaleiro sem cabeça', { cabeca: 'sem', camisa: '#2b2a35', calca: '#1d1c26', tenis: '#8a2f2a', osso: '#8fa0b8', brilho: '#ff8a3c', pernaD: 'curta', acessorios: 'ombreiras', ...comAsas('dragao'), asa1: '#17131f', asa2: '#4a2a4f' }],
   ['Espectro', { cabeca: 'sem', elmo: 'sombra', camisa: '#1f2a3d', calca: '#151d2b', tenis: '#151d2b', osso: '#c9d6ea', brilho: '#4fd2ff', pernaD: 'espectral', pernaE: 'espectral', ...comAsas('cristal') }],
-  ['Rei dos ossos', { cabeca: 'caveira', elmo: 'gelo', camisa: '#3d4a63', calca: '#2a3346', tenis: '#1d2433', osso: '#eef4ff', brilho: '#6fc8ff', tronco: 'osso', bracoD: 'osso', bracoE: 'osso', pernaD: 'curta', acessorios: 'capa', tecido: '#2f4a86' }],
+  ['Rei dos ossos', { cabeca: 'caveira', elmo: 'gelo', camisa: '#3d4a63', calca: '#2a3346', tenis: '#1d2433', osso: '#eef4ff', ossoPerna: '#b9c6dc', brilho: '#6fc8ff', tronco: 'osso', bracoD: 'osso', bracoE: 'osso', pernaD: 'curta', acessorios: 'capa', tecido: '#2f4a86' }],
   ['Fênix', { elmo: 'brasa', rosto: 'bravo', penteado: 'espetado', camisa: '#7d1f22', calca: '#3a1518', tenis: '#ffb347', ...comAsas('fogo') }],
   ['Fada da mata', { elmo: 'mata', penteado: 'rabo', cabelo: '#5a3a22', camisa: '#5d9c4e', calca: '#3c5a35', tenis: '#c9a25a', ...comAsas('borboleta'), asa1: '#a8f07a', asa2: '#1f5a45' }],
   ['Piloto', { rosto: 'oculos', penteado: 'espetado', cabelo: '#25e8ff', camisa: '#2b323d', calca: '#1a1f27', tenis: '#35e3c8', ...comAsas('mecanica') }]
@@ -2653,6 +2653,7 @@ function lasca(m, sorte, a, b, raio, tom, barriga = 0.35) {
 const placaDeRosto = (m, x0, y0, x1, y1, z, tom) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], tom);
 
 /* --- peças --- */
+const JOELHO_DE_OSSO = [2.5, -12.7]; // onde a perna de osso grande dobra, a partir do quadril
 const PARTES_DO_BONECO = {
   tronco(m, a, s, p) {
     PARTES_DO_BONECO.sobreOsOmbros(m, a, s, p);
@@ -2745,15 +2746,27 @@ const PARTES_DO_BONECO = {
     tora(m, s, [[-12.4, 3, 3.3, 0, 0.2], [-14, 3.3, 5, 0, -1.4], [-15.4, 3.4, 5.6, 0, -2]], tenis);
     tora(m, s, [[-15.4, 3.6, 5.9, 0, -2], [-16.6, 3.5, 5.8, 0, -2]], sola);
   },
-  /* Osso curto: um fêmur partido que ocupa só o alto do espaço da perna; dali até o chão não há nada.
-     A perna continua valendo inteira para o jogo: altura, passo e colisão não mudam. */
-  coxaCurta(m, a, s, p) {
-    const osso = cor(p.osso), sombra = cor(mesclarHex(p.osso, '#2a3140', 0.3)), escuro = cor(mesclarHex(p.osso, '#2a3140', 0.55)), brilho = cor(p.brilho);
-    prisma(m, s, [0.5, -1.6, 0], [0.1, 0.6, 0.2], 1.2, 0.15, 5, escuro); // esporão, sem encostar no quadril
-    tora(m, s, [[-0.8, 1.2, 1.3, 0.2], [-1.8, 2.5, 2.3, 0.3], [-3.3, 2.75, 2.5, 0.5], [-4.8, 1.8, 1.8, 0.3], [-7, 1.6, 1.6, -0.1], [-8.8, 2.15, 1.9, 0.2], [-10.1, 1.8, 1.6], [-11.8, 1, 0.9, -0.6], [-13.1, 0.2, 0.2, -1.1]],
-      [osso, osso, sombra, osso, osso, osso, sombra, escuro]);
-    tora(m, s, [[-5.6, 2.1, 2, 0.1], [-6.3, 2.1, 2, 0]], escuro);
-    for (const l of [1, -1]) lasca(a, s, [0.6, -7.2, l * 1.55], [-0.3, -10.9, l * 1.15], 0.55, brilho, 0.4); // rachadura acesa
+  /* Os dois ossos escuros de ponta acesa. São menores que uma perna e o resto do espaço fica vazio, mas
+     a perna continua valendo inteira para o jogo: altura, passo e colisão não mudam.
+     Direita, o grande: fêmur inclinado para fora que termina na bola do joelho, com uma aba de cada lado. */
+  ossoGrande(m, a, s, p) {
+    const osso = cor(p.ossoPerna), claro = cor(mesclarHex(p.ossoPerna, '#b9ad98', 0.16)), escuro = cor(mesclarHex(p.ossoPerna, '#0e1116', 0.35)), [x] = JOELHO_DE_OSSO;
+    tora(m, s, [[0.8, 2.1, 2], [-0.7, 2, 1.9, 0.1], [-1.4, 1.5, 1.5, 0.35], [-2.8, 1.25, 1.3, 0.7], [-5.2, 1.2, 1.25, 1.2], [-8, 1.55, 1.45, 1.85], [-10.4, 2.2, 1.7, 2.3], [-11.9, 3.35, 1.7, x], [-13.4, 3.45, 1.6, x], [-14.6, 2.1, 1.3, x]],
+      [escuro, escuro, osso, osso, osso, osso, osso, osso, escuro]);
+    tora(m, s, [[-9.4, 0.8, 1.2, x], [-10.3, 1.7, 2.4, x], [-11.8, 2.15, 2.95, x], [-13.4, 2.1, 2.9, x], [-14.9, 1.5, 2.1, x], [-15.6, 0.7, 1, x]], claro, 0.45);
+  },
+  /* A parte de baixo dobra no joelho: um losango que se fecha em ponta. */
+  pontaDoOssoGrande(m, a, s, p) {
+    const tom = t => cor(mesclarHex(p.ossoPerna, p.brilho, t)), escuro = cor(mesclarHex(p.ossoPerna, '#0e1116', 0.35));
+    tora(m, s, [[-1.8, 1.8, 1.4], [-2.6, 2.95, 1.8, 0.1], [-3.8, 3.1, 1.85, 0.1], [-5.2, 2.3, 1.6, 0.15], [-7, 1.2, 1.1, 0.25], [-8.6, 0.85, 0.8, 0.28]], [escuro, tom(0), tom(0), tom(0.08), tom(0.3)]);
+    tora(a, s, [[-8.6, 0.85, 0.8, 0.28], [-9.8, 0.66, 0.62, 0.3], [-11.4, 0.05, 0.05, 0.34]], [tom(0.55), tom(0.78)]);
+  },
+  /* Esquerda, o pequeno: um espinho que clareia até a ponta, com um veio aceso na frente e atrás. */
+  ossoPequeno(m, a, s, p) {
+    const tom = t => cor(mesclarHex(p.ossoPerna, p.brilho, t)), escuro = cor(mesclarHex(p.ossoPerna, '#0e1116', 0.35));
+    tora(m, s, [[0.8, 2.1, 1.9], [-0.7, 2, 1.8], [-1.4, 1.5, 1.45, -0.4], [-2.8, 1.35, 1.3, -0.9], [-4.6, 1.2, 1.1, -1.45], [-6.4, 1.05, 0.92, -1.9], [-7.6, 0.92, 0.78, -2.1]], [escuro, escuro, tom(0), tom(0.07), tom(0.2), tom(0.38)]);
+    tora(a, s, [[-7.6, 0.92, 0.78, -2.1], [-9.1, 0.74, 0.6, -2.35], [-10.5, 0.05, 0.05, -2.45]], [tom(0.55), tom(0.78)]);
+    for (const l of [1, -1]) lasca(a, s, [-0.95, -3, l * 1.2], [-2.1, -7.8, l * 0.72], 0.24, tom(0.7), 0.6);
   },
   /* Perna espectral: ossos soltos, presos só pela energia das juntas. */
   coxaDeOsso(m, a, s, p) {
@@ -2956,8 +2969,9 @@ function criarBoneco() {
     solto = p.cabeca === 'sem';
     for (const d of lados) {
       const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
-      const perna = { normal: ['coxa', 'canela'], curta: ['coxaCurta'], espectral: ['coxaDeOsso', 'canelaDeOsso'], sem: [] }[p['perna' + L]];
+      const perna = { normal: ['coxa', 'canela'], curta: d.l > 0 ? ['ossoGrande', 'pontaDoOssoGrande'] : ['ossoPequeno'], espectral: ['coxaDeOsso', 'canelaDeOsso'], sem: [] }[p['perna' + L]];
       refazer(d.braco, braco[0], p, 5); refazer(d.antebraco, braco[1], p, 6);
+      d.canela.position.set(...(perna[0] === 'ossoGrande' ? JOELHO_DE_OSSO : [0, -15]), 0);
       refazer(d.coxa, perna[0], p, 7); refazer(d.canela, perna[1], p, 8);
       refazer(d.asa, p.asas === 'nenhuma' ? null : 'asa', p, 9);
       d.asa.scale.set(d.l * p.asaTam / 100, p.asaTam / 100, p.asaTam / 100);
@@ -4325,7 +4339,7 @@ const camarim = {
     };
     const o = OPCOES_PERSONAGEM, itens = (nome, rotulo, detalhe) => ({ tipo: 'opcoes', nome, rotulo, detalhe, opcoes: o[nome], figuras: true });
     this.camposDeCor = montarCampos($('bCores'), Object.entries(CORES_PERSONAGEM).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar);
-    const detalhes = { cabeca: 'Sem cabeça, o elmo flutua no lugar dela.', pernaD: 'O osso curto fica só no alto da perna. A altura e a colisão não mudam.' };
+    const detalhes = { cabeca: 'Sem cabeça, o elmo flutua no lugar dela.', pernaD: 'Trocar a perna só muda a aparência. A altura e a colisão são as mesmas.' };
     this.camposDoCorpo = montarCampos($('bCorpo'), Object.entries(PARTES_DO_CORPO).map(([nome, rotulo]) => itens(nome, rotulo, detalhes[nome])), mudar);
     this.camposDeAsa = montarCampos($('bItens'), [
       itens('elmo', 'Elmos alados'), itens('asas', 'Asas'),
@@ -4356,11 +4370,11 @@ const camarim = {
     this.camposDeAsa.linha('asaTam').hidden = p.asas === 'nenhuma';
     $('bSemRosto').hidden = comRosto;
     // Só as cores que aparecem no personagem de agora.
-    const tem = (...a) => a.some(x => p.acessorios.split(' ').includes(x)), pernas = [p.pernaD, p.pernaE], bracos = [p.bracoD, p.bracoE], brilho = p.cabeca === 'caveira' || p.tronco === 'osso' || pernas.includes('curta') || pernas.includes('espectral');
+    const tem = (...a) => a.some(x => p.acessorios.split(' ').includes(x)), pernas = [p.pernaD, p.pernaE], bracos = [p.bracoD, p.bracoE], deOsso = p.cabeca === 'caveira' || p.tronco === 'osso' || pernas.includes('espectral'), curta = pernas.includes('curta');
     const usada = {
       pele: comRosto || bracos.includes('normal') || pernas.includes('normal'), cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
       calca: p.tronco === 'normal' || pernas.includes('normal') || pernas.includes('espectral'), tenis: pernas.includes('normal') || bracos.includes('normal') || p.rosto === 'oculos',
-      osso: brilho || bracos.includes('osso') || tem('chifres'), brilho, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol')
+      osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol')
     };
     for (const nome in usada) this.camposDeCor.linha(nome).hidden = !usada[nome];
     $('bConjuntos').querySelectorAll('button').forEach(b => {
@@ -4463,14 +4477,14 @@ const camarim = {
     const lado = tipo.endsWith('D') ? 1 : tipo.endsWith('E') ? -1 : 0;
     const [giro, alto, y, h, w] = {
       conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.55, 0.1, 70, 23, 26], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], tronco: [0.4, 0.05, 45, 17, 20],
-      braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.5, 0.08, 17, 22, 24], acessorios: qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
+      braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.35, 0.03, 17.5, 18.5, 18], acessorios: qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
     }[tipo.replace(/[DE]$/, '')];
     manequim.vestir(p);
     for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
     this.cena.remove(boneco.raiz); this.cena.add(manequim.raiz);
-    this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto' || tipo.startsWith('perna');
-    renderer.setClearColor('#0f4552');
-    this.enquadrar(giro, alto, y, h, w, destino.width / destino.height, tipo.startsWith('braco') ? lado * 11 : tipo.startsWith('perna') ? lado * 2 : 0);
+    this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto';
+    renderer.setClearColor(tipo.startsWith('perna') ? '#8fc3c4' : '#0f4552'); // fundo claro: os ossos da perna são escuros
+    this.enquadrar(giro, alto, y, h, w, destino.width / destino.height, tipo.startsWith('braco') ? lado * 11 : tipo.startsWith('perna') ? lado * 3 : 0);
     const k = Math.min(2, devicePixelRatio || 1, tela.width / destino.width, tela.height / destino.height);
     desenharNoCanto(destino, Math.round(destino.width * k), Math.round(destino.height * k), () => renderer.render(this.cena, this.camera));
     renderer.setClearColor('#000000');
