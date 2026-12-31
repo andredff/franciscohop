@@ -137,6 +137,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .opcoes.figuras label span { padding: 0 0 6px; text-align: center; font-size: 14px; transform: none; border: 2px solid transparent; }
 .opcoes.figuras canvas { aspect-ratio: 4 / 3; margin-bottom: 5px; }
 .opcoes.figuras input:checked + span { background: #1a6170; color: var(--tinta); border-color: var(--ouro); }
+#painelBoneco .opcoes { scroll-margin-top: 14px; } .achada { animation: achada 1.2s ease-out; } @keyframes achada { from { box-shadow: -8px 0 0 var(--ouro); } to { box-shadow: -8px 0 0 transparent; } }
 .opcoes > small { display: block; margin: -2px 0 8px; font-size: 14px; color: var(--suave); }
 .amostras button:hover { background: #1a6170; }
 .amostras button[aria-pressed=true] { border-color: var(--ouro); }
@@ -347,7 +348,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   /* Em terceira pessoa o personagem ocupa o meio: a velocidade vai para cima do analógico. */
   .toque.terceira #velocidade { left: calc(26px + var(--me)); right: auto; width: 132px; transform: none; bottom: 170px; }
   .toque.terceira #hVel { font-size: 46px; }
-  .toque #painelBoneco figure { max-width: none; } .toque #bPrevia { aspect-ratio: 8 / 5; }
+  .toque #painelBoneco figure { max-width: none; } .toque #bPrevia { aspect-ratio: 8 / 5; } .toque #painelBoneco .opcoes { scroll-margin-top: calc(62vw - 10px); }
   .toque .placa.meio { min-width: 0; padding-inline: 18px; }
   .toque .placa.esq { top: 84px; }
   /* Com a etiqueta do admin à vista, a dica desce para não cobri-la. */
@@ -467,16 +468,18 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
     <div id="vPersonagem" role="tabpanel" aria-labelledby="abaPersonagem" hidden>
       <div id="painelBoneco" class="grupo oficina">
         <div class="topo-faca">
-          <figure><canvas id="bPrevia" tabindex="0" role="img" aria-label="Prévia do personagem. Arraste ou use as setas para girar."></canvas><figcaption>Arraste para girar</figcaption></figure>
+          <figure><canvas id="bPrevia" tabindex="0" role="img" aria-label="Prévia do personagem. Arraste ou use as setas para girar. Clique em uma parte para ir às opções dela."></canvas><figcaption>Arraste para girar. Clique em uma parte do corpo ou acessório para trocar.</figcaption></figure>
           <div id="bConjuntos" class="amostras" role="group" aria-label="Conjuntos prontos"></div>
         </div>
         <div id="bCamera"></div>
         <div class="abas" role="tablist" aria-label="O que mudar no personagem">
-          <button type="button" role="tab" id="abaBItens" aria-controls="bItens" aria-selected="true">Itens</button>
-          <button type="button" role="tab" id="abaBRosto" aria-controls="bRostoEspaco" aria-selected="false" tabindex="-1">Rosto e cabelo</button>
+          <button type="button" role="tab" id="abaBCorpo" aria-controls="bCorpo" aria-selected="true">Corpo</button>
+          <button type="button" role="tab" id="abaBItens" aria-controls="bItens" aria-selected="false" tabindex="-1">Acessórios</button>
+          <button type="button" role="tab" id="abaBRosto" aria-controls="bRostoEspaco" aria-selected="false" tabindex="-1">Rosto</button>
           <button type="button" role="tab" id="abaBCores" aria-controls="bCores" aria-selected="false" tabindex="-1">Cores</button>
         </div>
-        <div id="bItens" role="tabpanel" aria-labelledby="abaBItens" class="grupo"></div>
+        <div id="bCorpo" role="tabpanel" aria-labelledby="abaBCorpo" class="grupo"></div>
+        <div id="bItens" role="tabpanel" aria-labelledby="abaBItens" class="grupo" hidden></div>
         <div id="bRostoEspaco" role="tabpanel" aria-labelledby="abaBRosto" class="grupo" hidden>
           <p id="bSemRosto" class="vazio" hidden>O rosto e o cabelo só aparecem com a cabeça normal.</p>
           <div id="bRosto" class="grupo"></div>
@@ -1257,15 +1260,21 @@ function validarFaca(bruta) {
    6. PERSONAGEM: O QUE DÁ PARA PERSONALIZAR
    Todos os itens são desenhos próprios deste jogo.
    ========================================================================== */
-const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas' };
+const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol' };
+/* Cada parte do corpo se escolhe sozinha. É só aparência: o jogador continua sendo a mesma caixa. */
+const PERNAS = { normal: 'Normal', curta: 'Osso curto', espectral: 'Espectral', sem: 'Sem perna' }, BRACOS = { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem braço' };
+const PARTES_DO_CORPO = { cabeca: 'Cabeça', tronco: 'Tronco', bracoD: 'Braço direito', bracoE: 'Braço esquerdo', pernaD: 'Perna direita', pernaE: 'Perna esquerda' };
 const OPCOES_PERSONAGEM = {
   cabeca: { normal: 'Normal', sem: 'Sem cabeça', caveira: 'Caveira', abobora: 'Abóbora' },
+  tronco: { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem tronco' }, bracoD: BRACOS, bracoE: BRACOS, pernaD: PERNAS, pernaE: PERNAS,
   elmo: { nenhum: 'Nenhum', ouro: 'Dourado', gelo: 'Gelo', brasa: 'Brasa', sombra: 'Sombrio', mata: 'Mata', aurora: 'Aurora' },
   rosto: { sorriso: 'Sorriso', serio: 'Sério', bravo: 'Bravo', oculos: 'Óculos', mascara: 'Máscara' },
   penteado: { curto: 'Curto', espetado: 'Espetado', longo: 'Longo', rabo: 'Rabo de cavalo', nenhum: 'Sem cabelo' },
-  asas: { nenhuma: 'Nenhuma', anjo: 'Anjo', dragao: 'Dragão', borboleta: 'Borboleta', cristal: 'Cristal', fogo: 'Fogo', mecanica: 'Mecânicas' },
-  perna: { nenhuma: 'Nenhuma', direita: 'Direita', esquerda: 'Esquerda', duas: 'As duas' }
+  asas: { nenhuma: 'Nenhuma', anjo: 'Anjo', dragao: 'Dragão', borboleta: 'Borboleta', cristal: 'Cristal', fogo: 'Fogo', mecanica: 'Mecânicas' }
 };
+/* Estes se somam: dá para usar quantos quiser. Guardados em um texto só, sempre nesta ordem. */
+const ACESSORIOS = { chifres: 'Chifres', aureola: 'Auréola', ombreiras: 'Ombreiras', cachecol: 'Cachecol', capa: 'Capa' };
+const juntarAcessorios = lista => Object.keys(ACESSORIOS).filter(a => lista.includes(a)).join(' ');
 /* A linha dos elmos alados: casco, friso, penas da maior para a menor e a pedra da testa. */
 const ELMOS = {
   ouro: { casco: '#e8b440', friso: '#fff0c4', penas: ['#ffffff', '#fff6e2', '#ffe9b8', '#ffd67a'], gema: '#35e3c8' },
@@ -1278,16 +1287,17 @@ const ELMOS = {
 const CORES_DAS_ASAS = { anjo: ['#fffaf0', '#ffdf9a'], dragao: ['#3b1626', '#c8402f'], borboleta: ['#ff7fc2', '#34164a'], cristal: ['#b8fbff', '#3f9dff'], fogo: ['#ffdf57', '#ff4d1f'], mecanica: ['#5b6675', '#35e3c8'] };
 const LIMITES_PERSONAGEM = { asaTam: [60, 140, 100] }; // [mínimo, máximo, padrão]
 const PERSONAGEM_PADRAO = {
-  cabeca: 'normal', elmo: 'nenhum', rosto: 'sorriso', penteado: 'curto', asas: 'nenhuma', perna: 'nenhuma', asaTam: 100,
-  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a'
+  cabeca: 'normal', tronco: 'normal', bracoD: 'normal', bracoE: 'normal', pernaD: 'normal', pernaE: 'normal',
+  elmo: 'nenhum', asas: 'nenhuma', asaTam: 100, acessorios: '', rosto: 'sorriso', penteado: 'curto',
+  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f'
 };
 const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
 const CONJUNTOS = [
   ['Saltador', {}],
   ['Guerreira alada', { elmo: 'ouro', penteado: 'longo', cabelo: '#e0a84a', rosto: 'serio', camisa: '#f4ead2', calca: '#a8743a', tenis: '#6b4423', ...comAsas('anjo') }],
-  ['Cavaleiro sem cabeça', { cabeca: 'sem', camisa: '#2b2a35', calca: '#1d1c26', tenis: '#8a2f2a', osso: '#8fa0b8', brilho: '#ff8a3c', perna: 'direita', ...comAsas('dragao'), asa1: '#17131f', asa2: '#4a2a4f' }],
-  ['Espectro', { cabeca: 'sem', elmo: 'sombra', camisa: '#1f2a3d', calca: '#151d2b', tenis: '#151d2b', osso: '#c9d6ea', brilho: '#4fd2ff', perna: 'duas', ...comAsas('cristal') }],
-  ['Rei dos ossos', { cabeca: 'caveira', elmo: 'gelo', camisa: '#3d4a63', calca: '#2a3346', tenis: '#1d2433', osso: '#eef4ff', brilho: '#6fc8ff', perna: 'direita' }],
+  ['Cavaleiro sem cabeça', { cabeca: 'sem', camisa: '#2b2a35', calca: '#1d1c26', tenis: '#8a2f2a', osso: '#8fa0b8', brilho: '#ff8a3c', pernaD: 'curta', acessorios: 'ombreiras', ...comAsas('dragao'), asa1: '#17131f', asa2: '#4a2a4f' }],
+  ['Espectro', { cabeca: 'sem', elmo: 'sombra', camisa: '#1f2a3d', calca: '#151d2b', tenis: '#151d2b', osso: '#c9d6ea', brilho: '#4fd2ff', pernaD: 'espectral', pernaE: 'espectral', ...comAsas('cristal') }],
+  ['Rei dos ossos', { cabeca: 'caveira', elmo: 'gelo', camisa: '#3d4a63', calca: '#2a3346', tenis: '#1d2433', osso: '#eef4ff', brilho: '#6fc8ff', tronco: 'osso', bracoD: 'osso', bracoE: 'osso', pernaD: 'curta', acessorios: 'capa', tecido: '#2f4a86' }],
   ['Fênix', { elmo: 'brasa', rosto: 'bravo', penteado: 'espetado', camisa: '#7d1f22', calca: '#3a1518', tenis: '#ffb347', ...comAsas('fogo') }],
   ['Fada da mata', { elmo: 'mata', penteado: 'rabo', cabelo: '#5a3a22', camisa: '#5d9c4e', calca: '#3c5a35', tenis: '#c9a25a', ...comAsas('borboleta'), asa1: '#a8f07a', asa2: '#1f5a45' }],
   ['Piloto', { rosto: 'oculos', penteado: 'espetado', cabelo: '#25e8ff', camisa: '#2b323d', calca: '#1a1f27', tenis: '#35e3c8', ...comAsas('mecanica') }]
@@ -1299,6 +1309,10 @@ function validarPersonagem(bruto) {
   for (const c in CORES_PERSONAGEM) if (/^#[0-9a-f]{6}$/i.test(bruto[c])) p[c] = bruto[c].toLowerCase();
   for (const c in OPCOES_PERSONAGEM) if (typeof bruto[c] === 'string' && Object.hasOwn(OPCOES_PERSONAGEM[c], bruto[c])) p[c] = bruto[c];
   for (const [c, [min, max]] of Object.entries(LIMITES_PERSONAGEM)) if (Number.isFinite(bruto[c])) p[c] = limitar(bruto[c], min, max);
+  if (typeof bruto.acessorios === 'string') p.acessorios = juntarAcessorios(bruto.acessorios.split(' '));
+  // Personagens guardados quando a perna era um item só.
+  if (bruto.pernaD === undefined && ['direita', 'duas'].includes(bruto.perna)) p.pernaD = 'espectral';
+  if (bruto.pernaE === undefined && ['esquerda', 'duas'].includes(bruto.perna)) p.pernaE = 'espectral';
   return p;
 }
 
@@ -2641,12 +2655,78 @@ const placaDeRosto = (m, x0, y0, x1, y1, z, tom) => m.quad([x0, y0, z], [x1, y0,
 /* --- peças --- */
 const PARTES_DO_BONECO = {
   tronco(m, a, s, p) {
+    PARTES_DO_BONECO.sobreOsOmbros(m, a, s, p);
+    if (p.tronco === 'sem') return;
+    if (p.tronco === 'osso') return PARTES_DO_BONECO.costelas(m, a, s, p);
     const camisa = cor(p.camisa), claro = cor(mesclarHex(p.camisa, '#fff3dc', 0.75));
     tora(m, s, [[-3, 7.4, 4.8], [1.2, 7.7, 5]], cor(mesclarHex(p.calca, '#000000', 0.35)));
     tora(m, s, [[1.2, 7.4, 4.7], [6, 7.8, 5.2], [13, 10, 6.1], [18, 10.6, 5.9], [21, 7.6, 4.6]], camisa);
     tora(m, s, [[20.8, 3.4, 3.3], [23.4, 3, 3]], p.cabeca === 'normal' ? cor(p.pele) : cor(mesclarHex(p.camisa, '#000000', 0.45)));
     // Duas divisas nas costas, como as setas da pista.
     for (const y of [8.5, 12.5]) for (const l of [1, -1]) m.quad([0, y + 2.6, 6.45], [l * 4.6, y - 0.6, 6.45], [l * 4.6, y - 2.6, 6.45], [0, y + 0.6, 6.45], claro);
+  },
+  /* Esqueleto do tronco: bacia, coluna, costelas e clavículas. */
+  costelas(m, a, s, p) {
+    const osso = cor(p.osso), escuro = cor(mesclarHex(p.osso, '#2a3140', 0.45));
+    tora(m, s, [[-3.6, 3, 2.4], [-1.4, 6.6, 3.6], [1.2, 7.2, 3.2], [2.2, 3.4, 2.4]], osso);
+    for (let y = 2.4; y < 22; y += 2.5) tora(m, s, [[y, 1.5, 1.6, 0, 1.4], [y + 1.7, 1.7, 1.8, 0, 1.4]], y % 5 < 2.5 ? osso : escuro);
+    tora(m, s, [[9.6, 0.7, 0.6, 0, -4.4], [18.4, 1.3, 0.7, 0, -4]], osso); // esterno
+    for (const l of [1, -1]) {
+      [[8.4, 6.4], [11, 7.6], [13.6, 8], [16.2, 7.2]].forEach(([y, w], i) => {
+        const pontos = [[0, y + 1.4, 2.4], [l * w * 0.8, y + 1.2, 2.6], [l * w, y, -1.4], [l * (i ? 0.8 : 3.4), y - 0.6, -4.4]];
+        for (let k = 0; k < 3; k++) prisma(m, s, pontos[k], pontos[k + 1], 0.75, 0.7, 5, osso);
+      });
+      prisma(m, s, [0, 19.6, -2.6], [l * 10.6, 19, 0], 0.95, 0.85, 5, osso);
+    }
+    lasca(a, s, [0, 9.4, -0.6], [0, 17, -0.6], 1.7, cor(p.brilho), 0.5);
+  },
+  /* Acessórios presos ao tronco; ficam no lugar mesmo sem ele. */
+  sobreOsOmbros(m, a, s, p) {
+    const tem = n => p.acessorios.split(' ').includes(n);
+    if (tem('ombreiras')) {
+      const e = ELMOS[p.elmo], metal = cor(e ? e.casco : '#8f9bab'), friso = cor(e ? e.friso : '#e8eef6');
+      for (const l of [1, -1]) {
+        tora(m, s, [[17.4, 5, 5.2, l * 13.6], [20.4, 4.7, 4.9, l * 13.4], [22.6, 2.6, 2.8, l * 12.8]], metal);
+        tora(m, s, [[16.4, 5.4, 5.6, l * 13.7], [17.6, 5.4, 5.6, l * 13.7]], friso);
+        prisma(m, s, [l * 14.4, 20.6, 0], [l * 19.6, 25.4, 0], 1.7, 0.15, 5, friso);
+      }
+    }
+    if (tem('cachecol')) tora(m, s, [[18.8, 6.4, 6.2], [20.4, 6.8, 6.6], [22.6, 5.6, 5.6]], cor(p.tecido));
+  },
+  /* Pano que balança nas costas: origem na altura dos ombros. */
+  panos(m, a, s, p) {
+    const tem = n => p.acessorios.split(' ').includes(n), c = cor(p.tecido), escuro = cor(mesclarHex(p.tecido, '#12080f', 0.35));
+    if (tem('capa')) {
+      const linhas = [[0, 7.6, 0], [-9, 9.4, 1.6], [-20, 11, 2], [-31, 12.4, 3.4]].map(([y, w, z]) => [-1, -0.34, 0.34, 1].map((k, i) => [k * w, y - (y < -30 ? (i % 2) * 2.6 : 0), z + (i % 2 ? 1.5 : 0)]));
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) m.quad(linhas[i][k], linhas[i][k + 1], linhas[i + 1][k + 1], linhas[i + 1][k], variar(k === 1 ? c : escuro, s, 0.08));
+      for (const l of [1, -1]) tora(m, s, [[-1.6, 1.3, 1.1, l * 6.6, -0.4], [1.2, 1.3, 1.1, l * 6.6, -0.4]], cor('#ffd27a')); // fivelas
+    }
+    if (tem('cachecol')) for (const [x, f] of [[-3.6, 16], [-0.6, 12]]) { // duas pontas soltas
+      tora(m, s, [[2, 1.6, 0.8, x, 0.6], [-f * 0.6, 1.9, 0.7, x - 0.6, 2.6], [-f, 1.8, 0.6, x - 0.2, 2.2]], x < -1 ? c : escuro);
+    }
+  },
+  /* Chifres e auréola: acompanham a cabeça e continuam no ar sem ela. */
+  noAlto(m, a, s, p) {
+    const tem = n => p.acessorios.split(' ').includes(n), comElmo = p.elmo !== 'nenhum';
+    if (tem('chifres')) for (const l of [1, -1]) {
+      const pontos = [[l * 6.6, 13.4, -2.4], [l * 12.6, 15.4, -3], [l * 14.4, 21.4, -4.6], [l * 11.6, 26.6, -7]], r = [2.4, 2, 1.3, 0.1];
+      for (let k = 0; k < 3; k++) prisma(m, s, pontos[k], pontos[k + 1], r[k], r[k + 1], 6, k === 2 ? cor(mesclarHex(p.osso, '#2a1a20', 0.5)) : cor(p.osso));
+    }
+    if (tem('aureola')) {
+      const y = comElmo ? 29 : 24.5, ponto = (i, r, dy) => { const t = i / 12 * PI2; return [Math.cos(t) * r, y + dy, Math.sin(t) * r]; }, luz = cor('#ffe98a'), borda = cor('#ffc94a');
+      for (let i = 0; i < 12; i++) for (const [r1, y1, r2, y2, t] of [[7.6, 0, 8.8, 0.9, luz], [8.8, 0.9, 10, 0, luz], [10, 0, 8.8, -0.9, borda], [8.8, -0.9, 7.6, 0, borda]]) a.quad(ponto(i, r1, y1), ponto(i + 1, r1, y1), ponto(i + 1, r2, y2), ponto(i, r2, y2), t);
+    }
+  },
+  bracoDeOsso(m, a, s, p) {
+    const osso = cor(p.osso);
+    tora(m, s, [[1.8, 1.4, 1.4], [0.6, 2.5, 2.4], [-1.4, 1.9, 1.9], [-3, 1.1, 1.1], [-8.4, 1, 1], [-9.6, 1.9, 1.7], [-10.6, 1.4, 1.4]], osso);
+  },
+  antebracoDeOsso(m, a, s, p) {
+    const osso = cor(p.osso), escuro = cor(mesclarHex(p.osso, '#2a3140', 0.45));
+    for (const x of [-0.95, 0.95]) tora(m, s, [[0, 0.75, 0.8, x], [-4.4, 0.5, 0.6, x * 1.2], [-8.2, 0.75, 0.8, x]], osso);
+    tora(m, s, [[-8, 1.7, 1.5], [-9.4, 1.8, 1.6]], escuro);
+    tora(m, s, [[-9.4, 1.7, 2.1], [-10.8, 1.9, 2.4]], osso);
+    for (const z of [-1.5, 0, 1.5]) prisma(m, s, [0, -10.6, z], [0, -13, z * 1.1], 0.6, 0.4, 4, osso); // dedos
   },
   braco(m, a, s, p) {
     tora(m, s, [[1.8, 3.1, 3.2], [-1.5, 3.5, 3.6], [-6.4, 3.3, 3.3]], cor(p.camisa));
@@ -2664,6 +2744,16 @@ const PARTES_DO_BONECO = {
     tora(m, s, [[-11, 2.4, 2.5], [-13, 2.4, 2.5]], cor(p.pele));
     tora(m, s, [[-12.4, 3, 3.3, 0, 0.2], [-14, 3.3, 5, 0, -1.4], [-15.4, 3.4, 5.6, 0, -2]], tenis);
     tora(m, s, [[-15.4, 3.6, 5.9, 0, -2], [-16.6, 3.5, 5.8, 0, -2]], sola);
+  },
+  /* Osso curto: um fêmur partido que ocupa só o alto do espaço da perna; dali até o chão não há nada.
+     A perna continua valendo inteira para o jogo: altura, passo e colisão não mudam. */
+  coxaCurta(m, a, s, p) {
+    const osso = cor(p.osso), sombra = cor(mesclarHex(p.osso, '#2a3140', 0.3)), escuro = cor(mesclarHex(p.osso, '#2a3140', 0.55)), brilho = cor(p.brilho);
+    prisma(m, s, [0.5, -1.6, 0], [0.1, 0.6, 0.2], 1.2, 0.15, 5, escuro); // esporão, sem encostar no quadril
+    tora(m, s, [[-0.8, 1.2, 1.3, 0.2], [-1.8, 2.5, 2.3, 0.3], [-3.3, 2.75, 2.5, 0.5], [-4.8, 1.8, 1.8, 0.3], [-7, 1.6, 1.6, -0.1], [-8.8, 2.15, 1.9, 0.2], [-10.1, 1.8, 1.6], [-11.8, 1, 0.9, -0.6], [-13.1, 0.2, 0.2, -1.1]],
+      [osso, osso, sombra, osso, osso, osso, sombra, escuro]);
+    tora(m, s, [[-5.6, 2.1, 2, 0.1], [-6.3, 2.1, 2, 0]], escuro);
+    for (const l of [1, -1]) lasca(a, s, [0.6, -7.2, l * 1.55], [-0.3, -10.9, l * 1.15], 0.55, brilho, 0.4); // rachadura acesa
   },
   /* Perna espectral: ossos soltos, presos só pela energia das juntas. */
   coxaDeOsso(m, a, s, p) {
@@ -2839,7 +2929,7 @@ function criarBoneco() {
     g.add(g.fosco, g.aceso); g.position.set(x, y, z); pai?.add(g);
     return g;
   };
-  const raiz = new THREE.Group(), ALTURA_QUADRIL = 33.2, quadril = osso(raiz, 0, ALTURA_QUADRIL, 0), tronco = osso(quadril, 0, 0.6, 0), cabeca = osso(tronco, 0, 22.4, 0), cabelo = osso(cabeca, 0, 0, 0), elmo = osso(cabeca, 0, 0, 0);
+  const raiz = new THREE.Group(), ALTURA_QUADRIL = 33.2, quadril = osso(raiz, 0, ALTURA_QUADRIL, 0), tronco = osso(quadril, 0, 0.6, 0), cabeca = osso(tronco, 0, 22.4, 0), cabelo = osso(cabeca, 0, 0, 0), elmo = osso(cabeca, 0, 0, 0), alto = osso(cabeca, 0, 0, 0), panos = osso(tronco, 0, 19.4, 6.8);
   const lados = [1, -1].map(l => { // direita, esquerda
     const braco = osso(tronco, l * 13.4, 17.6, 0), antebraco = osso(braco, 0, -10.6, 0), mao = new THREE.Group(), coxa = osso(quadril, l * 4.4, -1.4, 0), canela = osso(coxa, 0, -15, 0), asa = osso(tronco, l * 2.6, 13.5, 6);
     mao.position.set(0, -10.6, 0); antebraco.add(mao);
@@ -2862,11 +2952,13 @@ function criarBoneco() {
     if (marca === vestido) return;
     vestido = marca;
     refazer(tronco, 'tronco', p, 1); refazer(cabeca, 'cabeca', p, 2); refazer(cabelo, 'cabelo', p, 3); refazer(elmo, 'elmo', p, 4);
+    refazer(alto, 'noAlto', p, 10); refazer(panos, 'panos', p, 11);
     solto = p.cabeca === 'sem';
     for (const d of lados) {
-      const deOsso = p.perna === 'duas' || p.perna === (d.l > 0 ? 'direita' : 'esquerda');
-      refazer(d.braco, 'braco', p, 5); refazer(d.antebraco, 'antebraco', p, 6);
-      refazer(d.coxa, deOsso ? 'coxaDeOsso' : 'coxa', p, 7); refazer(d.canela, deOsso ? 'canelaDeOsso' : 'canela', p, 8);
+      const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
+      const perna = { normal: ['coxa', 'canela'], curta: ['coxaCurta'], espectral: ['coxaDeOsso', 'canelaDeOsso'], sem: [] }[p['perna' + L]];
+      refazer(d.braco, braco[0], p, 5); refazer(d.antebraco, braco[1], p, 6);
+      refazer(d.coxa, perna[0], p, 7); refazer(d.canela, perna[1], p, 8);
       refazer(d.asa, p.asas === 'nenhuma' ? null : 'asa', p, 9);
       d.asa.scale.set(d.l * p.asaTam / 100, p.asaTam / 100, p.asaTam / 100);
     }
@@ -2874,7 +2966,7 @@ function criarBoneco() {
   }
 
   /* --- animação: cada junta persegue um alvo, então toda troca de pose é suave --- */
-  const juntas = { coxaD: 0, coxaE: 0, canelaD: -0.1, canelaE: -0.1, bracoD: 0, bracoE: 0, abreD: 0.1, abreE: 0.1, dobraD: 0.2, dobraE: 0.2, inclina: 0, tomba: 0, quadrilY: 0, deitar: 0, olha: 0, asaFecha: 0.7, asaSobe: 0 };
+  const juntas = { coxaD: 0, coxaE: 0, canelaD: -0.1, canelaE: -0.1, bracoD: 0, bracoE: 0, abreD: 0.1, abreE: 0.1, dobraD: 0.2, dobraE: 0.2, inclina: 0, tomba: 0, quadrilY: 0, deitar: 0, olha: 0, asaFecha: 0.7, asaSobe: 0, pano: -0.06 };
   let passada = 0, relogio = 0, frente = 1, velYAntes = 0, batida = 9, mola = 0, velMola = 0;
 
   /* `e`: { vel, velY, noChao, desvio (rumo do movimento menos o olhar), giro, pitch, impacto, voando, festa, comFaca, mao } */
@@ -2914,6 +3006,8 @@ function criarBoneco() {
     }
     if (e.comFaca) { const m = e.mao === 'esquerda' ? 'E' : 'D'; alvo['braco' + m] = 0.3 + alvo['braco' + m] * 0.25; alvo['dobra' + m] = 1.25; alvo['abre' + m] = 0.62 + alvo['abre' + m] * 0.3; } // aberto para o lado: assim a faca aparece por trás
     if (e.festa) Object.assign(alvo, { bracoD: 0.1, bracoE: 0.1, abreD: 2.6 + Math.sin(relogio * 9) * 0.2, abreE: 2.6 - Math.sin(relogio * 9) * 0.2, dobraD: 0.3, dobraE: 0.3, asaFecha: 0.3 });
+    // Capa e cachecol: a velocidade levanta para trás, a queda levanta mais, e um tremor os deixa vivos.
+    alvo.pano = -limitar(0.06 + e.vel * 0.0016 + Math.max(0, -e.velY) * 0.0012, 0.06, 1.35) + Math.sin(relogio * (2 + e.vel * 0.02)) * (0.02 + 0.05 * rapido) - alvo.inclina;
     const k = 1 - Math.exp(-dt * 17), kAsa = 1 - Math.exp(-dt * 26);
     for (const j in juntas) if (j in alvo) juntas[j] += (alvo[j] - juntas[j]) * (j.startsWith('asa') ? kAsa : k);
 
@@ -2922,7 +3016,8 @@ function criarBoneco() {
     quadril.rotation.set(q.deitar, q.quadrilY, 0);
     tronco.rotation.set(q.inclina, -q.quadrilY * 0.85, q.tomba);
     cabeca.rotation.set(q.olha, -q.quadrilY * 0.15, -q.tomba * 0.7);
-    elmo.position.y = solto ? 1.2 + Math.sin(relogio * 2.1) * 0.8 : 0; // sem cabeça, o elmo flutua
+    elmo.position.y = alto.position.y = solto ? 1.2 + Math.sin(relogio * 2.1) * 0.8 : 0; // sem cabeça, o elmo flutua
+    panos.rotation.x = q.pano;
     // Pouso: os joelhos dobram para os pés ficarem no lugar.
     const agacha = Math.acos(limitar(1 - Math.max(0, -mola) / 30, 0.5, 1));
     for (const d of lados) {
@@ -2944,8 +3039,15 @@ function criarBoneco() {
     giroDaMao.copy(quadril.quaternion).multiply(tronco.quaternion).multiply(braco.quaternion).multiply(antebraco.quaternion).invert();
     objeto.quaternion.copy(giroDaMao).multiply(giroDaMao.setFromEuler(inclinado.set(-0.3, l * -0.25, l * -0.5, 'YXZ')));
   }
+  /* Em que parte do corpo ou acessório o raio bate primeiro? Devolve o nome da opção. */
+  const donos = [[cabeca, 'cabeca'], [cabelo, 'cabeca'], [elmo, 'elmo'], [alto, 'acessorios'], [panos, 'acessorios'], [tronco, 'tronco'], ...lados.flatMap(d => { const L = d.l > 0 ? 'D' : 'E'; return [[d.braco, 'braco' + L], [d.antebraco, 'braco' + L], [d.coxa, 'perna' + L], [d.canela, 'perna' + L], [d.asa, 'asas']]; })];
+  function parteEm(raio) {
+    raiz.updateMatrixWorld(true);
+    const malhas = donos.flatMap(([o, nome]) => [o.fosco, o.aceso].filter(m => m.visible).map(m => { m.userData.parte = nome; return m; }));
+    return raio.intersectObjects(malhas, false)[0]?.object.userData.parte;
+  }
   function descartar() { raiz.traverse(o => o.geometry?.dispose()); }
-  return { raiz, vestir, animar, segurar, descartar };
+  return { raiz, vestir, animar, segurar, parteEm, descartar };
 }
 
 /* ==========================================================================
@@ -2989,12 +3091,12 @@ function montarCampos(caixa, lista, aoMudar) {
       const entrada = e.querySelector('select');
       pintar = v => { entrada.value = v; };
       entrada.addEventListener('change', () => aoMudar(c.nome, entrada.value, true));
-    } else { // com `figuras`, cada opção ganha uma miniatura
+    } else { // com `figuras`, cada opção ganha uma miniatura; `varias` deixa marcar mais de uma e guarda os nomes em um texto
       e.className = c.figuras ? 'opcoes figuras' : 'opcoes';
-      e.innerHTML = `<legend>${c.rotulo}</legend>${c.detalhe ? `<small>${c.detalhe}</small>` : ''}<div>${Object.entries(c.opcoes).map(([v, r]) => `<label><input type="radio" name="${id}" value="${v}"><span>${c.figuras ? `<canvas data-item="${c.nome}/${v}" width="120" height="90"></canvas>` : ''}${r}</span></label>`).join('')}</div>`;
+      e.innerHTML = `<legend>${c.rotulo}</legend>${c.detalhe ? `<small>${c.detalhe}</small>` : ''}<div>${Object.entries(c.opcoes).map(([v, r]) => `<label><input type="${c.varias ? 'checkbox' : 'radio'}" name="${id}" value="${v}"><span>${c.figuras ? `<canvas data-item="${c.nome}/${v}" width="120" height="90"></canvas>` : ''}${r}</span></label>`).join('')}</div>`;
       const entradas = [...e.querySelectorAll('input')];
-      pintar = v => entradas.forEach(r => { r.checked = r.value === v; });
-      entradas.forEach(r => r.addEventListener('change', () => aoMudar(c.nome, r.value, true)));
+      pintar = v => { const marcadas = c.varias ? v.split(' ') : [v]; entradas.forEach(r => { r.checked = marcadas.includes(r.value); }); };
+      entradas.forEach(r => r.addEventListener('change', () => aoMudar(c.nome, c.varias ? entradas.filter(x => x.checked).map(x => x.value).join(' ') : r.value, true)));
     }
     if (c.toda) e.classList.add('toda');
     caixa.append(e);
@@ -4223,12 +4325,14 @@ const camarim = {
     };
     const o = OPCOES_PERSONAGEM, itens = (nome, rotulo, detalhe) => ({ tipo: 'opcoes', nome, rotulo, detalhe, opcoes: o[nome], figuras: true });
     this.camposDeCor = montarCampos($('bCores'), Object.entries(CORES_PERSONAGEM).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar);
+    const detalhes = { cabeca: 'Sem cabeça, o elmo flutua no lugar dela.', pernaD: 'O osso curto fica só no alto da perna. A altura e a colisão não mudam.' };
+    this.camposDoCorpo = montarCampos($('bCorpo'), Object.entries(PARTES_DO_CORPO).map(([nome, rotulo]) => itens(nome, rotulo, detalhes[nome])), mudar);
     this.camposDeAsa = montarCampos($('bItens'), [
       itens('elmo', 'Elmos alados'), itens('asas', 'Asas'),
       { tipo: 'faixa', nome: 'asaTam', rotulo: 'Tamanho das asas', min: LIMITES_PERSONAGEM.asaTam[0], max: LIMITES_PERSONAGEM.asaTam[1], passo: 5, mostra: porcento },
-      itens('cabeca', 'Cabeça', 'Sem cabeça, o elmo flutua no lugar dela.'), itens('perna', 'Perna espectral')
+      { tipo: 'opcoes', nome: 'acessorios', rotulo: 'Outros acessórios', detalhe: 'Combine quantos quiser. Toque de novo para tirar.', opcoes: ACESSORIOS, figuras: true, varias: true }
     ], mudar);
-    this.pintores = [this.camposDeCor, this.camposDeAsa, montarCampos($('bRosto'), [
+    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, montarCampos($('bRosto'), [
       { tipo: 'opcoes', nome: 'rosto', rotulo: 'Rosto', opcoes: o.rosto }, { tipo: 'opcoes', nome: 'penteado', rotulo: 'Cabelo', opcoes: o.penteado }
     ], mudar)];
     this.camposDaCamera = montarCampos($('bCamera'), [{ tipo: 'chave', nome: 'terceira', rotulo: 'Jogar em terceira pessoa', detalhe: '<span class="so-teclado">Ou aperte F3 a qualquer momento</span><span class="so-toque">Ou toque no botão da câmera durante o jogo</span>' }], (_, v) => terceira.definir(v));
@@ -4237,7 +4341,7 @@ const camarim = {
       const b = e.target.closest('button');
       if (b) { som.clique(); dados.personagem = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] }; this.aplicar(true); }
     });
-    ligarAbas(document.querySelector('#painelBoneco .abas'));
+    this.abrirAba = ligarAbas(document.querySelector('#painelBoneco .abas'));
     ao('bSortear', () => this.sortear());
     ao('bRestaurar', () => { dados.personagem = { ...PERSONAGEM_PADRAO }; this.aplicar(true); });
     this.ligarPrevia();
@@ -4252,7 +4356,12 @@ const camarim = {
     this.camposDeAsa.linha('asaTam').hidden = p.asas === 'nenhuma';
     $('bSemRosto').hidden = comRosto;
     // Só as cores que aparecem no personagem de agora.
-    const usada = { cabelo: comRosto, osso: p.cabeca === 'caveira' || p.perna !== 'nenhuma', brilho: p.cabeca === 'caveira' || p.perna !== 'nenhuma', asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma' };
+    const tem = (...a) => a.some(x => p.acessorios.split(' ').includes(x)), pernas = [p.pernaD, p.pernaE], bracos = [p.bracoD, p.bracoE], brilho = p.cabeca === 'caveira' || p.tronco === 'osso' || pernas.includes('curta') || pernas.includes('espectral');
+    const usada = {
+      pele: comRosto || bracos.includes('normal') || pernas.includes('normal'), cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
+      calca: p.tronco === 'normal' || pernas.includes('normal') || pernas.includes('espectral'), tenis: pernas.includes('normal') || bracos.includes('normal') || p.rosto === 'oculos',
+      osso: brilho || bracos.includes('osso') || tem('chifres'), brilho, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol')
+    };
     for (const nome in usada) this.camposDeCor.linha(nome).hidden = !usada[nome];
     $('bConjuntos').querySelectorAll('button').forEach(b => {
       const c = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] };
@@ -4265,11 +4374,13 @@ const camarim = {
 
   sortear() {
     const um = lista => lista[Math.floor(Math.random() * lista.length)], p = { ...PERSONAGEM_PADRAO };
-    for (const nome in OPCOES_PERSONAGEM) p[nome] = um(Object.keys(OPCOES_PERSONAGEM[nome]));
+    for (const nome in OPCOES_PERSONAGEM) p[nome] = nome in PARTES_DO_CORPO && Math.random() < 0.6 ? 'normal' : um(Object.keys(OPCOES_PERSONAGEM[nome]));
+    if (p.tronco === 'sem') p.tronco = 'normal';
+    p.acessorios = juntarAcessorios(Object.keys(ACESSORIOS).filter(() => Math.random() < 0.25));
     if (p.asas !== 'nenhuma') Object.assign(p, comAsas(p.asas));
     p.pele = um(['#f2c9a5', '#d99a6c', '#b87545', '#8a5232', '#5e3521']);
     p.cabelo = um(['#3a2430', '#1d1a22', '#7a4a2a', '#e0a84a', '#ff7fc2', '#35e3c8', '#efe8dc']);
-    for (const nome of ['camisa', 'calca', 'tenis']) p[nome] = um(['#ff7250', '#1f5563', '#fff3dc', '#2b2a35', '#ffb347', '#5d9c4e', '#7d1f22', '#4a4f8f', '#c48bff']);
+    for (const nome of ['camisa', 'calca', 'tenis', 'tecido']) p[nome] = um(['#ff7250', '#1f5563', '#fff3dc', '#2b2a35', '#ffb347', '#5d9c4e', '#7d1f22', '#4a4f8f', '#c48bff']);
     p.brilho = um(['#35e3c8', '#4fd2ff', '#ff8a3c', '#c04bff', '#7dff6a']);
     dados.personagem = p;
     this.aplicar(true);
@@ -4279,21 +4390,39 @@ const camarim = {
   abrirNaPausa() { $('oEspaco').append($('painelBoneco')); interface_.mostrar('ajustePersonagem'); $('oVoltar').focus(); },
   voltar() { $('vPersonagem').append($('painelBoneco')); interface_.mostrar('pausa'); $('pPersonagem').focus(); },
 
+  /* Clicar no personagem leva às opções da parte clicada. */
+  escolherParte(clienteX, clienteY) {
+    const r = $('bPrevia').getBoundingClientRect(), raio = new THREE.Raycaster();
+    raio.setFromCamera(new THREE.Vector2((clienteX - r.left) / r.width * 2 - 1, 1 - (clienteY - r.top) / r.height * 2), this.camera);
+    const parte = this.boneco.parteEm(raio);
+    if (parte) this.irPara(parte);
+  },
+  irPara(parte) {
+    const noCorpo = parte in PARTES_DO_CORPO, linha = (noCorpo ? this.camposDoCorpo : this.camposDeAsa).linha(parte);
+    som.iniciar(); som.clique();
+    this.abrirAba(noCorpo ? 'bCorpo' : 'bItens');
+    linha.scrollIntoView({ block: 'start', behavior: poucoMovimento ? 'auto' : 'smooth' });
+    (linha.querySelector('input:checked') || linha.querySelector('input')).focus({ preventScroll: true });
+    linha.classList.remove('achada'); void linha.offsetWidth; linha.classList.add('achada');
+  },
+
   /* Arrastar ou usar as setas gira o personagem; solto, ele volta a girar sozinho. */
   ligarPrevia() {
     const c = $('bPrevia');
     const girar = (dx, dy) => { this.giro += dx; this.alto = limitar(this.alto + dy, -0.35, 0.9); this.soltoEm = performance.now(); };
     c.addEventListener('pointerdown', e => {
       if (this.dedo) return;
-      this.dedo = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      this.dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, andou: 0 };
       try { c.setPointerCapture(e.pointerId); } catch { /* ponteiro já solto */ }
     });
     c.addEventListener('pointermove', e => {
       if (this.dedo?.id !== e.pointerId) return;
+      this.dedo.andou += Math.hypot(e.clientX - this.dedo.x, e.clientY - this.dedo.y);
       girar((e.clientX - this.dedo.x) * -0.012, (e.clientY - this.dedo.y) * 0.008);
       this.dedo.x = e.clientX; this.dedo.y = e.clientY;
     });
-    for (const fim of ['pointerup', 'pointercancel']) c.addEventListener(fim, e => { if (this.dedo?.id === e.pointerId) this.dedo = null; });
+    for (const fim of ['pointerup', 'pointercancel']) c.addEventListener(fim, e => { if (this.dedo?.id === e.pointerId) { this.arrastou = this.dedo.andou > 7; this.dedo = null; } });
+    c.addEventListener('click', e => { if (!this.arrastou) this.escolherParte(e.clientX, e.clientY); }); // no clique, e não ao soltar: o toque ainda devolveria o foco à prévia
     c.addEventListener('keydown', e => {
       const passo = { ArrowRight: [0.25, 0], ArrowLeft: [-0.25, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key];
       if (passo) { e.preventDefault(); girar(...passo); }
@@ -4301,11 +4430,11 @@ const camarim = {
   },
 
   /* Aponta a câmera para `y`, de um ângulo (0 = de frente), com espaço para meia altura e meia largura. */
-  enquadrar(giro, alto, y, meiaAltura, meiaLargura, aspecto) {
+  enquadrar(giro, alto, y, meiaAltura, meiaLargura, aspecto, x = 0) {
     const c = this.camera, t = Math.tan(c.fov * PI / 360), d = Math.max(meiaAltura / t, meiaLargura / (t * aspecto)) + 26;
     c.aspect = aspecto; c.updateProjectionMatrix();
-    c.position.set(Math.sin(giro) * Math.cos(alto) * d, y + Math.sin(alto) * d, -Math.cos(giro) * Math.cos(alto) * d);
-    c.lookAt(0, y, 0); c.updateMatrixWorld();
+    c.position.set(x + Math.sin(giro) * Math.cos(alto) * d, y + Math.sin(alto) * d, -Math.cos(giro) * Math.cos(alto) * d);
+    c.lookAt(x, y, 0); c.updateMatrixWorld();
   },
 
   desenhar(dt) {
@@ -4319,7 +4448,7 @@ const camarim = {
     this.boneco.animar(dt, { ...this.repouso, comFaca: dados.faca.mostrar, mao: dados.faca.lado });
     this.boneco.segurar(this.faca.raiz, dados.faca.lado); this.faca.raiz.visible = dados.faca.mostrar; this.faca.acompanhar();
     // Abre o quadro para caberem as asas e o elmo, sem tranco ao trocar de item.
-    const topo = Math.max(p.elmo === 'nenhum' ? 78 : 92, 47 + 36 * asa), alvo = { y: (topo - 10) / 2, h: (topo + 14) / 2, w: Math.max(26, 47 * asa) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
+    const comAlto = /chifres|aureola/.test(p.acessorios), topo = Math.max(p.elmo === 'nenhum' ? comAlto ? 86 : 78 : 92, 47 + 36 * asa), alvo = { y: (topo - 10) / 2, h: (topo + 14) / 2, w: Math.max(26, 47 * asa) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
     this.quadro ??= { ...alvo };
     for (const n in alvo) this.quadro[n] += (alvo[n] - this.quadro[n]) * k;
     this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt);
@@ -4331,13 +4460,17 @@ const camarim = {
     const [tipo, qual] = destino.dataset.item.split('/'), { boneco } = this, manequim = this.manequim ??= criarBoneco();
     const base = { ...PERSONAGEM_PADRAO, camisa: '#2b7485', cabelo: '#4a3340' };
     const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)) };
-    const [giro, alto, y, h, w] = { conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.55, 0.1, 70, 23, 26], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], perna: [0.5, 0.08, 17, 22, 24] }[tipo];
+    const lado = tipo.endsWith('D') ? 1 : tipo.endsWith('E') ? -1 : 0;
+    const [giro, alto, y, h, w] = {
+      conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.55, 0.1, 70, 23, 26], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], tronco: [0.4, 0.05, 45, 17, 20],
+      braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.5, 0.08, 17, 22, 24], acessorios: qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
+    }[tipo.replace(/[DE]$/, '')];
     manequim.vestir(p);
     for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
     this.cena.remove(boneco.raiz); this.cena.add(manequim.raiz);
-    this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto' || tipo === 'perna';
+    this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto' || tipo.startsWith('perna');
     renderer.setClearColor('#0f4552');
-    this.enquadrar(giro, alto, y, h, w, destino.width / destino.height);
+    this.enquadrar(giro, alto, y, h, w, destino.width / destino.height, tipo.startsWith('braco') ? lado * 11 : tipo.startsWith('perna') ? lado * 2 : 0);
     const k = Math.min(2, devicePixelRatio || 1, tela.width / destino.width, tela.height / destino.height);
     desenharNoCanto(destino, Math.round(destino.width * k), Math.round(destino.height * k), () => renderer.render(this.cena, this.camera));
     renderer.setClearColor('#000000');
