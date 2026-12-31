@@ -136,7 +136,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .opcoes.figuras > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .opcoes.figuras label span { padding: 0 0 6px; text-align: center; font-size: 14px; transform: none; border: 2px solid transparent; }
 .opcoes.figuras canvas { aspect-ratio: 4 / 3; margin-bottom: 5px; }
-.opcoes.figuras input:checked + span { background: #1a6170; color: var(--tinta); border-color: var(--ouro); }
+.opcoes.figuras input:checked + span { background: #1a6170; color: var(--tinta); border-color: var(--ouro); font-weight: inherit; } /* sem negrito: o rótulo não muda de tamanho ao ser escolhido */
+.opcoes.figuras label { display: grid; }
 #painelBoneco .opcoes { scroll-margin-top: 14px; } .achada { animation: achada 1.2s ease-out; } @keyframes achada { from { box-shadow: -8px 0 0 var(--ouro); } to { box-shadow: -8px 0 0 transparent; } }
 .opcoes > small { display: block; margin: -2px 0 8px; font-size: 14px; color: var(--suave); }
 .amostras button:hover { background: #1a6170; }
@@ -1261,7 +1262,8 @@ function validarFaca(bruta) {
    Todos os itens são desenhos próprios deste jogo.
    ========================================================================== */
 const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol',
-  elmoFaixa: 'Elmo, faixa', elmoBorda: 'Elmo, bordas', elmoPena1: 'Elmo, penas da frente', elmoPena2: 'Elmo, penas de trás', elmoPedra: 'Elmo, pedras' };
+  elmoFaixa: 'Elmo, faixa', elmoBorda: 'Elmo, bordas', elmoPena1: 'Elmo, penas da frente', elmoPena2: 'Elmo, penas de trás', elmoPedra: 'Elmo, pedras',
+  chifreFogo: 'Fogo dos chifres', chifreBase: 'Chifres de fogo, base', chifrePonta: 'Chifres de fogo, ponta' };
 /* Cada parte do corpo se escolhe sozinha. É só aparência: o jogador continua sendo a mesma caixa. */
 const PERNAS = curta => ({ normal: 'Normal', curta, espectral: 'Espectral', sem: 'Sem perna' }), BRACOS = { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem braço' };
 const PARTES_DO_CORPO = { cabeca: 'Cabeça', tronco: 'Tronco', bracoD: 'Braço direito', bracoE: 'Braço esquerdo', pernaD: 'Perna direita', pernaE: 'Perna esquerda' };
@@ -1274,8 +1276,9 @@ const OPCOES_PERSONAGEM = {
   asas: { nenhuma: 'Nenhuma', anjo: 'Anjo', dragao: 'Dragão', borboleta: 'Borboleta', cristal: 'Cristal', fogo: 'Fogo', mecanica: 'Mecânicas' }
 };
 /* Estes se somam: dá para usar quantos quiser. Guardados em um texto só, sempre nesta ordem. */
-const ACESSORIOS = { chifres: 'Chifres', aureola: 'Auréola', ombreiras: 'Ombreiras', cachecol: 'Cachecol', capa: 'Capa' };
-const juntarAcessorios = lista => Object.keys(ACESSORIOS).filter(a => lista.includes(a)).join(' ');
+const ACESSORIOS = { chifres: 'Chifres', chifresFogo: 'Chifres de fogo', aureola: 'Auréola', ombreiras: 'Ombreiras', cachecol: 'Cachecol', capa: 'Capa' };
+const juntarAcessorios = lista => Object.keys(ACESSORIOS).filter(a => lista.includes(a) && !(a === 'chifres' && lista.includes('chifresFogo'))).join(' '); // só um par de chifres por vez
+const CORES_DO_CHIFRE = { chifreFogo: 'Fogo', chifreBase: 'Chifre, base', chifrePonta: 'Chifre, ponta' };
 /* Todos os elmos têm a mesma forma e mudam de cor: faixa, borda, penas da frente, penas de trás e pedras.
    Em "Suas cores" valem as que o jogador escolheu, guardadas no próprio personagem. */
 const CORES_DO_ELMO = { elmoFaixa: 'Faixa', elmoBorda: 'Bordas', elmoPena1: 'Penas da frente', elmoPena2: 'Penas de trás', elmoPedra: 'Pedras' };
@@ -1295,7 +1298,8 @@ const PERSONAGEM_PADRAO = {
   cabeca: 'normal', tronco: 'normal', bracoD: 'normal', bracoE: 'normal', pernaD: 'normal', pernaE: 'normal',
   elmo: 'nenhum', asas: 'nenhuma', asaTam: 100, acessorios: '', rosto: 'sorriso', penteado: 'curto',
   pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f',
-  elmoFaixa: '#d8436f', elmoBorda: '#ffe3a3', elmoPena1: '#ffffff', elmoPena2: '#ffb3cb', elmoPedra: '#35e3c8'
+  elmoFaixa: '#d8436f', elmoBorda: '#ffe3a3', elmoPena1: '#ffffff', elmoPena2: '#ffb3cb', elmoPedra: '#35e3c8',
+  chifreFogo: '#4ff3f0', chifreBase: '#38393f', chifrePonta: '#2466b5'
 };
 const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
 const CONJUNTOS = [
@@ -2616,6 +2620,7 @@ function criarCanivete(renderer) {
    refaz as malhas e não toca na animação.
    ========================================================================== */
 const MATERIAL_BONECO = comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+const MATERIAL_FOGO = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false }));
 const MATERIAL_ACESO = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
 
 const somar = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -2660,6 +2665,34 @@ const placaDeRosto = (m, x0, y0, x1, y1, z, tom) => m.quad([x0, y0, z], [x1, y0,
 
 /* --- peças --- */
 const JOELHO_DE_OSSO = [2.5, -12.7]; // onde a perna de osso grande dobra, a partir do quadril
+/* Curva de um chifre de fogo, da raiz à ponta: [para o lado, altura, raio]. */
+const CHIFRE = [[2.6, 0.9, 1.95], [5.2, 2.6, 2.05], [7.8, 4, 2.05], [10.1, 5.8, 1.85], [11.7, 8.4, 1.55], [12.4, 11.6, 1.4], [12.1, 14.6, 1.18], [11.2, 17.4, 0.82], [9.6, 21, 0.03]];
+/* Onde os chifres de fogo se apoiam: altura e profundidade mudam com a cabeça e com o elmo, para não atravessar as penas. */
+const BASE_DO_FOGO = p => { const elmo = p.elmo !== 'nenhum'; return [{ abobora: elmo ? 12.2 : 14.4, caveira: 15.4 }[p.cabeca] ?? 16.2, elmo ? -4.6 : -1]; };
+
+/* Labaredas: gotas translúcidas que nascem embaixo, sobem encolhendo e recomeçam. Ficam todas em uma
+   malha só, refeita a cada quadro (96 pontos). */
+function criarLabaredas() {
+  const N = 16, pontos = new Float32Array(N * 18), cores = new Float32Array(N * 18), faces = [], g = new THREE.BufferGeometry(), claro = new THREE.Color(), cheio = new THREE.Color();
+  for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const n = (k + 1) % 4, b = i * 6; faces.push(b, b + 2 + n, b + 2 + k, b + 1, b + 2 + k, b + 2 + n); }
+  g.setIndex(faces);
+  g.setAttribute('position', new THREE.BufferAttribute(pontos, 3)); g.setAttribute('color', new THREE.BufferAttribute(cores, 3));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 9, 0), 16);
+  const malha = new THREE.Mesh(g, MATERIAL_FOGO);
+  malha.visible = false;
+  function vestir(hex) { malha.visible = !!hex; if (hex) { cheio.copy(cor(hex)); claro.copy(cor(mesclarHex(hex, '#ffffff', 0.38))); } }
+  function mover(relogio) {
+    if (!malha.visible) return;
+    for (let i = 0; i < N; i++) {
+      const t = (relogio * (0.62 + (i * 7 % 5) * 0.07) + i * 0.618) % 1, gira = i * 2.4 + relogio * 0.7, gota = t < 0.28 ? 2.4 + t / 0.28 * 2.2 : 4.6 * Math.pow(1 - (t - 0.28) / 0.72, 1.05);
+      const r = (2.5 * (1 - t) + 0.35) * Math.min(1, t * 7), d = Math.max(0, gota - r * 0.55) * 0.82, x = Math.cos(gira) * d + Math.sin(relogio * 5 + i) * t * 0.7, y = t * 17, z = Math.sin(gira) * d, b = i * 18;
+      pontos.set([x, y + r * 1.9, z, x, y - r * 1.05, z, x + r, y, z, x, y, z + r, x - r, y, z, x, y, z - r], b);
+      for (let k = 0; k < 6; k++) { const m = limitar(t * 1.5 + (k ? 0 : 0.35), 0, 1); cores[b + k * 3] = misturar(claro.r, cheio.r, m); cores[b + k * 3 + 1] = misturar(claro.g, cheio.g, m); cores[b + k * 3 + 2] = misturar(claro.b, cheio.b, m); }
+    }
+    g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true;
+  }
+  return { malha, vestir, mover };
+}
 const PARTES_DO_BONECO = {
   tronco(m, a, s, p) {
     PARTES_DO_BONECO.sobreOsOmbros(m, a, s, p);
@@ -2719,8 +2752,9 @@ const PARTES_DO_BONECO = {
       const pontos = comElmo ? [[l * 4.4, 15.6, -4.6], [l * 7.6, 19.8, -6.6], [l * 8.4, 25, -8.4], [l * 6, 29.6, -10.6]] : [[l * 6.6, 13.4, -2.4], [l * 12.6, 15.4, -3], [l * 14.4, 21.4, -4.6], [l * 11.6, 26.6, -7]], r = [2.4, 2, 1.3, 0.1];
       for (let k = 0; k < 3; k++) prisma(m, s, pontos[k], pontos[k + 1], r[k], r[k + 1], 6, k === 2 ? cor(mesclarHex(p.osso, '#2a1a20', 0.5)) : cor(p.osso));
     }
+    if (tem('chifresFogo')) PARTES_DO_BONECO.chifresDeFogo(m, a, s, p);
     if (tem('aureola')) {
-      const y = comElmo ? 29 : 24.5, ponto = (i, r, dy) => { const t = i / 12 * PI2; return [Math.cos(t) * r, y + dy, Math.sin(t) * r]; }, luz = cor('#ffe98a'), borda = cor('#ffc94a');
+      const y = tem('chifresFogo') ? 39 : comElmo ? 29 : 24.5, ponto = (i, r, dy) => { const t = i / 12 * PI2; return [Math.cos(t) * r, y + dy, Math.sin(t) * r]; }, luz = cor('#ffe98a'), borda = cor('#ffc94a');
       for (let i = 0; i < 12; i++) for (const [r1, y1, r2, y2, t] of [[7.6, 0, 8.8, 0.9, luz], [8.8, 0.9, 10, 0, luz], [10, 0, 8.8, -0.9, borda], [8.8, -0.9, 7.6, 0, borda]]) a.quad(ponto(i, r1, y1), ponto(i + 1, r1, y1), ponto(i + 1, r2, y2), ponto(i, r2, y2), t);
     }
   },
@@ -2819,6 +2853,35 @@ const PARTES_DO_BONECO = {
     m.quad([-3.6, y, z], [-1.4, y + curva, z], [-1.4, y + curva - 1, z], [-3.6, y - 1, z], preto);
     placaDeRosto(m, -1.4, y + curva - 1, 1.4, y + curva, z, preto);
     m.quad([3.6, y, z], [1.4, y + curva, z], [1.4, y + curva - 1, z], [3.6, y - 1, z], preto);
+  },
+  /* Chifres grossos que saem do alto da cabeça, abrem para os lados e sobem. Sete anéis de espinhos:
+     um ferrão para dentro e um gancho de duas pontas para fora. Base e ponta têm cores próprias. */
+  chifresDeFogo(m, a, s, p) {
+    const [y0, z0] = BASE_DO_FOGO(p), fim = CHIFRE.length - 1, tom = (t, luz = 0) => cor(mesclarHex(mesclarHex(p.chifreBase, p.chifrePonta, suave(0.32, 0.72, t)), luz < 0 ? '#05070c' : '#ffffff', Math.abs(luz)));
+    for (const l of [1, -1]) {
+      const c = CHIFRE.map(([x, y]) => [l * x, y0 + y, z0]), rumo = i => { const q = c[Math.max(0, i - 1)], w = c[Math.min(fim, i + 1)], n = Math.hypot(w[0] - q[0], w[1] - q[1]); return [(w[0] - q[0]) / n, (w[1] - q[1]) / n, 0]; };
+      const fora = i => { const r = rumo(i); return [l * r[1], -l * r[0], 0]; }; // perpendicular, para o lado de fora da curva
+      const anel = i => Array.from({ length: 6 }, (_, k) => { const t = PI / 6 + k * PI / 3, r = CHIFRE[i][2]; return somar(somar(c[i], fora(i), Math.cos(t) * r), [0, 0, 1], Math.sin(t) * r); });
+      for (let i = 0; i < fim; i++) {
+        const q = anel(i), w = anel(i + 1), meio = entre(c[i], c[i + 1], 0.5), luz = i === fim - 1 ? 0.22 : 0;
+        for (let k = 0; k < 6; k++) { const n = (k + 1) % 6; m.quad(q[k], q[n], w[n], w[k], variar(tom((i + 0.5) / fim, luz), s, 0.12), meio); }
+        if (!i) for (let k = 0; k < 6; k++) m.tri(q[k], q[(k + 1) % 6], c[0], tom(0, -0.3), meio);
+      }
+      [[0.55, 1], [2.25, 1], [3.55, 0.95], [4.35, 0.9], [5.1, 0.8], [5.85, 0.65], [6.5, 0.45]].forEach(([onde, k]) => {
+        const i = Math.floor(onde), f = onde - i, o = entre(c[i], c[i + 1], f), T = rumo(f < 0.5 ? i : i + 1), N = fora(f < 0.5 ? i : i + 1), r = misturar(CHIFRE[i][2], CHIFRE[i + 1][2], f), t = onde / fim;
+        const preto = tom(t, -0.3), garra = cor(mesclarHex(mesclarHex(p.chifreBase, p.chifrePonta, Math.min(1, 0.4 + t)), '#05070c', 0.3)), no = somar(o, N, r + 1.9 * k);
+        prisma(m, s, somar(o, T, -0.3 * k), somar(o, T, 0.3 * k), r * 1.16, r * 1.16, 6, preto);
+        prisma(m, s, somar(o, N, -r * 0.8), somar(somar(o, N, -r - 2.4 * k), T, 0.5 * k), 0.62 * k, 0.03, 4, preto);
+        prisma(m, s, somar(o, N, r * 0.8), no, 0.62 * k, 0.5 * k, 4, garra);
+        prisma(m, s, no, somar(somar(no, N, 1 * k), T, 1.7 * k), 0.55 * k, 0.03, 4, garra);
+        prisma(m, s, no, somar(somar(no, N, 0.5 * k), T, -2.3 * k), 0.55 * k, 0.03, 4, garra);
+      });
+    }
+  },
+  /* Miolo da chama; as labaredas em volta são de criarLabaredas. */
+  miolo(m, a, s, p) {
+    const claro = t => cor(mesclarHex(p.chifreFogo, '#ffffff', t));
+    tora(a, s, [[-0.4, 0.9, 0.9], [1.2, 2.2, 2.1], [4, 2.9, 2.7], [7, 2.2, 2.1, 0.2], [10, 1.2, 1.1, -0.2], [13, 0.05, 0.05, 0.3]], [claro(0.15), claro(0.35), claro(0.52), claro(0.32), claro(0.12)], 0.45);
   },
   caveira(m, a, s, p) {
     const osso = cor(p.osso), preto = cor('#1a141d'), brilho = cor(p.brilho);
@@ -2974,7 +3037,9 @@ function criarBoneco() {
     g.add(g.fosco, g.aceso); g.position.set(x, y, z); pai?.add(g);
     return g;
   };
-  const raiz = new THREE.Group(), ALTURA_QUADRIL = 33.2, quadril = osso(raiz, 0, ALTURA_QUADRIL, 0), tronco = osso(quadril, 0, 0.6, 0), cabeca = osso(tronco, 0, 22.4, 0), cabelo = osso(cabeca, 0, 0, 0), elmo = osso(cabeca, 0, 0, 0), alto = osso(cabeca, 0, 0, 0), panos = osso(tronco, 0, 19.4, 6.8);
+  const raiz = new THREE.Group(), ALTURA_QUADRIL = 33.2, quadril = osso(raiz, 0, ALTURA_QUADRIL, 0), tronco = osso(quadril, 0, 0.6, 0), cabeca = osso(tronco, 0, 22.4, 0), cabelo = osso(cabeca, 0, 0, 0), elmo = osso(cabeca, 0, 0, 0), alto = osso(cabeca, 0, 0, 0), fogo = osso(alto, 0, 0, 0), panos = osso(tronco, 0, 19.4, 6.8);
+  const labaredas = criarLabaredas();
+  fogo.add(labaredas.malha);
   const lados = [1, -1].map(l => { // direita, esquerda
     const braco = osso(tronco, l * 13.4, 17.6, 0), antebraco = osso(braco, 0, -10.6, 0), mao = new THREE.Group(), coxa = osso(quadril, l * 4.4, -1.4, 0), canela = osso(coxa, 0, -15, 0), asa = osso(tronco, l * 2.6, 13.5, 6);
     mao.position.set(0, -10.6, 0); antebraco.add(mao);
@@ -2997,6 +3062,8 @@ function criarBoneco() {
     if (marca === vestido) return;
     vestido = marca;
     refazer(tronco, 'tronco', p, 1); refazer(cabeca, 'cabeca', p, 2); refazer(cabelo, 'cabelo', p, 3); refazer(elmo, 'elmo', p, 4);
+    const emChamas = p.acessorios.split(' ').includes('chifresFogo'), [yFogo, zFogo] = BASE_DO_FOGO(p);
+    refazer(fogo, emChamas ? 'miolo' : null, p, 12); labaredas.vestir(emChamas && p.chifreFogo); fogo.position.set(0, yFogo + 2.6, zFogo); fogo.scale.set(1.25, 1.3, 1.25);
     refazer(alto, 'noAlto', p, 10); refazer(panos, 'panos', p, 11);
     solto = p.cabeca === 'sem'; ergue = p.cabeca === 'abobora' && p.elmo !== 'nenhum' ? 2.4 : 0; // para não tampar os olhos da abóbora
     for (const d of lados) {
@@ -3064,6 +3131,12 @@ function criarBoneco() {
     cabeca.rotation.set(q.olha, -q.quadrilY * 0.15, -q.tomba * 0.7);
     elmo.position.y = alto.position.y = solto ? 1.2 + Math.sin(relogio * 2.1) * 0.8 : ergue; // sem cabeça, o elmo flutua
     panos.rotation.x = q.pano;
+    if (labaredas.malha.visible) { // a chama fica em pé no mundo e deita para trás com o vento
+      labaredas.mover(relogio);
+      fogo.rotation.x = limitar(limitar(e.vel * 0.0009, 0, 0.75) - (q.olha + q.inclina + q.deitar), -0.5, 1.1) + Math.sin(relogio * 6.1) * 0.03;
+      const c = Math.sin(relogio * 13) * 0.06 + Math.sin(relogio * 21) * 0.04;
+      fogo.aceso.scale.set(1 - c, 1 + c * 1.6, 1 - c);
+    }
     // Pouso: os joelhos dobram para os pés ficarem no lugar.
     const agacha = Math.acos(limitar(1 - Math.max(0, -mola) / 30, 0.5, 1));
     for (const d of lados) {
@@ -3086,7 +3159,7 @@ function criarBoneco() {
     objeto.quaternion.copy(giroDaMao).multiply(giroDaMao.setFromEuler(inclinado.set(-0.3, l * -0.25, l * -0.5, 'YXZ')));
   }
   /* Em que parte do corpo ou acessório o raio bate primeiro? Devolve o nome da opção. */
-  const donos = [[cabeca, 'cabeca'], [cabelo, 'cabeca'], [elmo, 'elmo'], [alto, 'acessorios'], [panos, 'acessorios'], [tronco, 'tronco'], ...lados.flatMap(d => { const L = d.l > 0 ? 'D' : 'E'; return [[d.braco, 'braco' + L], [d.antebraco, 'braco' + L], [d.coxa, 'perna' + L], [d.canela, 'perna' + L], [d.asa, 'asas']]; })];
+  const donos = [[cabeca, 'cabeca'], [cabelo, 'cabeca'], [elmo, 'elmo'], [alto, 'acessorios'], [fogo, 'acessorios'], [panos, 'acessorios'], [tronco, 'tronco'], ...lados.flatMap(d => { const L = d.l > 0 ? 'D' : 'E'; return [[d.braco, 'braco' + L], [d.antebraco, 'braco' + L], [d.coxa, 'perna' + L], [d.canela, 'perna' + L], [d.asa, 'asas']]; })];
   function parteEm(raio) {
     raiz.updateMatrixWorld(true);
     const malhas = donos.flatMap(([o, nome]) => [o.fosco, o.aceso].filter(m => m.visible).map(m => { m.userData.parte = nome; return m; }));
@@ -4318,7 +4391,8 @@ const terceira = {
     if (!dados.config.terceira) { raiz.visible = false; return; }
     const j = jogo.jogador, blocos = jogo.fase.plataformas, { pivo, destino } = this;
     const pes = b.y - FISICA.OLHOS, dist = dados.config.distancia, cp = Math.cos(olhar.pitch);
-    pivo.set(b.x, pes + this.ALTURA, b.z);
+    const folga = dados.personagem.acessorios.includes('chifresFogo') ? 13 : 0; // a câmera olha por cima da chama
+    pivo.set(b.x, pes + this.ALTURA + folga, b.z);
     pivo.y = misturar(b.y, pivo.y, caminhoLivre(blocos, b, pivo, this.RAIO));
     destino.set(pivo.x + Math.sin(olhar.yaw) * cp * dist, pivo.y - Math.sin(olhar.pitch) * dist, pivo.z + Math.cos(olhar.yaw) * cp * dist);
     const cabe = dist * caminhoLivre(blocos, pivo, destino, this.RAIO);
@@ -4367,6 +4441,10 @@ const camarim = {
       const p = dados.personagem;
       if (nome === 'asas' && valor !== 'nenhuma' && valor !== p.asas) Object.assign(p, comAsas(valor)); // cada asa chega com as cores dela
       if (nome in CORES_DO_ELMO) Object.assign(p, coresDoElmo(p), { elmo: 'seu' }); // mexer em um elmo pronto parte das cores dele
+      if (nome === 'acessorios') { // um par de chifres tira o outro
+        const lista = valor.split(' '), tinha = p.acessorios.split(' ').includes('chifresFogo');
+        valor = juntarAcessorios(tinha && lista.includes('chifres') ? lista.filter(a => a !== 'chifresFogo') : lista);
+      }
       p[nome] = valor;
       this.aplicar(terminou);
     };
@@ -4379,11 +4457,16 @@ const camarim = {
       { tipo: 'faixa', nome: 'asaTam', rotulo: 'Tamanho das asas', min: LIMITES_PERSONAGEM.asaTam[0], max: LIMITES_PERSONAGEM.asaTam[1], passo: 5, mostra: porcento },
       { tipo: 'opcoes', nome: 'acessorios', rotulo: 'Outros acessórios', detalhe: 'Combine quantos quiser. Toque de novo para tirar.', opcoes: ACESSORIOS, figuras: true, varias: true }
     ], mudar);
-    const coresElmo = this.coresElmo = document.createElement('fieldset');
-    coresElmo.className = 'so-cores'; coresElmo.innerHTML = '<legend>Cores do elmo</legend><div class="cores" id="bElmoCores"></div>';
-    this.camposDeAsa.linha('elmo').after(coresElmo);
-    this.camposDoElmo = montarCampos($('bElmoCores'), Object.entries(CORES_DO_ELMO).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar);
-    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, this.camposDoElmo, montarCampos($('bRosto'), [
+    // Seletores de cor logo abaixo do item a que pertencem.
+    const coresSob = (campo, id, titulo, cores) => {
+      const e = document.createElement('fieldset');
+      e.className = 'so-cores'; e.innerHTML = `<legend>${titulo}</legend><div class="cores" id="${id}"></div>`;
+      this.camposDeAsa.linha(campo).after(e);
+      return [e, montarCampos($(id), Object.entries(cores).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar)];
+    };
+    const [coresElmo, pintarElmo] = coresSob('elmo', 'bElmoCores', 'Cores do elmo', CORES_DO_ELMO), [coresChifre, pintarChifre] = coresSob('acessorios', 'bChifreCores', 'Cores dos chifres de fogo', CORES_DO_CHIFRE);
+    Object.assign(this, { coresElmo, coresChifre });
+    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, pintarElmo, pintarChifre, montarCampos($('bRosto'), [
       { tipo: 'opcoes', nome: 'rosto', rotulo: 'Rosto', opcoes: o.rosto }, { tipo: 'opcoes', nome: 'penteado', rotulo: 'Cabelo', opcoes: o.penteado }
     ], mudar)];
     this.camposDaCamera = montarCampos($('bCamera'), [{ tipo: 'chave', nome: 'terceira', rotulo: 'Jogar em terceira pessoa', detalhe: '<span class="so-teclado">Ou aperte F3 a qualquer momento</span><span class="so-toque">Ou toque no botão da câmera durante o jogo</span>' }], (_, v) => terceira.definir(v));
@@ -4413,8 +4496,9 @@ const camarim = {
       pele: comRosto || bracos.includes('normal') || pernas.includes('normal'), cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
       calca: p.tronco === 'normal' || pernas.includes('normal') || pernas.includes('espectral'), tenis: pernas.includes('normal') || bracos.includes('normal') || p.rosto === 'oculos',
       osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol'),
-      ...Object.fromEntries(Object.keys(CORES_DO_ELMO).map(c => [c, p.elmo !== 'nenhum']))
+      ...Object.fromEntries(Object.keys(CORES_DO_ELMO).map(c => [c, p.elmo !== 'nenhum'])), ...Object.fromEntries(Object.keys(CORES_DO_CHIFRE).map(c => [c, tem('chifresFogo')]))
     };
+    this.coresChifre.hidden = !tem('chifresFogo');
     for (const nome in usada) this.camposDeCor.linha(nome).hidden = !usada[nome];
     $('bConjuntos').querySelectorAll('button').forEach(b => {
       const c = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] };
@@ -4439,6 +4523,7 @@ const camarim = {
     p.cabelo = um(['#3a2430', '#1d1a22', '#7a4a2a', '#e0a84a', '#ff7fc2', '#35e3c8', '#efe8dc']);
     for (const nome of ['camisa', 'calca', 'tenis', 'tecido']) p[nome] = um(['#ff7250', '#1f5563', '#fff3dc', '#2b2a35', '#ffb347', '#5d9c4e', '#7d1f22', '#4a4f8f', '#c48bff']);
     for (const c in CORES_DO_ELMO) p[c] = um(Object.values(ELMOS))[Object.keys(CORES_DO_ELMO).indexOf(c)];
+    p.chifreFogo = um(['#4ff3f0', '#ff7a2e', '#c04bff', '#7dff6a', '#ff4f8b', '#ffd84a']); p.chifreBase = um(['#2e2f33', '#3a1518', '#e4dcc4', '#1d3a2c']); p.chifrePonta = um(['#2466b5', '#b8322a', '#7a4fd0', '#3f8a4f', '#e8b440']);
     p.brilho = um(['#35e3c8', '#4fd2ff', '#ff8a3c', '#c04bff', '#7dff6a']);
     dados.personagem = p;
     this.aplicar(true);
@@ -4506,7 +4591,7 @@ const camarim = {
     this.boneco.animar(dt, { ...this.repouso, comFaca: dados.faca.mostrar, mao: dados.faca.lado });
     this.boneco.segurar(this.faca.raiz, dados.faca.lado); this.faca.raiz.visible = dados.faca.mostrar; this.faca.acompanhar();
     // Abre o quadro para caberem as asas e o elmo, sem tranco ao trocar de item.
-    const comAlto = /chifres|aureola/.test(p.acessorios), topo = Math.max(p.elmo === 'nenhum' ? comAlto ? 86 : 78 : 92, 47 + 36 * asa), alvo = { y: (topo - 10) / 2, h: (topo + 14) / 2, w: Math.max(26, 47 * asa) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
+    const comAlto = /chifres|aureola/.test(p.acessorios), topo = Math.max(/chifresFogo/.test(p.acessorios) ? 99 : p.elmo === 'nenhum' ? comAlto ? 86 : 78 : 92, 47 + 36 * asa), alvo = { y: (topo - 10) / 2, h: (topo + 14) / 2, w: Math.max(26, 47 * asa) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
     this.quadro ??= { ...alvo };
     for (const n in alvo) this.quadro[n] += (alvo[n] - this.quadro[n]) * k;
     this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt);
@@ -4521,7 +4606,7 @@ const camarim = {
     const lado = tipo.endsWith('D') ? 1 : tipo.endsWith('E') ? -1 : 0;
     const [giro, alto, y, h, w] = {
       conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.95, 0.1, 73, 19, 21], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], tronco: [0.4, 0.05, 45, 17, 20],
-      braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.35, 0.03, 17.5, 18.5, 18], acessorios: qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
+      braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.35, 0.03, 17.5, 18.5, 18], acessorios: qual === 'chifresFogo' ? [0.35, 0.06, 78, 25, 25] : qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
     }[tipo.replace(/[DE]$/, '')];
     manequim.vestir(p);
     for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
