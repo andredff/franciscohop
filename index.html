@@ -1248,11 +1248,11 @@ function conferirFase(fase) {
 /* ==========================================================================
    5. FACA: O QUE DÁ PARA PERSONALIZAR
    ========================================================================== */
-const CORES_FACA = { lamina1: 'Lâmina, base', lamina2: 'Lâmina, ponta', cabo1: 'Cabo, base', cabo2: 'Cabo, ponta', metal: 'Pinos' };
+const CORES_FACA = { lamina1: 'Lâmina, base', lamina2: 'Lâmina, ponta', cabo1: 'Cabo, base', cabo2: 'Cabo, ponta', faixa: 'Faixa do cabo', metal: 'Pinos' };
 const OPCOES_FACA = {
-  modelo: { treino: 'Treino', gota: 'Gota', reta: 'Reta', pente: 'Pente' },
-  cabo: { liso: 'Liso', vazado: 'Vazado' },
-  acabamento: { pintado: 'Pintado', fosco: 'Fosco', metal: 'Metálico' },
+  modelo: { treino: 'Treino', gota: 'Gota', reta: 'Reta', pente: 'Pente', cs: 'CS' },
+  cabo: { liso: 'Liso', vazado: 'Vazado', cs: 'CS' },
+  acabamento: { pintado: 'Pintado', fosco: 'Fosco', metal: 'Metálico', misto: 'Só a lâmina metálica' },
   lado: { direita: 'Direita', esquerda: 'Esquerda' },
   laminaModo: { cobrir: 'Cobrir', repetir: 'Repetir', adesivo: 'Adesivo' },
   caboModo: { cobrir: 'Cobrir', repetir: 'Repetir', adesivo: 'Adesivo' },
@@ -1270,12 +1270,13 @@ const LIMITES_FACA = { // [mínimo, máximo, padrão]
 const FACA_PADRAO = {
   modelo: 'treino', cabo: 'liso', acabamento: 'pintado', lado: 'direita', manobra: 'todas', mostrar: true,
   laminaModo: 'cobrir', caboModo: 'cobrir', caboDivisao: 'juntos',
-  lamina1: '#f3f3f1', lamina2: '#f3f3f1', cabo1: '#f3f3f1', cabo2: '#f3f3f1', metal: '#3a3d42',
+  lamina1: '#f3f3f1', lamina2: '#f3f3f1', cabo1: '#f3f3f1', cabo2: '#f3f3f1', faixa: '#85878c', metal: '#3a3d42',
   ...Object.fromEntries(Object.entries(LIMITES_FACA).map(([k, v]) => [k, v[2]]))
 };
 /* Pinturas prontas: mudam cores, formato e acabamento, nunca a posição. */
 const PINTURAS = [
   ['Treino branco', {}],
+  ['CS', { modelo: 'cs', cabo: 'cs', acabamento: 'misto', lamina1: '#505862', lamina2: '#8b949d', cabo1: '#25262b', cabo2: '#2c2d33', faixa: '#85878c', metal: '#8f9399' }],
   ['Grafite', { modelo: 'reta', cabo: 'vazado', acabamento: 'fosco', lamina1: '#2b2f36', lamina2: '#3d434c', cabo1: '#22252b', cabo2: '#31363e', metal: '#c9ced6' }],
   ['Aço polido', { modelo: 'gota', cabo: 'vazado', acabamento: 'metal', lamina1: '#dfe5ea', lamina2: '#c4ccd4', cabo1: '#b4bcc5', cabo2: '#dfe5ea', metal: '#2a2d33' }],
   ['Pôr do sol', { modelo: 'gota', acabamento: 'pintado', lamina1: '#ffcb4a', lamina2: '#ff5b3c', cabo1: '#ff7250', cabo2: '#8d2f7c', metal: '#2c1030' }],
@@ -2575,15 +2576,30 @@ function criarCanivete(renderer) {
 
   const material = (hex, aspereza, metal = 0, pintura = false) => new THREE.MeshStandardMaterial({ color: cor(hex), metalness: metal, roughness: aspereza, envMapIntensity: metal ? 1 : 0.5, vertexColors: pintura });
   // Lâmina e cabos: a cor vem dos vértices, em degradê, ou da folha com a imagem do jogador.
-  const pinturas = { lamina: material('#ffffff', 0.42, 0, true), cabo: material('#ffffff', 0.42, 0, true) };
+  const pinturas = { lamina: material('#ffffff', 0.42, 0, true), cabo: material('#ffffff', 0.42, 0, true), faixa: material('#ffffff', 0.8, 0, true) };
   const miolo = material('#b9bcc0', 0.6), pinos = material('#3a3d42', 0.35, 0.75), brilho = material('#8b9097', 0.3, 0.8);
   const disco = (raio, espessura, x, y) => new THREE.CylinderGeometry(raio, raio, espessura, 18).rotateX(PI / 2).translate(x, y, 0);
-  const placa = (forma, espessura, borda) => new THREE.ExtrudeGeometry(forma, {
-    depth: espessura - 2 * borda, curveSegments: 18, bevelEnabled: true, bevelThickness: borda, bevelSize: borda, bevelOffset: -borda, bevelSegments: 2
+  const placa = (forma, espessura, borda, curvas = 18) => new THREE.ExtrudeGeometry(forma, {
+    depth: espessura - 2 * borda, curveSegments: curvas, bevelEnabled: true, bevelThickness: borda, bevelSize: borda, bevelOffset: -borda, bevelSegments: 2
   }).translate(0, 0, borda - espessura / 2);
   const PINO = 0.65; // metade da distância entre os dois pinos
 
-  /* --- lâminas: todas sem fio, com a mesma base e o mesmo comprimento --- */
+  /* --- lâminas: a mesma base e quase o mesmo comprimento em todas --- */
+  /* Lâmina CS: costas que afundam e sobem até um bico, ponta erguida e barriga larga.
+     Pontos [y, x]; `quina` é a linha onde a parte plana encontra o desbaste. */
+  const PERFIL_CS = {
+    costas: [[0.8, 0.74], [1.5, 1], [2.6, 0.83], [3.6, 0.67], [4.6, 0.6], [5.5, 0.67], [6.2, 0.83], [6.65, 1]],
+    recorte: [[6.65, 1], [7, 0.68], [7.6, 0.38], [8.3, 0.17], [9.1, 0.1], [9.9, 0.15], [10.75, 0.4]],
+    fio: [[0.8, -0.74], [1.02, -0.92], [1.7, -0.92], [1.95, -0.8], [2.2, -0.85], [3.4, -0.8], [4.5, -0.84], [5.6, -0.95], [6.6, -1.05], [7.4, -1.08], [8.2, -1.02], [9, -0.8], [9.7, -0.46], [10.3, -0.03], [10.75, 0.4]],
+    quina: [[0.8, 0.32], [2.2, 0.32], [4.5, 0.16], [6, 0.06], [6.9, 0.05], [7.6, 0.13], [8.3, 0.17]]
+  };
+  const curva = pontos => new THREE.SplineCurve(pontos.map(([y, x]) => new THREE.Vector2(x, y))).getPoints(pontos.length * 6);
+  const costasCS = [...curva(PERFIL_CS.costas), ...curva(PERFIL_CS.recorte).slice(1)], fioCS = [...PERFIL_CS.fio.slice(0, 4).map(([y, x]) => new THREE.Vector2(x, y)), ...curva(PERFIL_CS.fio.slice(4))], quinaCS = curva(PERFIL_CS.quina);
+  const noY = (linha, y) => { // x da linha nesta altura
+    const i = Math.max(1, linha.findIndex(p => p.y >= y)), a = linha[i - 1], b = linha[i];
+    return misturar(a.x, b.x, limitar((y - a.y) / (b.y - a.y || 1), 0, 1));
+  };
+
   function formaDaLamina(modelo) {
     const f = new THREE.Shape();
     [[-0.74, 0.8], [-1.06, 0.25], [-1.06, -0.25], [-0.65, -0.55], [0.65, -0.55], [1.06, -0.25], [1.06, 0.25], [0.74, 0.8]]
@@ -2596,14 +2612,88 @@ function criarCanivete(renderer) {
       f.lineTo(0.98, 1.6);
       for (let y = 1.6; y < 10.2; y += 0.5) { f.lineTo(0.98, y + 0.27); f.lineTo(-0.28, y + 0.27); f.lineTo(-0.28, y + 0.5); f.lineTo(0.98, y + 0.5); }
       f.lineTo(0.98, 10.6); f.quadraticCurveTo(0.9, 10.9, 0.5, 10.9); f.lineTo(-0.5, 10.9); f.quadraticCurveTo(-0.98, 10.9, -1, 10.3);
+    } else if (modelo === 'cs') {
+      [...costasCS, ...fioCS.slice(1, -1).reverse()].forEach(p => f.lineTo(p.x, p.y));
     } else { // treino: alarga até a ponta redonda
       f.lineTo(1.07, 9.6); f.absarc(0, 9.72, 1.08, -0.11, PI + 0.11, false);
     }
     return f;
   }
+  /* Corpo da lâmina CS, em fatias: parte plana, desbaste até o fio e as bordas. */
+  function corpoDaLaminaCS() {
+    const pos = [], alturas = [0.8, 1.02, 1.7, 1.95, 2.3];
+    for (let y = 2.5; y < 10.7; y += 0.2) alturas.push(y);
+    alturas.push(6.65, 10.75); alturas.sort((a, b) => a - b);
+    const cortes = alturas.map(y => {
+      const c = noY(costasCS, y), f = noY(fioCS, y), q = y >= 8.3 ? c : limitar(noY(quinaCS, y), f, c), t = misturar(0.15, 0.05, suave(7.5, 10.75, y));
+      return { y, c, f, q, t, fio: misturar(t, 0.02, suave(1.95, 2.3, y)) };
+    });
+    const a = new THREE.Vector3(), b = new THREE.Vector3();
+    const face = (p, q, r, s, fora) => { // quatro cantos; `fora` diz para que lado a face olha
+      for (const [m, n] of [[q, r], [r, s]]) {
+        a.subVectors(m, p).cross(b.subVectors(n, p));
+        if (a.lengthSq() < 1e-12) continue; // onde as duas partes se encontram sobra um triângulo sem área
+        for (const v of a.dot(fora) > 0 ? [p, m, n] : [p, n, m]) pos.push(v.x, v.y, v.z);
+      }
+    };
+    const v = (x, y, z) => new THREE.Vector3(x, y, z), direita = v(1, 0, 0), esquerda = v(-1, 0, 0);
+    for (let i = 1; i < cortes.length; i++) {
+      const m = cortes[i - 1], n = cortes[i];
+      for (const l of [1, -1]) {
+        const fora = v(0, 0, l);
+        face(v(m.c, m.y, l * m.t), v(m.q, m.y, l * m.t), v(n.q, n.y, l * n.t), v(n.c, n.y, l * n.t), fora);
+        face(v(m.q, m.y, l * m.t), v(m.f, m.y, l * m.fio), v(n.f, n.y, l * n.fio), v(n.q, n.y, l * n.t), fora);
+      }
+      face(v(m.c, m.y, m.t), v(m.c, m.y, -m.t), v(n.c, n.y, -n.t), v(n.c, n.y, n.t), direita);
+      face(v(m.f, m.y, m.fio), v(m.f, m.y, -m.fio), v(n.f, n.y, -n.fio), v(n.f, n.y, n.fio), esquerda);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    return g;
+  }
+  function geometriaDaLamina(modelo) {
+    if (modelo !== 'cs') return juntar([placa(formaDaLamina(modelo), 0.3, modelo === 'pente' ? 0.05 : 0.09)]);
+    const base = new THREE.Shape([[-0.74, 0.86], [-1.06, 0.25], [-1.06, -0.25], [-0.65, -0.55], [0.65, -0.55], [1.06, -0.25], [1.06, 0.25], [0.74, 0.86]].map(p => new THREE.Vector2(...p)));
+    const garra = new THREE.Shape(); // o gancho para o dedo, ao lado do pino
+    garra.moveTo(-0.95, 0.06); garra.quadraticCurveTo(-1.72, -0.06, -2, -0.86); garra.quadraticCurveTo(-1.5, -0.5, -0.95, -0.42);
+    return juntar([placa(base, 0.3, 0.05), placa(garra, 0.24, 0.05, 6), corpoDaLaminaCS()]);
+  }
+
   const COMP = 11;
-  function formaDoCabo(vazado) {
+  /* O cabo CS é feito reto e depois curvado, junto com os pinos e a faixa. Assim a imagem
+     do jogador acompanha a curva. */
+  const ARCO = [2.5, -4]; // desvio para o lado: sobe um pouco perto do pino e cai na ponta
+  function curvar(geometria) {
+    const { position: p, normal: n } = geometria.attributes;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), s = -y / COMP, k = Math.max(0, s), d = -(ARCO[0] + 2 * ARCO[1] * k) / COMP, len = Math.hypot(1, d);
+      p.setXYZ(i, ARCO[0] * s + ARCO[1] * k * k + x / len, y - x * d / len, p.getZ(i));
+      const nx = n.getX(i), ny = n.getY(i);
+      n.setXYZ(i, (nx + ny * d) / len, (ny - nx * d) / len, n.getZ(i));
+    }
+    return geometria;
+  }
+  const passos = (de, ate, n) => Array.from({ length: n + 1 }, (_, i) => misturar(de, ate, i / n));
+  function formaDaFaixa() {
     const f = new THREE.Shape();
+    f.absarc(0, -3.95, 0.33, 0, PI, false);
+    passos(-4, -8.05, 9).forEach(y => f.lineTo(-0.33, y));
+    f.absarc(0, -8.1, 0.33, PI, VOLTA, false);
+    passos(-8.05, -4, 9).forEach(y => f.lineTo(0.33, y));
+    return f;
+  }
+  function formaDoCabo(tipo) {
+    const f = new THREE.Shape(), vazado = tipo === 'vazado';
+    if (tipo === 'cs') { // pescoço fino, ombro e dois pares de furos
+      const direita = y => misturar(0.42, 0.57, suave(-1.05, -1.95, y)), esquerda = y => -misturar(0.45, 0.57, suave(-1.1, -2.7, y)), lados = passos(-0.62, 0.4 - COMP, 26);
+      f.moveTo(-0.57, 0.4 - COMP);
+      [[-0.43, -COMP], [0.43, -COMP]].forEach(([x, y]) => f.lineTo(x, y));
+      [...lados].reverse().forEach(y => f.lineTo(direita(y), y));
+      f.absarc(0, 0, 0.62, -0.7, PI + 0.7, false);
+      lados.forEach(y => f.lineTo(esquerda(y), y));
+      for (const y of [-2.55, -3.2, -8.85, -9.5]) { const furo = new THREE.Path(); furo.absarc(0, y, 0.17, 0, VOLTA, true); f.holes.push(furo); }
+      return f;
+    }
     f.moveTo(-0.57, 0.4 - COMP);
     [[-0.43, -COMP], [0.43, -COMP], [0.57, 0.4 - COMP], [0.57, -0.3]].forEach(([x, y]) => f.lineTo(x, y));
     f.absarc(0, 0, 0.646, -0.48, PI + 0.48, false);
@@ -2615,15 +2705,28 @@ function criarCanivete(renderer) {
   const malha = m => new THREE.Mesh(new THREE.BufferGeometry(), m);
   const lamina = new THREE.Group(), chapa = malha(pinturas.lamina), furos = new THREE.Mesh(juntar([disco(0.2, 0.31, -0.52, 9.6), disco(0.2, 0.31, 0.52, 9.6)]), miolo);
   lamina.add(chapa, furos);
-  const talas = [malha(pinturas.cabo), malha(pinturas.cabo)];
-  const criarCabo = (dentro, tala) => { // `dentro`: lado que encosta no outro cabo quando aberto
-    const g = new THREE.Group(), espacador = new THREE.Mesh(new THREE.BoxGeometry(0.22, COMP - 1.9, 0.42).translate(dentro * 0.42, -COMP / 2 - 0.35, 0), miolo);
-    g.add(tala, espacador);
-    g.add(new THREE.Mesh(juntar([disco(0.29, 1.03, 0, 0), disco(0.115, 1.02, dentro * 0.15, -0.7), disco(0.2, 1.02, 0, 0.62 - COMP)]), pinos));
-    g.add(new THREE.Mesh(disco(0.15, 1.05, 0, 0), brilho));
+  const sulco = new THREE.Mesh(juntar([1, -1].map(l => { // risco claro na quina da lâmina CS
+    const g = new THREE.PlaneGeometry(0.05, 3.6, 1, 12).translate(0, 4.75, 0), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + noY(quinaCS, p.getY(i)));
+    return (l > 0 ? g : g.scale(-1, 1, 1).rotateY(PI)).translate(0, 0, l * 0.156);
+  })), brilho);
+  lamina.add(sulco);
+  const talas = [malha(pinturas.cabo), malha(pinturas.cabo)], faixas = [malha(pinturas.faixa), malha(pinturas.faixa)], ferragens = [];
+  const criarCabo = (dentro, i) => { // `dentro`: lado que encosta no outro cabo quando aberto
+    const g = new THREE.Group(), pecas = [malha(miolo), malha(pinos), malha(brilho)];
+    g.add(talas[i], faixas[i], ...pecas);
+    ferragens.push({ dentro, pecas });
     return g;
   };
-  const cabo1 = criarCabo(1, talas[0]), cabo2 = criarCabo(-1, talas[1]), faca = new THREE.Group(), gestual = new THREE.Group();
+  /* Espaçador, pinos e parafuso de um cabo. */
+  const geometriasDasFerragens = (dentro, cs) => cs ? [
+    new THREE.BoxGeometry(0.2, COMP - 3.4, 0.42, 1, 16).translate(dentro * 0.36, -COMP / 2 - 0.85, 0),
+    juntar([disco(0.17, 1.03, 0, 0), disco(0.08, 1.02, dentro * 0.1, -0.78), disco(0.09, 1.02, 0, 0.5 - COMP)]), disco(0.08, 1.05, 0, 0)
+  ].map(curvar) : [
+    new THREE.BoxGeometry(0.22, COMP - 1.9, 0.42).translate(dentro * 0.42, -COMP / 2 - 0.35, 0),
+    juntar([disco(0.29, 1.03, 0, 0), disco(0.115, 1.02, dentro * 0.15, -0.7), disco(0.2, 1.02, 0, 0.62 - COMP)]), disco(0.15, 1.05, 0, 0)
+  ];
+  const cabo1 = criarCabo(1, 0), cabo2 = criarCabo(-1, 1), faca = new THREE.Group(), gestual = new THREE.Group();
   faca.add(lamina, cabo1, cabo2);
   gestual.add(faca);
 
@@ -2668,20 +2771,25 @@ function criarCanivete(renderer) {
     const formato = f.modelo + '/' + f.cabo;
     if (formato !== feito) {
       feito = formato;
-      chapa.geometry.dispose(); talas.forEach(t => t.geometry.dispose());
-      chapa.geometry = mapear(juntar([placa(formaDaLamina(f.modelo), 0.3, f.modelo === 'pente' ? 0.05 : 0.09)]), 'lamina');
-      const forma = formaDoCabo(f.cabo === 'vazado');
-      const cabo = juntar([placa(forma, 0.3, 0.08).translate(0, 0, 0.35), placa(forma, 0.3, 0.08).translate(0, 0, -0.35)]);
-      talas.forEach((t, i) => { t.geometry = mapear(i ? cabo.clone() : cabo, 'cabo', i ? PINO : -PINO); });
-      furos.visible = f.modelo === 'treino';
+      const curvo = f.cabo === 'cs', novas = (m, g) => { m.geometry.dispose(); m.geometry = g; };
+      novas(chapa, mapear(geometriaDaLamina(f.modelo), 'lamina'));
+      const forma = formaDoCabo(f.cabo);
+      const cabo = juntar([0.35, -0.35].map(z => placa(forma, 0.3, 0.08, curvo ? 8 : 18).translate(0, 0, z)));
+      talas.forEach((t, i) => { const g = mapear(cabo.clone(), 'cabo', i ? PINO : -PINO); novas(t, curvo ? curvar(g) : g); });
+      const faixa = curvo && juntar([0.5, -0.5].map(z => placa(formaDaFaixa(), 0.08, 0.03, 8).translate(0, 0, z)));
+      faixas.forEach((m, i) => novas(m, faixa ? curvar(faixa.clone()) : new THREE.BufferGeometry()));
+      for (const { dentro, pecas } of ferragens) geometriasDasFerragens(dentro, curvo).forEach((g, i) => novas(pecas[i], g));
+      furos.visible = f.modelo === 'treino'; sulco.visible = f.modelo === 'cs';
     }
     for (const peca in PECAS) { // com imagem, o degradê já está na folha
       const [a, b] = imagens[peca] ? ['#ffffff', '#ffffff'] : PECAS[peca].cores.map(c => f[c]);
       for (const m of peca === 'cabo' ? talas : [chapa]) pintar(m.geometry, a, b, ...PECAS[peca].degrade);
       vestir(peca, f);
     }
+    for (const m of faixas) { m.visible = f.cabo === 'cs' && !imagens.cabo; if (m.visible) pintar(m.geometry, f.faixa, f.faixa, 0, 1); } // uma imagem no cabo ocupa também o lugar da faixa
     pinos.color.copy(cor(f.metal)); brilho.color.copy(cor(mesclarHex(f.metal, '#ffffff', 0.42)));
-    for (const m of Object.values(pinturas)) [m.roughness, m.metalness, m.envMapIntensity] = { pintado: [0.42, 0, 0.5], fosco: [0.88, 0, 0.35], metal: [0.26, 0.86, 1.15] }[f.acabamento];
+    const acabamentos = { pintado: [0.42, 0, 0.5], fosco: [0.88, 0, 0.35], metal: [0.26, 0.86, 1.15] };
+    for (const peca in PECAS) { const m = pinturas[peca]; [m.roughness, m.metalness, m.envMapIntensity] = f.acabamento === 'misto' ? peca === 'lamina' ? [0.4, 0.72, 1.1] : [0.7, 0, 0.4] : acabamentos[f.acabamento]; }
     miolo.color.copy(cor(mesclarHex(f.cabo1, f.acabamento === 'pintado' && f.cabo1 === FACA_PADRAO.cabo1 ? '#7f868f' : '#20242a', 0.5)));
     visual = f;
   }
@@ -2691,7 +2799,7 @@ function criarCanivete(renderer) {
      manobras, em um material que recebe a luz do mundo. */
   function criarCopia() {
     const raiz = new THREE.Group(), punho = new THREE.Group(), peca = new THREE.Group();
-    const partes = [[lamina, chapa, 'lamina'], [cabo1, talas[0], 'cabo'], [cabo2, talas[1], 'cabo']].map(([grupo, malha, nome]) => {
+    const partes = [[lamina, chapa, 'lamina'], [cabo1, talas[0], 'cabo'], [cabo2, talas[1], 'cabo'], [cabo1, faixas[0], 'faixa'], [cabo2, faixas[1], 'faixa']].map(([grupo, malha, nome]) => {
       const m = new THREE.Mesh(malha.geometry, comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true })));
       peca.add(m);
       return { m, grupo, malha, nome };
@@ -2704,7 +2812,7 @@ function criarCanivete(renderer) {
         atualizarFolhas(false);
         for (const { m, grupo, malha, nome } of partes) {
           const { map } = pinturas[nome];
-          m.geometry = malha.geometry; m.position.copy(grupo.position); m.quaternion.copy(grupo.quaternion);
+          m.visible = malha.visible; m.geometry = malha.geometry; m.position.copy(grupo.position); m.quaternion.copy(grupo.quaternion);
           if (m.material.map !== map) { m.material.needsUpdate = !m.material.map !== !map; m.material.map = map; }
         }
         peca.position.copy(faca.position);
@@ -2716,7 +2824,7 @@ function criarCanivete(renderer) {
   /* Contornos da peça na folha, em unidades do canivete, para a aba Imagens. */
   function contornos(peca) {
     const noPlano = desvio => pontos => pontos.map(v => [v.y - PECAS[peca].meio, v.x + desvio]);
-    const partes = peca === 'cabo' ? [-PINO, PINO].map(d => [formaDoCabo(visual.cabo === 'vazado'), d]) : [[formaDaLamina(visual.modelo), 0]];
+    const partes = peca === 'cabo' ? [-PINO, PINO].map(d => [formaDoCabo(visual.cabo), d]) : [[formaDaLamina(visual.modelo), 0]];
     return partes.flatMap(([forma, d]) => [forma, ...forma.holes].map(c => noPlano(d)(c.getPoints(18))));
   }
 
@@ -4425,6 +4533,7 @@ const oficina = {
   aplicar(guardar = false) {
     canivete.personalizar(dados.faca);
     this.pintores.forEach(p => p(dados.faca));
+    this.pintores[0].linha('faixa').hidden = dados.faca.cabo !== 'cs' || !!imagens.cabo; // só esse cabo tem faixa
     $('kModelos').querySelectorAll('button').forEach(b => {
       const p = PINTURAS[b.dataset.i][1];
       b.setAttribute('aria-pressed', this.visuais.every(c => dados.faca[c] === (p[c] ?? FACA_PADRAO[c])));
