@@ -113,7 +113,7 @@ input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
 input[type=color]::-webkit-color-swatch { border: 2px solid var(--tinta); border-radius: 0; }
 input[type=color]::-moz-color-swatch { border: 2px solid var(--tinta); border-radius: 0; }
 fieldset { border: 0; margin: 0; padding: 0; }
-.opcoes legend, .opcoes > span { padding: 0; margin-bottom: 6px; display: block; }
+.opcoes legend, .so-cores legend, .opcoes > span { padding: 0; margin-bottom: 6px; display: block; }
 .opcoes div { display: flex; flex-wrap: wrap; gap: 4px; }
 .opcoes label { cursor: pointer; }
 .opcoes input { position: absolute; opacity: 0; pointer-events: none; }
@@ -1260,14 +1260,15 @@ function validarFaca(bruta) {
    6. PERSONAGEM: O QUE DÁ PARA PERSONALIZAR
    Todos os itens são desenhos próprios deste jogo.
    ========================================================================== */
-const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol' };
+const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol',
+  elmoFaixa: 'Elmo, faixa', elmoBorda: 'Elmo, bordas', elmoPena1: 'Elmo, penas da frente', elmoPena2: 'Elmo, penas de trás', elmoPedra: 'Elmo, pedras' };
 /* Cada parte do corpo se escolhe sozinha. É só aparência: o jogador continua sendo a mesma caixa. */
 const PERNAS = curta => ({ normal: 'Normal', curta, espectral: 'Espectral', sem: 'Sem perna' }), BRACOS = { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem braço' };
 const PARTES_DO_CORPO = { cabeca: 'Cabeça', tronco: 'Tronco', bracoD: 'Braço direito', bracoE: 'Braço esquerdo', pernaD: 'Perna direita', pernaE: 'Perna esquerda' };
 const OPCOES_PERSONAGEM = {
   cabeca: { normal: 'Normal', sem: 'Sem cabeça', caveira: 'Caveira', abobora: 'Abóbora' },
   tronco: { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem tronco' }, bracoD: BRACOS, bracoE: BRACOS, pernaD: PERNAS('Osso grande'), pernaE: PERNAS('Osso menor'),
-  elmo: { nenhum: 'Nenhum', ouro: 'Dourado', gelo: 'Gelo', brasa: 'Brasa', sombra: 'Sombrio', mata: 'Mata', aurora: 'Aurora' },
+  elmo: { nenhum: 'Nenhum', azul: 'Azul', ouro: 'Dourado', gelo: 'Gelo', brasa: 'Brasa', sombra: 'Sombrio', mata: 'Mata', aurora: 'Aurora', seu: 'Suas cores' },
   rosto: { sorriso: 'Sorriso', serio: 'Sério', bravo: 'Bravo', oculos: 'Óculos', mascara: 'Máscara' },
   penteado: { curto: 'Curto', espetado: 'Espetado', longo: 'Longo', rabo: 'Rabo de cavalo', nenhum: 'Sem cabelo' },
   asas: { nenhuma: 'Nenhuma', anjo: 'Anjo', dragao: 'Dragão', borboleta: 'Borboleta', cristal: 'Cristal', fogo: 'Fogo', mecanica: 'Mecânicas' }
@@ -1275,21 +1276,26 @@ const OPCOES_PERSONAGEM = {
 /* Estes se somam: dá para usar quantos quiser. Guardados em um texto só, sempre nesta ordem. */
 const ACESSORIOS = { chifres: 'Chifres', aureola: 'Auréola', ombreiras: 'Ombreiras', cachecol: 'Cachecol', capa: 'Capa' };
 const juntarAcessorios = lista => Object.keys(ACESSORIOS).filter(a => lista.includes(a)).join(' ');
-/* A linha dos elmos alados: casco, friso, penas da maior para a menor e a pedra da testa. */
+/* Todos os elmos têm a mesma forma e mudam de cor: faixa, borda, penas da frente, penas de trás e pedras.
+   Em "Suas cores" valem as que o jogador escolheu, guardadas no próprio personagem. */
+const CORES_DO_ELMO = { elmoFaixa: 'Faixa', elmoBorda: 'Bordas', elmoPena1: 'Penas da frente', elmoPena2: 'Penas de trás', elmoPedra: 'Pedras' };
 const ELMOS = {
-  ouro: { casco: '#e8b440', friso: '#fff0c4', penas: ['#ffffff', '#fff6e2', '#ffe9b8', '#ffd67a'], gema: '#35e3c8' },
-  gelo: { casco: '#8fc9e8', friso: '#f2fbff', penas: ['#ffffff', '#dff4ff', '#b5e2ff', '#7fc3f2'], gema: '#4a8dff' },
-  brasa: { casco: '#8f2a24', friso: '#ffb347', penas: ['#ffcf5c', '#ff9440', '#f4592f', '#b92f2a'], gema: '#ffe06a' },
-  sombra: { casco: '#2a2733', friso: '#8b7bb0', penas: ['#4b4460', '#3b3550', '#2d283e', '#221e30'], gema: '#c04bff' },
-  mata: { casco: '#6d7f3a', friso: '#f1e2a8', penas: ['#d9f0a0', '#a5d271', '#6fae58', '#3f8a4f'], gema: '#ff7ab8' },
-  aurora: { casco: '#e9e4f5', friso: '#ffd86b', penas: ['#ff8fc4', '#b58cff', '#6fb6ff', '#5ff0cf'], gema: '#ffffff' }
+  azul: ['#31408f', '#d9a52f', '#c6c9cf', '#b4b8c0', '#8e1712'],
+  ouro: ['#e8b440', '#fff0c4', '#ffffff', '#ffe0a0', '#1fa892'],
+  gelo: ['#8fc9e8', '#f2fbff', '#ffffff', '#9fd4f7', '#4a8dff'],
+  brasa: ['#8f2a24', '#ffb347', '#ffcf5c', '#e0482c', '#ff9440'],
+  sombra: ['#2a2733', '#8b7bb0', '#6a5f8a', '#38314f', '#c04bff'],
+  mata: ['#6d7f3a', '#f1e2a8', '#d9f0a0', '#3f8a4f', '#ff7ab8'],
+  aurora: ['#e9e4f5', '#ffd86b', '#ff8fc4', '#5ff0cf', '#b58cff']
 };
+const coresDoElmo = p => Object.fromEntries(Object.keys(CORES_DO_ELMO).map((c, i) => [c, ELMOS[p.elmo]?.[i] ?? p[c]]));
 const CORES_DAS_ASAS = { anjo: ['#fffaf0', '#ffdf9a'], dragao: ['#3b1626', '#c8402f'], borboleta: ['#ff7fc2', '#34164a'], cristal: ['#b8fbff', '#3f9dff'], fogo: ['#ffdf57', '#ff4d1f'], mecanica: ['#5b6675', '#35e3c8'] };
 const LIMITES_PERSONAGEM = { asaTam: [60, 140, 100] }; // [mínimo, máximo, padrão]
 const PERSONAGEM_PADRAO = {
   cabeca: 'normal', tronco: 'normal', bracoD: 'normal', bracoE: 'normal', pernaD: 'normal', pernaE: 'normal',
   elmo: 'nenhum', asas: 'nenhuma', asaTam: 100, acessorios: '', rosto: 'sorriso', penteado: 'curto',
-  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f'
+  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f',
+  elmoFaixa: '#d8436f', elmoBorda: '#ffe3a3', elmoPena1: '#ffffff', elmoPena2: '#ffb3cb', elmoPedra: '#35e3c8'
 };
 const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
 const CONJUNTOS = [
@@ -2685,7 +2691,7 @@ const PARTES_DO_BONECO = {
   sobreOsOmbros(m, a, s, p) {
     const tem = n => p.acessorios.split(' ').includes(n);
     if (tem('ombreiras')) {
-      const e = ELMOS[p.elmo], metal = cor(e ? e.casco : '#8f9bab'), friso = cor(e ? e.friso : '#e8eef6');
+      const e = p.elmo !== 'nenhum' && coresDoElmo(p), metal = cor(e ? e.elmoFaixa : '#8f9bab'), friso = cor(e ? e.elmoBorda : '#e8eef6');
       for (const l of [1, -1]) {
         tora(m, s, [[17.4, 5, 5.2, l * 13.6], [20.4, 4.7, 4.9, l * 13.4], [22.6, 2.6, 2.8, l * 12.8]], metal);
         tora(m, s, [[16.4, 5.4, 5.6, l * 13.7], [17.6, 5.4, 5.6, l * 13.7]], friso);
@@ -2710,7 +2716,7 @@ const PARTES_DO_BONECO = {
   noAlto(m, a, s, p) {
     const tem = n => p.acessorios.split(' ').includes(n), comElmo = p.elmo !== 'nenhum';
     if (tem('chifres')) for (const l of [1, -1]) {
-      const pontos = [[l * 6.6, 13.4, -2.4], [l * 12.6, 15.4, -3], [l * 14.4, 21.4, -4.6], [l * 11.6, 26.6, -7]], r = [2.4, 2, 1.3, 0.1];
+      const pontos = comElmo ? [[l * 4.4, 15.6, -4.6], [l * 7.6, 19.8, -6.6], [l * 8.4, 25, -8.4], [l * 6, 29.6, -10.6]] : [[l * 6.6, 13.4, -2.4], [l * 12.6, 15.4, -3], [l * 14.4, 21.4, -4.6], [l * 11.6, 26.6, -7]], r = [2.4, 2, 1.3, 0.1];
       for (let k = 0; k < 3; k++) prisma(m, s, pontos[k], pontos[k + 1], r[k], r[k + 1], 6, k === 2 ? cor(mesclarHex(p.osso, '#2a1a20', 0.5)) : cor(p.osso));
     }
     if (tem('aureola')) {
@@ -2839,45 +2845,71 @@ const PARTES_DO_BONECO = {
   },
   cabelo(m, a, s, p) {
     if (p.cabeca !== 'normal' || p.penteado === 'nenhum') return;
-    const fio = cor(p.cabelo), comElmo = p.elmo !== 'nenhum';
-    if (!comElmo) {
-      tora(m, s, [[10.6, 8.9, 8.6, 0, 0.7], [14.6, 8.6, 8.6, 0, 0.3], [18.2, 5.6, 5.8, 0, 0.4]], fio);
-      tora(m, s, [[5, 8.4, 2.4, 0, 6.5], [11.5, 8.9, 2.6, 0, 6.7]], fio);
-      for (const [x, w] of [[-5, 3], [0, 3.4], [5, 3]]) m.tri([x - w, 13, -8.4], [x + w, 13, -8.4], [x - 0.8, 9.8, -8.6], variar(fio, s, 0.1));
-      if (p.penteado === 'espetado') for (const [x, z, ax, az, h] of [[0, -4, 0, -4, 8], [-5, -2, -6, -3, 7], [5, -2, 6, -3, 7], [0, 2, 0, 1, 9], [-5, 4, -7, 5, 7], [5, 4, 7, 5, 7], [0, 7, 0, 9, 6]]) prisma(m, s, [x, 14.6, z], [x + ax * 0.6, 17 + h, z + az * 0.6], 3.2, 0.1, 5, fio);
-    }
+    const fio = cor(p.cabelo);
+    tora(m, s, [[10.6, 8.9, 8.6, 0, 0.7], [14.6, 8.6, 8.6, 0, 0.3], [18.2, 5.6, 5.8, 0, 0.4]], fio);
+    tora(m, s, [[5, 8.4, 2.4, 0, 6.5], [11.5, 8.9, 2.6, 0, 6.7]], fio);
+    for (const [x, w] of [[-5, 3], [0, 3.4], [5, 3]]) m.tri([x - w, 13, -8.4], [x + w, 13, -8.4], [x - 0.8, 9.8, -8.6], variar(fio, s, 0.1));
+    if (p.penteado === 'espetado') for (const [x, z, ax, az, h] of [[0, -4, 0, -4, 8], [-5, -2, -6, -3, 7], [5, -2, 6, -3, 7], [0, 2, 0, 1, 9], [-5, 4, -7, 5, 7], [5, 4, 7, 5, 7], [0, 7, 0, 9, 6]]) prisma(m, s, [x, 14.6, z], [x + ax * 0.6, 17 + h, z + az * 0.6], 3.2, 0.1, 5, fio);
     if (p.penteado === 'longo') for (const [x, w, y] of [[-5.6, 3.6, -8], [5.6, 3.6, -9.5], [0, 4.2, -13]]) // três mechas
       tora(m, s, [[9, w, 2.2, x, 6.8], [0, w, 2.3, x * 1.04, 7.4], [y + 5, w * 0.82, 1.8, x * 0.98, 8.2], [y, 0.5, 0.4, x * 0.8, 7.4]], variar(fio, s, 0.09));
     if (p.penteado === 'rabo') {
-      const y = comElmo ? 4 : 13;
+      const y = 13;
       tora(m, s, [[y - 1, 2, 2, 0, 9.4], [y + 1.2, 2, 2, 0, 9.4]], cor(p.camisa));
       for (const [b, c, r1, r2] of [[[0, y, 9.6], [0, y - 1.5, 14.4], 1.6, 2.8], [[0, y - 1.5, 14.4], [0, y - 9, 17], 2.8, 2.4], [[0, y - 9, 17], [0, y - 16, 15.4], 2.4, 0.2]]) prisma(m, s, b, c, r1, r2, 6, fio);
     }
   },
   /* Elmo alado: casco com crista, friso com pedra na testa e quatro penas de cada lado. */
+  /* Elmo aberto em cima: uma faixa abraça a testa e desce em bico, cada orelha tem um disco de fundo
+     colorido, e dele saem quatro penas em leque e uma tira presa por uma pedra. */
   elmo(m, a, s, p) {
-    const e = ELMOS[p.elmo];
-    if (!e) return;
-    const casco = cor(e.casco), friso = cor(e.friso), escuro = cor(mesclarHex(e.casco, '#1a1020', 0.35));
-    tora(m, s, [[10.4, 9.2, 9.1], [14, 9.3, 9.2], [17.6, 7.4, 7.6], [20.2, 3.8, 4.2], [21, 1, 1.4]], casco);
-    tora(m, s, [[9.6, 9.7, 9.7], [12, 9.9, 9.8]], friso);
-    tora(m, s, [[1.6, 7.6, 1.6, 0, 7.9], [4, 8.8, 2, 0, 7.8], [10, 9.2, 2.4, 0, 7.4]], casco); // protege a nuca
-    for (const l of [1, -1]) tora(m, s, [[1.8, 0.7, 1.4, l * 8.6, -3.6], [5, 0.8, 2.8, l * 9, -3], [10, 0.8, 3.6, l * 9.1, -2.4]], escuro); // protege o rosto
-    m.tri([-1.7, 10.4, -10], [1.7, 10.4, -10], [0, 5.2, -9.9], friso); // ponta sobre o nariz
-    let antes = null; // crista, da testa à nuca
-    for (const [y, z, h] of [[12, -9.6, 2], [18.6, -7, 3.4], [21.4, -1, 4.2], [19.6, 6, 3.2], [13, 9.8, 1.4]]) {
-      const d = Math.hypot(y - 11, z) || 1, fora = [0, y + (y - 11) / d * h, z + z / d * h], base = [0, y - 0.6, z];
-      if (antes) for (const l of [1, -1]) m.quad([l, antes[0][1], antes[0][2]], [l, base[1], base[2]], fora, antes[1], variar(friso, s, 0.06));
-      antes = [base, fora];
-    }
-    lasca(a, s, [0, 14.4, -10], [0, 9, -10.4], 1.7, cor(e.gema), 0.45);
+    if (p.elmo === 'nenhum') return;
+    const c = coresDoElmo(p), tom = cor(c.elmoFaixa), escuro = cor(mesclarHex(c.elmoFaixa, '#0a0c18', 0.3)), borda = cor(c.elmoBorda), fundo = cor(mesclarHex(c.elmoPedra, '#120408', 0.25));
+    // Metade da faixa, do meio da testa para trás: [x, z, alto, baixo].
+    const faixa = [[0, -11.6, 19.8, 7.6], [4.4, -10.8, 17.6, 8.9], [7.6, -9.4, 15.9, 9.4], [9.8, -6.4, 15.4, 9.1], [10.1, -4.2, 15.2, 8.7], [10.2, -1.6, 10.6, 7.6], [10.2, 2.4, 10.4, 7.4], [9.9, 5.6, 12.8, 8.2]];
+    const CY = 14.4, CZ = 0.8, FIM = -178, volta = Array.from({ length: 12 }, (_, i) => (126 + (FIM - 126) * i / 11) * PI / 180);
     for (const l of [1, -1]) {
-      tora(m, s, [[9.4, 0.8, 2.4, l * 10, 0.6], [13.4, 0.8, 2.4, l * 10, 0.6]], friso);
-      e.penas.forEach((tom, i) => { // da mais alta, na frente, à mais baixa, atrás
-        const ang = (74 - i * 25) * PI / 180, abre = 0.5 + i * 0.09, r = [l * abre, Math.sin(ang), Math.cos(ang)], n = Math.hypot(...r);
-        const t = cor(tom);
-        pena(m, s, [l * (10.4 + i * 0.25), 11.6 - i * 0.7, 0.8 + i * 0.5], r.map(v => v / n), [0, -Math.cos(ang), Math.sin(ang)], 21 - i * 2.8, 5.8, cor(mesclarHex(tom, e.casco, 0.3)), t);
+      const P = (q, y, k = 1) => [l * q[0] * k, y, q[1] * k], R = (t, r, x) => [l * x, CY + Math.sin(t) * r * 1.06, CZ + Math.cos(t) * r];
+      faixa.slice(1).forEach((q, i) => {
+        const b = faixa[i];
+        m.quad(P(b, b[2]), P(q, q[2]), P(q, q[3]), P(b, b[3]), variar(i % 2 ? tom : cor(mesclarHex(c.elmoFaixa, '#0a0c18', 0.1)), s, 0.05));
+        m.quad(P(b, b[2], 0.94), P(q, q[2], 0.94), P(q, q[3], 0.94), P(b, b[3], 0.94), escuro); // lado de dentro
+        for (const [n, d] of i < 4 ? [[2, -0.36], [3, 0.36]] : [[3, 0.36]]) { // bordas
+          m.quad(P(b, b[n], 1.015), P(q, q[n], 1.015), P(q, q[n] + d, 1.015), P(b, b[n] + d, 1.015), borda);
+          m.quad(P(b, b[n], 1.015), P(q, q[n], 1.015), P(q, q[n], 0.94), P(b, b[n], 0.94), borda);
+        }
       });
+      // Disco da orelha: aro com um gancho na frente, fundo afundado e as costas lisas.
+      const fora = i => i ? 5.6 : 6.3, dentro = i => i ? 3.9 : 3.7;
+      for (let i = 0; i < volta.length; i++) {
+        const t = volta[i], u = volta[i + 1] ?? volta[0] - PI2, v = i + 1 < volta.length ? i + 1 : 0;
+        m.tri(R(t, dentro(i), 10.3), R(u, dentro(v), 10.3), [l * 9.75, CY, CZ], variar(fundo, s, 0.12));
+        m.tri(R(t, 5.5, 9.5), R(u, 5.5, 9.5), [l * 9.5, CY, CZ], escuro);
+        if (!v) break; // a abertura entre o gancho e a faixa
+        m.quad(R(t, fora(i), 11), R(u, fora(v), 11), R(u, dentro(v), 11), R(t, dentro(i), 11), variar(tom, s, 0.07));
+        m.quad(R(t, fora(i), 11), R(u, fora(v), 11), R(u, 5.5, 9.5), R(t, 5.5, 9.5), escuro);
+        m.quad(R(t, dentro(i), 11.05), R(u, dentro(v), 11.05), R(u, dentro(v), 10.2), R(t, dentro(i), 10.2), borda);
+        for (const [r, d] of [[fora, -0.3], [dentro, 0.28]]) m.quad(R(t, r(i), 11.06), R(u, r(v), 11.06), R(u, r(v) + d, 11.06), R(t, r(i) + d, 11.06), borda);
+      }
+      m.quad(R(volta[0], 6.3, 11.06), R(volta[0], 3.7, 11.06), R(volta[0], 3.7, 9.6), R(volta[0], 6.3, 9.6), borda);
+      // Penas, da mais alta, na frente, à mais baixa, atrás. Viradas um pouco para fora, aparecem também de costas.
+      [[90, 14, 3.9, 0.2], [61, 12.8, 4.1, 0.3], [36, 12, 4.3, 0.36], [11, 9.6, 3.7, 0.4]].forEach(([graus, comp, larg, abre], i) => {
+        const t = graus * PI / 180, n = Math.hypot(1, abre), rumo = [l * abre / n, Math.sin(t) / n, Math.cos(t) / n], base = R(t, 5, 10.3), giro = 0.5;
+        const lado = [l * Math.sin(giro), -Math.cos(t) * Math.cos(giro), Math.sin(t) * Math.cos(giro)], costas = [rumo[1] * lado[2] - rumo[2] * lado[1], rumo[2] * lado[0] - rumo[0] * lado[2], rumo[0] * lado[1] - rumo[1] * lado[0]];
+        const hex = mesclarHex(c.elmoPena1, c.elmoPena2, i / 3), claro = cor(mesclarHex(hex, '#ffffff', 0.3)), cheio = cor(hex);
+        const em = (k, w) => somar(somar(base, rumo, comp * k), lado, w * larg), dobra = k => somar(somar(base, rumo, comp * k), costas, larg * 0.13), ponta = em(1, 0);
+        for (const g of [1, -1]) {
+          m.quad(em(0, 0), em(0, g * 0.3), em(0.34, g * 0.41), dobra(0.34), variar(claro, s, 0.04));
+          m.quad(dobra(0.34), em(0.34, g * 0.41), em(0.63, g * 0.5), dobra(0.63), variar(cheio, s, 0.05));
+          m.tri(dobra(0.63), em(0.63, g * 0.5), ponta, variar(cheio, s, 0.08));
+        }
+      });
+      const tira = [[7.8, 0.4, 1, l * 10.4, -1.3], [4.8, 0.36, 1, l * 10, -1.2], [2.2, 0.32, 1.1, l * 9.6, -0.6], [0.4, 0.3, 0.9, l * 9.2, -1], [-1.1, 0.18, 0.3, l * 8.9, -1.9]];
+      tora(m, s, tira, [tom, escuro, tom, tom]);
+      tora(m, s, tira.map(([y, w, d, x, z]) => [y, w + 0.08, 0.2, x, z - d]), borda);
+      for (let k = 0; k < 8; k++) { // pedra
+        const q = i => [l * 10.9, 7.7 + Math.sin(i * PI / 4) * 1.25, -1.4 + Math.cos(i * PI / 4) * 1.25], w = i => [l * 11.6, 7.7 + Math.sin(i * PI / 4) * 0.7, -1.4 + Math.cos(i * PI / 4) * 0.7], brilho = variar(cor(c.elmoPedra), s, 0.25);
+        a.quad(q(k), q(k + 1), w(k + 1), w(k), brilho); a.tri(w(k), w(k + 1), [l * 11.7, 7.7, -1.4], brilho);
+      }
     }
   },
 
@@ -2959,14 +2991,14 @@ function criarBoneco() {
       malha.geometry = malha.visible ? massa.criar(null).geometry : new THREE.BufferGeometry();
     }
   }
-  let vestido = '', solto = false, tipoDeAsa = 'nenhuma';
+  let vestido = '', solto = false, ergue = 0, tipoDeAsa = 'nenhuma';
   function vestir(p) {
     const marca = JSON.stringify(p);
     if (marca === vestido) return;
     vestido = marca;
     refazer(tronco, 'tronco', p, 1); refazer(cabeca, 'cabeca', p, 2); refazer(cabelo, 'cabelo', p, 3); refazer(elmo, 'elmo', p, 4);
     refazer(alto, 'noAlto', p, 10); refazer(panos, 'panos', p, 11);
-    solto = p.cabeca === 'sem';
+    solto = p.cabeca === 'sem'; ergue = p.cabeca === 'abobora' && p.elmo !== 'nenhum' ? 2.4 : 0; // para não tampar os olhos da abóbora
     for (const d of lados) {
       const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
       const perna = { normal: ['coxa', 'canela'], curta: d.l > 0 ? ['ossoGrande', 'pontaDoOssoGrande'] : ['ossoPequeno'], espectral: ['coxaDeOsso', 'canelaDeOsso'], sem: [] }[p['perna' + L]];
@@ -3030,7 +3062,7 @@ function criarBoneco() {
     quadril.rotation.set(q.deitar, q.quadrilY, 0);
     tronco.rotation.set(q.inclina, -q.quadrilY * 0.85, q.tomba);
     cabeca.rotation.set(q.olha, -q.quadrilY * 0.15, -q.tomba * 0.7);
-    elmo.position.y = alto.position.y = solto ? 1.2 + Math.sin(relogio * 2.1) * 0.8 : 0; // sem cabeça, o elmo flutua
+    elmo.position.y = alto.position.y = solto ? 1.2 + Math.sin(relogio * 2.1) * 0.8 : ergue; // sem cabeça, o elmo flutua
     panos.rotation.x = q.pano;
     // Pouso: os joelhos dobram para os pés ficarem no lugar.
     const agacha = Math.acos(limitar(1 - Math.max(0, -mola) / 30, 0.5, 1));
@@ -4334,6 +4366,7 @@ const camarim = {
     const mudar = (nome, valor, terminou) => {
       const p = dados.personagem;
       if (nome === 'asas' && valor !== 'nenhuma' && valor !== p.asas) Object.assign(p, comAsas(valor)); // cada asa chega com as cores dela
+      if (nome in CORES_DO_ELMO) Object.assign(p, coresDoElmo(p), { elmo: 'seu' }); // mexer em um elmo pronto parte das cores dele
       p[nome] = valor;
       this.aplicar(terminou);
     };
@@ -4342,11 +4375,15 @@ const camarim = {
     const detalhes = { cabeca: 'Sem cabeça, o elmo flutua no lugar dela.', pernaD: 'Trocar a perna só muda a aparência. A altura e a colisão são as mesmas.' };
     this.camposDoCorpo = montarCampos($('bCorpo'), Object.entries(PARTES_DO_CORPO).map(([nome, rotulo]) => itens(nome, rotulo, detalhes[nome])), mudar);
     this.camposDeAsa = montarCampos($('bItens'), [
-      itens('elmo', 'Elmos alados'), itens('asas', 'Asas'),
+      itens('elmo', 'Elmos alados', 'Escolha um pronto ou mude as cores logo abaixo.'), itens('asas', 'Asas'),
       { tipo: 'faixa', nome: 'asaTam', rotulo: 'Tamanho das asas', min: LIMITES_PERSONAGEM.asaTam[0], max: LIMITES_PERSONAGEM.asaTam[1], passo: 5, mostra: porcento },
       { tipo: 'opcoes', nome: 'acessorios', rotulo: 'Outros acessórios', detalhe: 'Combine quantos quiser. Toque de novo para tirar.', opcoes: ACESSORIOS, figuras: true, varias: true }
     ], mudar);
-    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, montarCampos($('bRosto'), [
+    const coresElmo = this.coresElmo = document.createElement('fieldset');
+    coresElmo.className = 'so-cores'; coresElmo.innerHTML = '<legend>Cores do elmo</legend><div class="cores" id="bElmoCores"></div>';
+    this.camposDeAsa.linha('elmo').after(coresElmo);
+    this.camposDoElmo = montarCampos($('bElmoCores'), Object.entries(CORES_DO_ELMO).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar);
+    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, this.camposDoElmo, montarCampos($('bRosto'), [
       { tipo: 'opcoes', nome: 'rosto', rotulo: 'Rosto', opcoes: o.rosto }, { tipo: 'opcoes', nome: 'penteado', rotulo: 'Cabelo', opcoes: o.penteado }
     ], mudar)];
     this.camposDaCamera = montarCampos($('bCamera'), [{ tipo: 'chave', nome: 'terceira', rotulo: 'Jogar em terceira pessoa', detalhe: '<span class="so-teclado">Ou aperte F3 a qualquer momento</span><span class="so-toque">Ou toque no botão da câmera durante o jogo</span>' }], (_, v) => terceira.definir(v));
@@ -4366,7 +4403,8 @@ const camarim = {
 
   aplicar(guardar = false) {
     const p = dados.personagem, comRosto = p.cabeca === 'normal';
-    this.pintores.forEach(pintar => pintar(p));
+    this.pintores.forEach(pintar => pintar({ ...p, ...coresDoElmo(p) }));
+    this.coresElmo.hidden = p.elmo === 'nenhum';
     this.camposDeAsa.linha('asaTam').hidden = p.asas === 'nenhuma';
     $('bSemRosto').hidden = comRosto;
     // Só as cores que aparecem no personagem de agora.
@@ -4374,7 +4412,8 @@ const camarim = {
     const usada = {
       pele: comRosto || bracos.includes('normal') || pernas.includes('normal'), cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
       calca: p.tronco === 'normal' || pernas.includes('normal') || pernas.includes('espectral'), tenis: pernas.includes('normal') || bracos.includes('normal') || p.rosto === 'oculos',
-      osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol')
+      osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol'),
+      ...Object.fromEntries(Object.keys(CORES_DO_ELMO).map(c => [c, p.elmo !== 'nenhum']))
     };
     for (const nome in usada) this.camposDeCor.linha(nome).hidden = !usada[nome];
     $('bConjuntos').querySelectorAll('button').forEach(b => {
@@ -4383,7 +4422,11 @@ const camarim = {
     });
     if (this.aberto()) this.boneco.vestir(p);
     terceira.vestir();
-    if (guardar) salvarDados();
+    if (guardar) {
+      salvarDados();
+      const c = document.querySelector('canvas[data-item="elmo/seu"]'); // a miniatura de "Suas cores" acompanha
+      if (this.fila && !this.fila.includes(c)) this.fila.push(c);
+    }
   },
 
   sortear() {
@@ -4395,6 +4438,7 @@ const camarim = {
     p.pele = um(['#f2c9a5', '#d99a6c', '#b87545', '#8a5232', '#5e3521']);
     p.cabelo = um(['#3a2430', '#1d1a22', '#7a4a2a', '#e0a84a', '#ff7fc2', '#35e3c8', '#efe8dc']);
     for (const nome of ['camisa', 'calca', 'tenis', 'tecido']) p[nome] = um(['#ff7250', '#1f5563', '#fff3dc', '#2b2a35', '#ffb347', '#5d9c4e', '#7d1f22', '#4a4f8f', '#c48bff']);
+    for (const c in CORES_DO_ELMO) p[c] = um(Object.values(ELMOS))[Object.keys(CORES_DO_ELMO).indexOf(c)];
     p.brilho = um(['#35e3c8', '#4fd2ff', '#ff8a3c', '#c04bff', '#7dff6a']);
     dados.personagem = p;
     this.aplicar(true);
@@ -4473,10 +4517,10 @@ const camarim = {
   fotografar(destino) {
     const [tipo, qual] = destino.dataset.item.split('/'), { boneco } = this, manequim = this.manequim ??= criarBoneco();
     const base = { ...PERSONAGEM_PADRAO, camisa: '#2b7485', cabelo: '#4a3340' };
-    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)) };
+    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, ...(qual === 'seu' && coresDoElmo({ ...dados.personagem, elmo: 'seu' })), [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)) };
     const lado = tipo.endsWith('D') ? 1 : tipo.endsWith('E') ? -1 : 0;
     const [giro, alto, y, h, w] = {
-      conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.55, 0.1, 70, 23, 26], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], tronco: [0.4, 0.05, 45, 17, 20],
+      conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.95, 0.1, 73, 19, 21], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], tronco: [0.4, 0.05, 45, 17, 20],
       braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.35, 0.03, 17.5, 18.5, 18], acessorios: qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
     }[tipo.replace(/[DE]$/, '')];
     manequim.vestir(p);
