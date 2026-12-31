@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FranciscoHop</title>
-<meta name="description" content="Jogo de bunny hop (bhop) em primeira pessoa para navegador, com física clássica de Quake/Source e air strafe. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras, tentando bater o próprio recorde. Tem três fases, editor para criar e compartilhar as suas, personalização da faca e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
+<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com física clássica de Quake/Source e air strafe. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem três fases, editor para criar e compartilhar as suas, personagem com elmos alados e asas, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3640">
 <meta name="mobile-web-app-capable" content="yes">
@@ -125,15 +125,31 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .amostras button { padding: 0; min-height: 0; background: rgb(6 35 43 / .72); clip-path: none; font-size: 14px; font-weight: 500; width: 104px; text-align: left; border: 2px solid transparent; }
 .amostras button i { display: block; height: 30px; }
 .amostras button span { display: block; padding: 5px 8px 6px; }
+.amostras canvas, .figuras canvas { position: static; display: block; width: 100%; height: auto; }
+#bConjuntos { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } #bConjuntos button { width: auto; font-size: 13.5px; display: grid; align-content: start; } #bConjuntos canvas { aspect-ratio: 10 / 11; }
+/* No computador, a prévia fica parada à esquerda enquanto a lista rola à direita. */
+@media (min-width: 761px) {
+  html:not(.toque) #painelBoneco { grid-template-columns: 236px minmax(0, 1fr); gap: 16px 20px; } html:not(.toque) #painelBoneco > * { grid-column: 2; }
+  html:not(.toque) #painelBoneco .topo-faca { display: contents; } html:not(.toque) #painelBoneco figure { position: sticky; top: 12px; grid-column: 1; grid-row: 1 / span 5; align-self: start; }
+  html:not(.toque) #painelBoneco .abas button { padding-inline: 11px; font-size: 16px; }
+}
+.opcoes.figuras > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.opcoes.figuras label span { padding: 0 0 6px; text-align: center; font-size: 14px; transform: none; border: 2px solid transparent; }
+.opcoes.figuras canvas { aspect-ratio: 4 / 3; margin-bottom: 5px; }
+.opcoes.figuras input:checked + span { background: #1a6170; color: var(--tinta); border-color: var(--ouro); }
+.opcoes > small { display: block; margin: -2px 0 8px; font-size: 14px; color: var(--suave); }
 .amostras button:hover { background: #1a6170; }
 .amostras button[aria-pressed=true] { border-color: var(--ouro); }
 
 /* --- aba Faca --- */
 .topo-faca { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
 #kPrevia { position: static; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--noite); }
+#bPrevia { position: static; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: var(--noite); touch-action: pan-y; cursor: grab; } #bPrevia:active { cursor: grabbing; } #bPrevia:focus-visible { outline: 3px solid var(--ouro); }
 .topo-faca figure { margin: 0; }
 .topo-faca figcaption { font-size: 14px; color: var(--suave); margin-top: 4px; }
 .janela.larga { width: min(100%, 700px); }
+#iPlano { position: static; width: 100%; height: auto; aspect-ratio: 4; max-height: 150px; background: var(--noite); touch-action: none; cursor: grab; } #iPlano:active { cursor: grabbing; } #iPlano:focus-visible { outline: 3px solid var(--ouro); }
+#iAviso { font-size: 15px; color: var(--suave); }
 #kModelos button { width: calc(50% - 3px); }
 #kModelos button i { height: 15px; }
 #aCeus button { width: calc(25% - 5px); } #aCeus button span { padding-inline: 6px 0; font-size: 13.5px; }
@@ -293,6 +309,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 }
 #tFaca { right: calc(160px + var(--md)); bottom: calc(22px + var(--mb)); }
 #controles #tCheck { right: calc(34px + var(--md)); bottom: calc(158px + var(--mb)); }
+#tCamera { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } #controles #tCamera[aria-pressed=true] svg { fill: var(--ouro); }
 #tDescer { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); }
 #controles .apertado { filter: brightness(1.28); }
 #alavanca {
@@ -321,10 +338,16 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 .toque .topo-faca { display: contents; }
 .toque .topo-faca figure { position: sticky; top: 0; z-index: 2; max-width: 330px; }
 .toque .topo-faca figcaption { display: none; }
+.toque #bPrevia { aspect-ratio: 5 / 4; } .toque #bConjuntos { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .toque #bConjuntos button { font-size: 12.5px; }
 @media (orientation: landscape) { .so-empe { display: none; } }
 @media (orientation: portrait) {
   .toque .placa.dir { top: 84px; right: 0; padding-right: 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); }
   .toque #velocidade { bottom: 196px; }
+  .toque #tCamera { right: calc(34px + var(--md)); bottom: calc(222px + var(--mb)); }
+  /* Em terceira pessoa o personagem ocupa o meio: a velocidade vai para cima do analógico. */
+  .toque.terceira #velocidade { left: calc(26px + var(--me)); right: auto; width: 132px; transform: none; bottom: 170px; }
+  .toque.terceira #hVel { font-size: 46px; }
+  .toque #painelBoneco figure { max-width: none; } .toque #bPrevia { aspect-ratio: 8 / 5; }
   .toque .placa.meio { min-width: 0; padding-inline: 18px; }
   .toque .placa.esq { top: 84px; }
   /* Com a etiqueta do admin à vista, a dica desce para não cobri-la. */
@@ -340,7 +363,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .jogar small { margin-top: 0; }
   .toque .placa { top: 8px; padding-block: 5px 6px; } .toque .placa.meio b { font-size: 26px; } .toque .placa b { font-size: 17px; }
   .toque #tPausar { top: 8px; }
-  .toque #hVel { font-size: 54px; } .toque #velocidade { bottom: 10px; } .toque #hGanho { height: 24px; font-size: 20px; }
+  .toque #hVel { font-size: 54px; } .toque #velocidade { bottom: 10px; } .toque #hGanho { height: 24px; font-size: 20px; } .toque.terceira #hVel { font-size: 44px; }
   .toque #dica { top: 74px; font-size: 16px; padding: 8px 22px; max-width: min(560px, calc(100% - 200px)); }
   .toque #aviso { font-size: 22px; } .toque #modoAdmin { top: 62px; left: 0; transform: none; font-size: 13px; }
   .toque #modoAdmin:not([hidden]) ~ #dica { top: 98px; }
@@ -354,12 +377,14 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .ed-painel { inset: 0 auto 0 0; height: auto; width: min(360px, 46%); } .toque .ed-painel > .facetas { padding: calc(10px + var(--mt)) 34px calc(16px + var(--mb)) calc(14px + var(--me)); gap: 12px; }
   .toque .ed-barra { left: calc(min(360px, 46%) + 8px); right: calc(8px + var(--md)); top: calc(8px + var(--mt)); gap: 4px; } .toque .ed-barra button { padding: 6px 10px; min-height: 38px; font-size: 13px; }
   .toque .ed-mapa { display: none; }
-  .toque #painelFaca { grid-template-columns: 230px minmax(0, 1fr); gap: 12px 16px; }
-  .toque #painelFaca > * { grid-column: 2; } .toque .topo-faca figure { grid-column: 1; grid-row: 1 / span 9; align-self: start; }
-  .toque #painelFaca .duas { grid-template-columns: minmax(0, 1fr); }
+  .toque .oficina { grid-template-columns: 230px minmax(0, 1fr); gap: 12px 16px; }
+  .toque .oficina > * { grid-column: 2; } .toque .topo-faca figure { grid-column: 1; grid-row: 1 / span 9; align-self: start; } .toque #painelBoneco figure { grid-row-end: span 5; }
+  .toque .oficina .duas { grid-template-columns: minmax(0, 1fr); }
   .toque .janela.larga { width: min(100%, 700px); }
   .toque .gaveta > .facetas { padding: calc(12px + var(--mt)) calc(18px + var(--md)) calc(18px + var(--mb)) 44px; gap: 12px; } .toque .gaveta h2 { font-size: 26px; }
 }
+@media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } }
+@media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer { right: calc(222px + var(--md)); } }
 @media (prefers-reduced-motion: reduce) { #clarao.mostra { animation: none; } }
 </style>
 </head>
@@ -383,6 +408,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   <button type="button" id="tPausar" data-toque="pausar" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h4.4l-1.6 16H4.9zM14.7 4h4.4l-1.6 16h-4.4z"/></svg></button>
   <button type="button" id="tCheck" data-toque="checkpoint" aria-label="Voltar ao checkpoint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2l4.6 6.4L12 21l-4.6-6.4z"/><path d="M3.2 10.8A9.2 9.2 0 0 1 18.4 5.4l1.9-2 .7 6.8-6.8-.6 2-2.1A6.3 6.3 0 0 0 6 11.4z"/></svg></button>
   <button type="button" id="tFaca" data-toque="faca" aria-label="Manobra com a faca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 10.2L20.8 2 22 5.6l-6.7 7z"/><path d="M10.2 11.2l2 1.4-7.6 9.6-2.4-1.9zM13.2 13.2l2.3-.8 3.4 9.4-2.9 1z"/></svg></button>
+  <button type="button" id="tCamera" data-toque="camera" aria-label="Terceira pessoa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.2h11.8v9.6H2.5zM15.8 10.6l5.7-3.2v9.2l-5.7-3.2z"/></svg></button>
   <button type="button" id="tDescer" data-toque="descer" hidden>Descer</button>
   <button type="button" id="tPular" data-toque="pular"><span id="tPularNome">Pular</span></button>
 </div>
@@ -394,6 +420,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <button type="button" role="tab" id="abaFases" aria-controls="vFases" aria-selected="true">Fases</button>
       <button type="button" role="tab" id="abaMinhas" aria-controls="vMinhas" aria-selected="false" tabindex="-1">Minhas fases</button>
       <button type="button" role="tab" id="abaFaca" aria-controls="vFaca" aria-selected="false" tabindex="-1">Faca</button>
+      <button type="button" role="tab" id="abaPersonagem" aria-controls="vPersonagem" aria-selected="false" tabindex="-1">Personagem</button>
     </div>
     <div id="vFases" role="tabpanel" aria-labelledby="abaFases"><ol id="fases" class="lista-fases"></ol></div>
     <div id="vMinhas" role="tabpanel" aria-labelledby="abaMinhas" class="grupo" hidden>
@@ -406,20 +433,58 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <ol id="minhas" class="lista-fases"></ol>
     </div>
     <div id="vFaca" role="tabpanel" aria-labelledby="abaFaca" hidden>
-      <div id="painelFaca" class="grupo">
+      <div id="painelFaca" class="grupo oficina">
         <div class="topo-faca">
           <figure><canvas id="kPrevia" width="600" height="338" role="img" aria-label="Prévia da faca durante o jogo"></canvas><figcaption>Assim ela aparece no jogo</figcaption></figure>
           <div id="kModelos" class="amostras" role="group" aria-label="Pinturas prontas"></div>
         </div>
         <div class="abas" role="tablist" aria-label="O que ajustar na faca">
           <button type="button" role="tab" id="abaKCores" aria-controls="kCores" aria-selected="true">Cores e formato</button>
+          <button type="button" role="tab" id="abaKImagens" aria-controls="kImagens" aria-selected="false" tabindex="-1">Imagens</button>
           <button type="button" role="tab" id="abaKPosicao" aria-controls="kPosicao" aria-selected="false" tabindex="-1">Como ela aparece</button>
         </div>
         <div id="kCores" role="tabpanel" aria-labelledby="abaKCores" class="grupo"></div>
+        <div id="kImagens" role="tabpanel" aria-labelledby="abaKImagens" class="grupo" hidden>
+          <div id="iPeca"></div>
+          <canvas id="iPlano" tabindex="0" role="img" aria-label="Desenho da peça deitada. Com uma imagem, arraste ou use as setas para movê-la." aria-describedby="iAviso"></canvas>
+          <p id="iAviso" role="status"></p>
+          <div class="linha">
+            <button id="iEscolher" type="button">Escolher imagem</button>
+            <button id="iCentro" type="button" class="menor" hidden>Centralizar</button>
+            <button id="iTirar" type="button" class="menor" hidden>Tirar a imagem</button>
+            <input id="iArquivo" type="file" accept="image/*" aria-label="Imagem para a faca" hidden>
+          </div>
+          <div id="iLamina" class="duas" hidden></div>
+          <div id="iCabo" class="duas" hidden></div>
+        </div>
         <div id="kPosicao" role="tabpanel" aria-labelledby="abaKPosicao" class="duas" hidden></div>
         <div class="linha">
           <button id="kGirar" type="button" class="menor">Fazer uma manobra</button>
           <button id="kRestaurar" type="button" class="menor">Restaurar a original</button>
+        </div>
+      </div>
+    </div>
+    <div id="vPersonagem" role="tabpanel" aria-labelledby="abaPersonagem" hidden>
+      <div id="painelBoneco" class="grupo oficina">
+        <div class="topo-faca">
+          <figure><canvas id="bPrevia" tabindex="0" role="img" aria-label="Prévia do personagem. Arraste ou use as setas para girar."></canvas><figcaption>Arraste para girar</figcaption></figure>
+          <div id="bConjuntos" class="amostras" role="group" aria-label="Conjuntos prontos"></div>
+        </div>
+        <div id="bCamera"></div>
+        <div class="abas" role="tablist" aria-label="O que mudar no personagem">
+          <button type="button" role="tab" id="abaBItens" aria-controls="bItens" aria-selected="true">Itens</button>
+          <button type="button" role="tab" id="abaBRosto" aria-controls="bRostoEspaco" aria-selected="false" tabindex="-1">Rosto e cabelo</button>
+          <button type="button" role="tab" id="abaBCores" aria-controls="bCores" aria-selected="false" tabindex="-1">Cores</button>
+        </div>
+        <div id="bItens" role="tabpanel" aria-labelledby="abaBItens" class="grupo"></div>
+        <div id="bRostoEspaco" role="tabpanel" aria-labelledby="abaBRosto" class="grupo" hidden>
+          <p id="bSemRosto" class="vazio" hidden>O rosto e o cabelo só aparecem com a cabeça normal.</p>
+          <div id="bRosto" class="grupo"></div>
+        </div>
+        <div id="bCores" role="tabpanel" aria-labelledby="abaBCores" class="cores" hidden></div>
+        <div class="linha">
+          <button id="bSortear" type="button" class="menor">Sortear</button>
+          <button id="bRestaurar" type="button" class="menor">Restaurar o original</button>
         </div>
       </div>
     </div>
@@ -443,6 +508,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <span><kbd>R</kbd> checkpoint</span>
       <span><kbd>T</kbd> reiniciar</span>
       <span><kbd>F</kbd> <kbd>Clique</kbd> girar o canivete</span>
+      <span><kbd>F3</kbd> terceira pessoa</span>
       <span><kbd>Esc</kbd> pausar</span>
       <span id="tAdmin" hidden><kbd>,</kbd> ou <kbd>.</kbd> painel de admin</span>
     </p>
@@ -458,6 +524,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <button id="pCheckpoint" type="button">Voltar ao checkpoint</button>
       <button id="pReiniciar" type="button">Reiniciar a fase</button>
       <button id="pFaca" type="button">Faca</button>
+      <button id="pPersonagem" type="button">Personagem</button>
       <button id="pConfig" type="button">Configurações</button>
       <button id="pAdmin" type="button" hidden>Admin</button>
       <button id="pMenu" type="button">Menu inicial</button>
@@ -494,6 +561,10 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <input id="cFov" type="range" min="70" max="120" step="1"></div>
     <div class="campo"><label for="cVolume">Volume</label><output id="oVolume" for="cVolume"></output>
       <input id="cVolume" type="range" min="0" max="100" step="5"></div>
+    <label class="campo chave"><span>Terceira pessoa<small class="so-teclado">F3 liga e desliga durante o jogo</small><small class="so-toque">O botão da câmera liga e desliga durante o jogo</small></span>
+      <input id="cTerceira" type="checkbox" role="switch"></label>
+    <div class="campo"><label for="cDistancia">Distância em terceira pessoa</label><output id="oDistancia" for="cDistancia"></output>
+      <input id="cDistancia" type="range" min="110" max="260" step="5"></div>
     <label class="campo chave"><span>Pulo automático<small class="so-teclado">Segurar espaço emenda os pulos</small><small class="so-toque">Segurar o botão emenda os pulos</small></span>
       <input id="cAutoPulo" type="checkbox" role="switch"></label>
     <label class="campo chave so-toque"><span>Strafe automático<small>No ar, virar a câmera já ganha velocidade</small></span>
@@ -507,6 +578,14 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
     <h2 id="jTitulo">Faca</h2>
     <div id="jEspaco"></div>
     <button id="jVoltar" type="button" class="principal">Voltar</button>
+  </div>
+</section>
+
+<section id="ajustePersonagem" class="tela centro" aria-labelledby="personagemTitulo" hidden>
+  <div class="facetas janela larga">
+    <h2 id="personagemTitulo">Personagem</h2>
+    <div id="oEspaco"></div>
+    <button id="oVoltar" type="button" class="principal">Voltar</button>
   </div>
 </section>
 
@@ -1133,15 +1212,22 @@ const OPCOES_FACA = {
   cabo: { liso: 'Liso', vazado: 'Vazado' },
   acabamento: { pintado: 'Pintado', fosco: 'Fosco', metal: 'Metálico' },
   lado: { direita: 'Direita', esquerda: 'Esquerda' },
+  laminaModo: { cobrir: 'Cobrir', repetir: 'Repetir', adesivo: 'Adesivo' },
+  caboModo: { cobrir: 'Cobrir', repetir: 'Repetir', adesivo: 'Adesivo' },
+  caboDivisao: { juntos: 'Inteira', cada: 'Uma em cada' },
   manobra: { todas: 'Todas, em sequência', y2k: 'Y2K', polegar: 'Thumb rollover', helice: 'Helix', leque: 'Leque', chaplin: 'Chaplin', indicador: 'Index rollover', aereo: 'Aéreo' }
 };
 const LIMITES_FACA = { // [mínimo, máximo, padrão]
   tamanho: [40, 180, 100], x: [-100, 100, 0], y: [-100, 100, 0],
   giro: [-180, 180, 0], inclina: [-90, 90, 0], rola: [-180, 180, 0],
-  balanco: [0, 200, 100], ritmo: [40, 200, 100]
+  balanco: [0, 200, 100], ritmo: [40, 200, 100],
+  // Imagens: tamanho em %, giro em graus e distância do centro da peça
+  laminaTam: [20, 400, 100], laminaGiro: [-180, 180, 0], laminaX: [-200, 200, 0], laminaY: [-200, 200, 0],
+  caboTam: [20, 400, 100], caboGiro: [-180, 180, 0], caboX: [-200, 200, 0], caboY: [-200, 200, 0]
 };
 const FACA_PADRAO = {
   modelo: 'treino', cabo: 'liso', acabamento: 'pintado', lado: 'direita', manobra: 'todas', mostrar: true,
+  laminaModo: 'cobrir', caboModo: 'cobrir', caboDivisao: 'juntos',
   lamina1: '#f3f3f1', lamina2: '#f3f3f1', cabo1: '#f3f3f1', cabo2: '#f3f3f1', metal: '#3a3d42',
   ...Object.fromEntries(Object.entries(LIMITES_FACA).map(([k, v]) => [k, v[2]]))
 };
@@ -1168,7 +1254,56 @@ function validarFaca(bruta) {
 }
 
 /* ==========================================================================
-   6. AMBIENTES
+   6. PERSONAGEM: O QUE DÁ PARA PERSONALIZAR
+   Todos os itens são desenhos próprios deste jogo.
+   ========================================================================== */
+const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas' };
+const OPCOES_PERSONAGEM = {
+  cabeca: { normal: 'Normal', sem: 'Sem cabeça', caveira: 'Caveira', abobora: 'Abóbora' },
+  elmo: { nenhum: 'Nenhum', ouro: 'Dourado', gelo: 'Gelo', brasa: 'Brasa', sombra: 'Sombrio', mata: 'Mata', aurora: 'Aurora' },
+  rosto: { sorriso: 'Sorriso', serio: 'Sério', bravo: 'Bravo', oculos: 'Óculos', mascara: 'Máscara' },
+  penteado: { curto: 'Curto', espetado: 'Espetado', longo: 'Longo', rabo: 'Rabo de cavalo', nenhum: 'Sem cabelo' },
+  asas: { nenhuma: 'Nenhuma', anjo: 'Anjo', dragao: 'Dragão', borboleta: 'Borboleta', cristal: 'Cristal', fogo: 'Fogo', mecanica: 'Mecânicas' },
+  perna: { nenhuma: 'Nenhuma', direita: 'Direita', esquerda: 'Esquerda', duas: 'As duas' }
+};
+/* A linha dos elmos alados: casco, friso, penas da maior para a menor e a pedra da testa. */
+const ELMOS = {
+  ouro: { casco: '#e8b440', friso: '#fff0c4', penas: ['#ffffff', '#fff6e2', '#ffe9b8', '#ffd67a'], gema: '#35e3c8' },
+  gelo: { casco: '#8fc9e8', friso: '#f2fbff', penas: ['#ffffff', '#dff4ff', '#b5e2ff', '#7fc3f2'], gema: '#4a8dff' },
+  brasa: { casco: '#8f2a24', friso: '#ffb347', penas: ['#ffcf5c', '#ff9440', '#f4592f', '#b92f2a'], gema: '#ffe06a' },
+  sombra: { casco: '#2a2733', friso: '#8b7bb0', penas: ['#4b4460', '#3b3550', '#2d283e', '#221e30'], gema: '#c04bff' },
+  mata: { casco: '#6d7f3a', friso: '#f1e2a8', penas: ['#d9f0a0', '#a5d271', '#6fae58', '#3f8a4f'], gema: '#ff7ab8' },
+  aurora: { casco: '#e9e4f5', friso: '#ffd86b', penas: ['#ff8fc4', '#b58cff', '#6fb6ff', '#5ff0cf'], gema: '#ffffff' }
+};
+const CORES_DAS_ASAS = { anjo: ['#fffaf0', '#ffdf9a'], dragao: ['#3b1626', '#c8402f'], borboleta: ['#ff7fc2', '#34164a'], cristal: ['#b8fbff', '#3f9dff'], fogo: ['#ffdf57', '#ff4d1f'], mecanica: ['#5b6675', '#35e3c8'] };
+const LIMITES_PERSONAGEM = { asaTam: [60, 140, 100] }; // [mínimo, máximo, padrão]
+const PERSONAGEM_PADRAO = {
+  cabeca: 'normal', elmo: 'nenhum', rosto: 'sorriso', penteado: 'curto', asas: 'nenhuma', perna: 'nenhuma', asaTam: 100,
+  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a'
+};
+const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
+const CONJUNTOS = [
+  ['Saltador', {}],
+  ['Guerreira alada', { elmo: 'ouro', penteado: 'longo', cabelo: '#e0a84a', rosto: 'serio', camisa: '#f4ead2', calca: '#a8743a', tenis: '#6b4423', ...comAsas('anjo') }],
+  ['Cavaleiro sem cabeça', { cabeca: 'sem', camisa: '#2b2a35', calca: '#1d1c26', tenis: '#8a2f2a', osso: '#8fa0b8', brilho: '#ff8a3c', perna: 'direita', ...comAsas('dragao'), asa1: '#17131f', asa2: '#4a2a4f' }],
+  ['Espectro', { cabeca: 'sem', elmo: 'sombra', camisa: '#1f2a3d', calca: '#151d2b', tenis: '#151d2b', osso: '#c9d6ea', brilho: '#4fd2ff', perna: 'duas', ...comAsas('cristal') }],
+  ['Rei dos ossos', { cabeca: 'caveira', elmo: 'gelo', camisa: '#3d4a63', calca: '#2a3346', tenis: '#1d2433', osso: '#eef4ff', brilho: '#6fc8ff', perna: 'direita' }],
+  ['Fênix', { elmo: 'brasa', rosto: 'bravo', penteado: 'espetado', camisa: '#7d1f22', calca: '#3a1518', tenis: '#ffb347', ...comAsas('fogo') }],
+  ['Fada da mata', { elmo: 'mata', penteado: 'rabo', cabelo: '#5a3a22', camisa: '#5d9c4e', calca: '#3c5a35', tenis: '#c9a25a', ...comAsas('borboleta'), asa1: '#a8f07a', asa2: '#1f5a45' }],
+  ['Piloto', { rosto: 'oculos', penteado: 'espetado', cabelo: '#25e8ff', camisa: '#2b323d', calca: '#1a1f27', tenis: '#35e3c8', ...comAsas('mecanica') }]
+];
+
+function validarPersonagem(bruto) {
+  const p = { ...PERSONAGEM_PADRAO };
+  if (!bruto || typeof bruto !== 'object') return p;
+  for (const c in CORES_PERSONAGEM) if (/^#[0-9a-f]{6}$/i.test(bruto[c])) p[c] = bruto[c].toLowerCase();
+  for (const c in OPCOES_PERSONAGEM) if (typeof bruto[c] === 'string' && Object.hasOwn(OPCOES_PERSONAGEM[c], bruto[c])) p[c] = bruto[c];
+  for (const [c, [min, max]] of Object.entries(LIMITES_PERSONAGEM)) if (Number.isFinite(bruto[c])) p[c] = limitar(bruto[c], min, max);
+  return p;
+}
+
+/* ==========================================================================
+   7. AMBIENTES
    Céu, sol, neblina, nuvens e água. Um ambiente é um punhado de cores e
    números; daqui saem todas as variáveis que os shaders do cenário usam.
    ========================================================================== */
@@ -1274,10 +1409,10 @@ function aplicarAmbiente(a) {
 }
 
 /* ==========================================================================
-   7. RECORDES E CONFIGURAÇÕES
+   8. RECORDES E CONFIGURAÇÕES
    ========================================================================== */
 const CHAVE = 'franciscohop.v1';
-const LIMITES = { sensibilidade: [0.1, 10, 2], toque: [0.5, 10, 4], fov: [70, 120, 90], volume: [0, 100, 70] }; // [mínimo, máximo, padrão]
+const LIMITES = { sensibilidade: [0.1, 10, 2], toque: [0.5, 10, 4], fov: [70, 120, 90], volume: [0, 100, 70], distancia: [110, 260, 170] }; // [mínimo, máximo, padrão]
 
 const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 const misturar = (a, b, t) => a + (b - a) * t;
@@ -1288,7 +1423,7 @@ function lerDados() {
   let salvo = {};
   try { salvo = JSON.parse(localStorage.getItem(CHAVE)) || {}; }
   catch { /* sem armazenamento ou conteúdo corrompido: começa do zero */ }
-  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false };
+  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true };
   for (const [nome, [min, max, padrao]] of Object.entries(LIMITES)) {
     const v = salvo.config?.[nome];
     config[nome] = typeof v === 'number' && Number.isFinite(v) ? limitar(v, min, max) : padrao;
@@ -1306,7 +1441,7 @@ function lerDados() {
       if (typeof r.pista === 'string') recordes[id].pista = r.pista;
     }
   }
-  return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), ambiente: validarAmbiente(salvo.ambiente) };
+  return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), ambiente: validarAmbiente(salvo.ambiente) };
 }
 
 /* Recorde que ainda vale: numa fase criada, mudar as peças invalida o tempo antigo. */
@@ -1330,7 +1465,7 @@ const segundos = ms => `${(ms / 1000).toFixed(3).replace('.', ',')} s`;
 const formatarDiferenca = ms => (ms < 0 ? '−' : '+') + segundos(Math.abs(ms));
 
 /* ==========================================================================
-   8. SOM
+   9. SOM
    Tudo sintetizado na hora com Web Audio; nenhum arquivo é carregado.
    ========================================================================== */
 const som = {
@@ -1418,7 +1553,7 @@ const som = {
 };
 
 /* ==========================================================================
-   9. CENÁRIO
+   10. CENÁRIO
    Cânion low poly ao pôr do sol. Cada fase vira poucas malhas fundidas com
    cor por vértice, para gastar poucas chamadas de desenho.
    ========================================================================== */
@@ -1894,7 +2029,126 @@ function criarCiscos() {
 }
 
 /* ==========================================================================
-   10. CANIVETE BORBOLETA
+   11. IMAGENS NA FACA
+   Cada peça tem uma folha: um desenho dela deitada, com a ponta para a direita.
+   A imagem do jogador é desenhada na folha, e a folha veste a peça no jogo.
+   Nada sai do aparelho: as imagens ficam no navegador, numa chave só delas.
+   ========================================================================== */
+const CHAVE_IMAGENS = 'franciscohop.imagens';
+const PECAS = { // nas unidades do canivete: comprimento, largura e centro da folha; os dois cabos dividem uma
+  lamina: { comp: 11.7, larg: 2.2, meio: 5.22, cores: ['lamina1', 'lamina2'], degrade: [1, 10.4] },
+  cabo: { comp: 11.7, larg: 2.6, meio: -5.18, cores: ['cabo1', 'cabo2'], degrade: [-0.4, -10.2] }
+};
+
+const imagens = {
+  lamina: null, cabo: null, // { url, tela, numero }
+  contagem: 0, pronto: null,
+
+  abrir: url => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('imagem ilegível')); i.src = url; }),
+  desenhar(img, lado) {
+    const w = img.naturalWidth || 512, h = img.naturalHeight || 512, k = Math.min(1, lado / Math.max(w, h)), folha = document.createElement('canvas');
+    folha.width = Math.max(1, Math.round(w * k)); folha.height = Math.max(1, Math.round(h * k));
+    const p = folha.getContext('2d');
+    p.imageSmoothingQuality = 'high'; p.drawImage(img, 0, 0, folha.width, folha.height);
+    return folha;
+  },
+  temTransparencia(folha) {
+    const d = folha.getContext('2d').getImageData(0, 0, folha.width, folha.height).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 245) return true;
+    return false;
+  },
+
+  /* Reduz a foto ao que a faca consegue mostrar, para caber na memória do navegador. */
+  async preparar(arquivo) {
+    const origem = URL.createObjectURL(arquivo);
+    try {
+      const img = await this.abrir(origem);
+      let folha, url, vazada;
+      for (const lado of [1024, 768, 512, 320]) {
+        folha = this.desenhar(img, lado);
+        vazada ??= this.temTransparencia(folha);
+        url = folha.toDataURL(vazada ? 'image/webp' : 'image/jpeg', 0.86); // sem WebP, o navegador entrega PNG
+        if (url.length < 480000) break;
+      }
+      return { url, tela: folha, vazada, numero: ++this.contagem };
+    } finally { URL.revokeObjectURL(origem); }
+  },
+
+  guardar() {
+    try {
+      const g = {};
+      for (const peca in PECAS) if (this[peca]) g[peca] = this[peca].url;
+      if (Object.keys(g).length) localStorage.setItem(CHAVE_IMAGENS, JSON.stringify(g)); else localStorage.removeItem(CHAVE_IMAGENS);
+      return true;
+    } catch { return false; }
+  },
+  async lembrar() {
+    let g = null;
+    try { g = JSON.parse(localStorage.getItem(CHAVE_IMAGENS)); } catch { /* sem armazenamento: começa sem imagens */ }
+    await Promise.all(Object.keys(PECAS).map(async peca => {
+      const url = g?.[peca];
+      if (typeof url !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(url)) return;
+      try { this[peca] = { url, tela: this.desenhar(await this.abrir(url), 1024), numero: ++this.contagem }; } catch { /* imagem estragada: fica a pintura */ }
+    }));
+  }
+};
+
+/* Onde a imagem cai na folha: escala, giro e distância do centro. Em "Cobrir", a escala
+   e a distância são contidas para nunca sobrar um pedaço da peça sem imagem. */
+function encaixar(peca, f) {
+  const { width: w, height: h } = imagens[peca].tela, { comp } = PECAS[peca], modo = f[peca + 'Modo'], tam = f[peca + 'Tam'] / 100;
+  const larg = PECAS[peca].larg / (peca === 'cabo' && f.caboDivisao === 'cada' ? 2 : 1);
+  const giro = f[peca + 'Giro'] * PI / 180, ca = Math.cos(giro), sa = Math.sin(giro), c = Math.abs(ca), s = Math.abs(sa);
+  let x = f[peca + 'X'], y = f[peca + 'Y'], escala;
+  if (modo === 'cobrir') {
+    const pw = comp * c + larg * s, ph = comp * s + larg * c; // a peça, medida nos eixos da imagem
+    escala = Math.max(pw / w, ph / h) * Math.max(1, tam);
+    const fu = Math.max(0, (w * escala - pw) / 2), fv = Math.max(0, (h * escala - ph) / 2);
+    const u = limitar(x * ca + y * sa, -fu, fu), v = limitar(y * ca - x * sa, -fv, fv);
+    x = u * ca - v * sa; y = u * sa + v * ca;
+  } else {
+    escala = Math.min(larg / (w * s + h * c), comp / (w * c + h * s)) * tam; // 100% = a imagem inteira cabe na largura
+    if (modo === 'adesivo') { x = limitar(x, -comp / 2, comp / 2); y = limitar(y, -larg / 2, larg / 2); }
+  }
+  return { x, y, giro, escala, larg };
+}
+
+function pintarFolha(folha, peca, f) {
+  const p = folha.getContext('2d'), { width: w, height: h } = folha, { comp, larg, meio, cores, degrade } = PECAS[peca];
+  const noX = y => ((y - meio) / comp + 0.5) * w, fundo = p.createLinearGradient(noX(degrade[0]), 0, noX(degrade[1]), 0);
+  const a = cor(f[cores[0]]), b = cor(f[cores[1]]);
+  for (let i = 0; i <= 12; i++) fundo.addColorStop(i / 12, '#' + a.clone().lerp(b, suave(0, 1, i / 12)).convertLinearToSRGB().getHexString());
+  p.setTransform(1, 0, 0, 1, 0, 0); p.fillStyle = fundo; p.fillRect(0, 0, w, h);
+  if (!imagens[peca]) return;
+  const img = imagens[peca].tela, e = encaixar(peca, f);
+  p.imageSmoothingQuality = 'high';
+  for (const centro of e.larg < larg ? [-larg / 4, larg / 4] : [0]) { // uma vez, ou uma em cada cabo
+    p.save();
+    p.setTransform(w / comp, 0, 0, h / larg, w / 2, h / 2 + centro * h / larg);
+    p.beginPath(); p.rect(-comp / 2, -e.larg / 2, comp, e.larg); p.clip();
+    p.translate(e.x, e.y); p.rotate(e.giro); p.scale(e.escala, e.escala); p.translate(-img.width / 2, -img.height / 2);
+    if (f[peca + 'Modo'] === 'repetir') {
+      const raio = Math.ceil((comp + Math.hypot(e.x, e.y)) / e.escala);
+      p.fillStyle = p.createPattern(img, 'repeat'); p.fillRect(-raio, -raio, 2 * raio + img.width, 2 * raio + img.height);
+    } else p.drawImage(img, 0, 0);
+    p.restore();
+  }
+}
+
+/* Diz a cada ponto da peça que lugar da folha ele mostra. As costas leem a folha pelo
+   avesso, para a imagem não sair espelhada dos dois lados. */
+function mapear(geometria, peca, desvio = 0) {
+  const { comp, larg, meio } = PECAS[peca], { position: p, normal: n } = geometria.attributes, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    uv[i * 2] = (p.getY(i) - meio) / comp + 0.5;
+    uv[i * 2 + 1] = 0.5 + (n.getZ(i) < -0.01 ? 1 : -1) * (p.getX(i) + desvio) / larg;
+  }
+  geometria.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return geometria;
+}
+
+/* ==========================================================================
+   12. CANIVETE BORBOLETA
    Um treinador branco, de ponta redonda e sem fio, que flutua no canto da tela.
    Vive em uma cena própria, desenhada por cima do mundo, para nunca atravessar
    paredes nem deformar com o campo de visão. É só visual: não altera a física.
@@ -2061,7 +2315,8 @@ function criarCanivete(renderer) {
   refletirCeu();
 
   const material = (hex, aspereza, metal = 0, pintura = false) => new THREE.MeshStandardMaterial({ color: cor(hex), metalness: metal, roughness: aspereza, envMapIntensity: metal ? 1 : 0.5, vertexColors: pintura });
-  const pintura = material('#ffffff', 0.42, 0, true); // lâmina e cabos: a cor vem dos vértices, em degradê
+  // Lâmina e cabos: a cor vem dos vértices, em degradê, ou da folha com a imagem do jogador.
+  const pinturas = { lamina: material('#ffffff', 0.42, 0, true), cabo: material('#ffffff', 0.42, 0, true) };
   const miolo = material('#b9bcc0', 0.6), pinos = material('#3a3d42', 0.35, 0.75), brilho = material('#8b9097', 0.3, 0.8);
   const disco = (raio, espessura, x, y) => new THREE.CylinderGeometry(raio, raio, espessura, 18).rotateX(PI / 2).translate(x, y, 0);
   const placa = (forma, espessura, borda) => new THREE.ExtrudeGeometry(forma, {
@@ -2099,9 +2354,9 @@ function criarCanivete(renderer) {
 
   /* As peças ficam em malhas fixas; trocar de modelo só troca a geometria delas. */
   const malha = m => new THREE.Mesh(new THREE.BufferGeometry(), m);
-  const lamina = new THREE.Group(), chapa = malha(pintura), furos = new THREE.Mesh(juntar([disco(0.2, 0.31, -0.52, 9.6), disco(0.2, 0.31, 0.52, 9.6)]), miolo);
+  const lamina = new THREE.Group(), chapa = malha(pinturas.lamina), furos = new THREE.Mesh(juntar([disco(0.2, 0.31, -0.52, 9.6), disco(0.2, 0.31, 0.52, 9.6)]), miolo);
   lamina.add(chapa, furos);
-  const talas = [malha(pintura), malha(pintura)];
+  const talas = [malha(pinturas.cabo), malha(pinturas.cabo)];
   const criarCabo = (dentro, tala) => { // `dentro`: lado que encosta no outro cabo quando aberto
     const g = new THREE.Group(), espacador = new THREE.Mesh(new THREE.BoxGeometry(0.22, COMP - 1.9, 0.42).translate(dentro * 0.42, -COMP / 2 - 0.35, 0), miolo);
     g.add(tala, espacador);
@@ -2119,25 +2374,92 @@ function criarCanivete(renderer) {
     for (let i = 0; i < p.count; i++) c.copy(a).lerp(b, suave(y0, y1, p.getY(i))).toArray(cores, i * 3);
     geometria.setAttribute('color', new THREE.BufferAttribute(cores, 3));
   }
+  const folhas = {}; // por peça: { textura, feita: o que está desenhado, falta: o que deveria estar }
+  function vestir(peca, f) {
+    const m = pinturas[peca], img = imagens[peca], tinha = !!m.map;
+    if (img) {
+      if (!folhas[peca]) {
+        const folha = document.createElement('canvas');
+        folha.width = toque.ativo ? 1024 : 2048; folha.height = folha.width / 4; // na tela do celular, a menor já sobra
+        const textura = new THREE.CanvasTexture(folha);
+        textura.encoding = THREE.sRGBEncoding; textura.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        folhas[peca] = { textura, feita: '' };
+      }
+      folhas[peca].falta = JSON.stringify([img.numero, f.caboDivisao, ...PECAS[peca].cores.map(c => f[c]), ...['Modo', 'Tam', 'Giro', 'X', 'Y'].map(c => f[peca + c])]);
+    }
+    m.map = img ? folhas[peca].textura : null;
+    if (tinha !== !!img) m.needsUpdate = true;
+  }
+  /* Redesenha só o que mudou, e no máximo uma vez por quadro. Com a faca na esquerda,
+     o modelo é espelhado; a folha se espelha junto para a imagem continuar certa. */
+  function atualizarFolhas(espelhada) {
+    for (const peca in folhas) {
+      const { textura } = folhas[peca];
+      textura.repeat.y = espelhada ? -1 : 1; textura.offset.y = espelhada ? 1 : 0;
+      if (pinturas[peca].map) folhaEmDia(peca);
+    }
+  }
+  function folhaEmDia(peca) {
+    const x = folhas[peca];
+    if (x.feita !== x.falta) { x.feita = x.falta; pintarFolha(x.textura.image, peca, visual); x.textura.needsUpdate = true; }
+    return x.textura.image;
+  }
   let feito = '', visual = FACA_PADRAO;
   function personalizar(f) {
     const formato = f.modelo + '/' + f.cabo;
     if (formato !== feito) {
       feito = formato;
-      chapa.geometry.dispose(); talas[0].geometry.dispose();
-      chapa.geometry = juntar([placa(formaDaLamina(f.modelo), 0.3, f.modelo === 'pente' ? 0.05 : 0.09)]);
+      chapa.geometry.dispose(); talas.forEach(t => t.geometry.dispose());
+      chapa.geometry = mapear(juntar([placa(formaDaLamina(f.modelo), 0.3, f.modelo === 'pente' ? 0.05 : 0.09)]), 'lamina');
       const forma = formaDoCabo(f.cabo === 'vazado');
-      talas[0].geometry = talas[1].geometry = juntar([placa(forma, 0.3, 0.08).translate(0, 0, 0.35), placa(forma, 0.3, 0.08).translate(0, 0, -0.35)]);
+      const cabo = juntar([placa(forma, 0.3, 0.08).translate(0, 0, 0.35), placa(forma, 0.3, 0.08).translate(0, 0, -0.35)]);
+      talas.forEach((t, i) => { t.geometry = mapear(i ? cabo.clone() : cabo, 'cabo', i ? PINO : -PINO); });
       furos.visible = f.modelo === 'treino';
     }
-    pintar(chapa.geometry, f.lamina1, f.lamina2, 1, 10.4);
-    pintar(talas[0].geometry, f.cabo1, f.cabo2, -0.4, 0.8 - COMP);
+    for (const peca in PECAS) { // com imagem, o degradê já está na folha
+      const [a, b] = imagens[peca] ? ['#ffffff', '#ffffff'] : PECAS[peca].cores.map(c => f[c]);
+      for (const m of peca === 'cabo' ? talas : [chapa]) pintar(m.geometry, a, b, ...PECAS[peca].degrade);
+      vestir(peca, f);
+    }
     pinos.color.copy(cor(f.metal)); brilho.color.copy(cor(mesclarHex(f.metal, '#ffffff', 0.42)));
-    [pintura.roughness, pintura.metalness, pintura.envMapIntensity] = { pintado: [0.42, 0, 0.5], fosco: [0.88, 0, 0.35], metal: [0.26, 0.86, 1.15] }[f.acabamento];
+    for (const m of Object.values(pinturas)) [m.roughness, m.metalness, m.envMapIntensity] = { pintado: [0.42, 0, 0.5], fosco: [0.88, 0, 0.35], metal: [0.26, 0.86, 1.15] }[f.acabamento];
     miolo.color.copy(cor(mesclarHex(f.cabo1, f.acabamento === 'pintado' && f.cabo1 === FACA_PADRAO.cabo1 ? '#7f868f' : '#20242a', 0.5)));
     visual = f;
   }
   personalizar(FACA_PADRAO);
+
+  /* Cópia menor, para a mão do personagem em terceira pessoa: as mesmas peças, imagens e
+     manobras, em um material que recebe a luz do mundo. */
+  function criarCopia() {
+    const raiz = new THREE.Group(), punho = new THREE.Group(), peca = new THREE.Group();
+    const partes = [[lamina, chapa, 'lamina'], [cabo1, talas[0], 'cabo'], [cabo2, talas[1], 'cabo']].map(([grupo, malha, nome]) => {
+      const m = new THREE.Mesh(malha.geometry, comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true })));
+      peca.add(m);
+      return { m, grupo, malha, nome };
+    });
+    raiz.add(punho); punho.add(peca);
+    raiz.scale.setScalar(0.88);
+    return {
+      raiz,
+      acompanhar() {
+        atualizarFolhas(false);
+        for (const { m, grupo, malha, nome } of partes) {
+          const { map } = pinturas[nome];
+          m.geometry = malha.geometry; m.position.copy(grupo.position); m.quaternion.copy(grupo.quaternion);
+          if (m.material.map !== map) { m.material.needsUpdate = !m.material.map !== !map; m.material.map = map; }
+        }
+        peca.position.copy(faca.position);
+        punho.position.set(pose.px, pose.py, pose.pz); punho.rotation.set(pose.rx, pose.ry, pose.rz, 'YXZ');
+      }
+    };
+  }
+
+  /* Contornos da peça na folha, em unidades do canivete, para a aba Imagens. */
+  function contornos(peca) {
+    const noPlano = desvio => pontos => pontos.map(v => [v.y - PECAS[peca].meio, v.x + desvio]);
+    const partes = peca === 'cabo' ? [-PINO, PINO].map(d => [formaDoCabo(visual.cabo === 'vazado'), d]) : [[formaDaLamina(visual.modelo), 0]];
+    return partes.flatMap(([forma, d]) => [forma, ...forma.holes].map(c => noPlano(d)(c.getPoints(18))));
+  }
 
   const suporte = new THREE.Group(), vitrine = new THREE.Group();
   camera.add(suporte, vitrine);
@@ -2214,6 +2536,7 @@ function criarCanivete(renderer) {
 
   /* Menu: no meio da área livre à direita do painel; some se não couber. */
   function porNaVitrine(aspecto) {
+    atualizarFolhas(false);
     const meiaLargura = Math.tan(camera.fov * PI / 360) * 40 * aspecto, painel = Math.min(1, 670 / innerWidth);
     vitrine.visible = (1 - painel) * meiaLargura > 8;
     vitrine.position.set(painel * meiaLargura, 1.2, -40);
@@ -2240,6 +2563,7 @@ function criarCanivete(renderer) {
   /* Primeira pessoa: posição de fábrica mais os ajustes da aba Faca. */
   function porNoJogo(aspecto) {
     const v = visual, q = v.balanco / 100, espelho = v.lado === 'esquerda' ? -1 : 1, grau = PI / 180, larg = limitar(aspecto / 1.6, 0.5, 1);
+    atualizarFolhas(espelho < 0);
     suporte.visible = v.mostrar;
     suporte.scale.set(espelho * v.tamanho / 100, v.tamanho / 100, v.tamanho / 100);
     suporte.position.set(
@@ -2261,11 +2585,371 @@ function criarCanivete(renderer) {
     if (modo === 'vitrine') porNaVitrine(aspectoAntes); else porNoJogo(aspectoAntes);
   }
 
-  return { cena, camera, suporte, vitrine, atualizar, tocar, manobra, definirModo, personalizar, refletirCeu, comoNoJogo, pose, luz };
+  return { cena, camera, suporte, vitrine, atualizar, tocar, manobra, definirModo, personalizar, criarCopia, contornos, folhaEmDia, refletirCeu, comoNoJogo, pose, luz };
 }
 
 /* ==========================================================================
-   11. INTERFACE
+   13. BONECO
+   O personagem visto em terceira pessoa. Só visual: a física continua sendo a
+   caixa de 32 x 72. Olha para -z, com os pés na origem. Cada osso é um grupo com
+   duas malhas, uma que recebe luz e outra que brilha sozinha; trocar um item
+   refaz as malhas e não toca na animação.
+   ========================================================================== */
+const MATERIAL_BONECO = comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+const MATERIAL_ACESO = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+
+const somar = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const entre = (a, b, t) => [misturar(a[0], b[0], t), misturar(a[1], b[1], t), misturar(a[2], b[2], t)];
+
+/* Bloco lapidado: anéis [y, meia largura, meia profundidade, x, z], de quinas cortadas,
+   ligados de baixo para cima (ou de cima para baixo). `tom` pode variar por trecho. */
+function tora(m, sorte, aneis, tom, quina = 0.34) {
+  const anel = ([y, w, d, dx = 0, dz = 0]) => {
+    const a = w * (1 - quina), b = d * (1 - quina);
+    return [[w, -b], [w, b], [a, d], [-a, d], [-w, b], [-w, -b], [-a, -d], [a, -d]].map(([x, z]) => [x + dx, y, z + dz]);
+  };
+  const pontos = aneis.map(anel), meio = ([y, , , dx = 0, dz = 0]) => [dx, y, dz], ultimo = aneis.length - 1;
+  for (let i = 0; i < ultimo; i++) {
+    const dentro = entre(meio(aneis[i]), meio(aneis[i + 1]), 0.5), t = Array.isArray(tom) ? tom[i] : tom;
+    for (let k = 0; k < 8; k++) { const n = (k + 1) % 8; m.quad(pontos[i][k], pontos[i][n], pontos[i + 1][n], pontos[i + 1][k], variar(t, sorte, 0.045), dentro); }
+  }
+  for (const [i, vizinho] of [[0, 1], [ultimo, ultimo - 1]]) {
+    const c = meio(aneis[i]), t = variar(Array.isArray(tom) ? tom[Math.min(i, ultimo - 1)] : tom, sorte, 0.04);
+    for (let k = 0; k < 8; k++) m.tri(pontos[i][k], pontos[i][(k + 1) % 8], c, t, meio(aneis[vizinho]));
+  }
+}
+/* Pena: losango comprido com uma dobra no meio, que pega a luz dos dois lados. */
+function pena(m, sorte, base, rumo, lado, comp, larg, tomBase, tomPonta) {
+  const n = [rumo[1] * lado[2] - rumo[2] * lado[1], rumo[2] * lado[0] - rumo[0] * lado[2], rumo[0] * lado[1] - rumo[1] * lado[0]];
+  const ponta = somar(base, rumo, comp), dobra = somar(somar(base, rumo, comp * 0.55), n, larg * 0.16);
+  for (const s of [1, -1]) {
+    const aba = somar(somar(base, rumo, comp * 0.62), lado, s * larg / 2);
+    m.tri(base, aba, dobra, variar(tomBase, sorte, 0.05)); m.tri(aba, ponta, dobra, variar(tomPonta, sorte, 0.05));
+  }
+}
+/* Pedra de duas pontas, para cristais e gemas. */
+function lasca(m, sorte, a, b, raio, tom, barriga = 0.35) {
+  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), u = new THREE.Vector3(0, 0, 1).cross(d);
+  if (u.lengthSq() < 0.01) u.set(1, 0, 0);
+  u.normalize();
+  const v = d.clone().cross(u), c = entre(a, b, barriga), p = [u, v, u.clone().negate(), v.clone().negate()].map(e => [c[0] + e.x * raio, c[1] + e.y * raio, c[2] + e.z * raio]);
+  p.forEach((q, i) => { const n = p[(i + 1) % 4]; m.tri(a, q, n, variar(tom, sorte, 0.2), c); m.tri(b, q, n, variar(tom, sorte, 0.2), c); });
+}
+/* Placa fina na frente de alguma coisa: olhos, boca, listras. */
+const placaDeRosto = (m, x0, y0, x1, y1, z, tom) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], tom);
+
+/* --- peças --- */
+const PARTES_DO_BONECO = {
+  tronco(m, a, s, p) {
+    const camisa = cor(p.camisa), claro = cor(mesclarHex(p.camisa, '#fff3dc', 0.75));
+    tora(m, s, [[-3, 7.4, 4.8], [1.2, 7.7, 5]], cor(mesclarHex(p.calca, '#000000', 0.35)));
+    tora(m, s, [[1.2, 7.4, 4.7], [6, 7.8, 5.2], [13, 10, 6.1], [18, 10.6, 5.9], [21, 7.6, 4.6]], camisa);
+    tora(m, s, [[20.8, 3.4, 3.3], [23.4, 3, 3]], p.cabeca === 'normal' ? cor(p.pele) : cor(mesclarHex(p.camisa, '#000000', 0.45)));
+    // Duas divisas nas costas, como as setas da pista.
+    for (const y of [8.5, 12.5]) for (const l of [1, -1]) m.quad([0, y + 2.6, 6.45], [l * 4.6, y - 0.6, 6.45], [l * 4.6, y - 2.6, 6.45], [0, y + 0.6, 6.45], claro);
+  },
+  braco(m, a, s, p) {
+    tora(m, s, [[1.8, 3.1, 3.2], [-1.5, 3.5, 3.6], [-6.4, 3.3, 3.3]], cor(p.camisa));
+    tora(m, s, [[-6.2, 2.5, 2.6], [-10.8, 2.3, 2.4]], cor(p.pele));
+  },
+  antebraco(m, a, s, p) {
+    tora(m, s, [[0.6, 2.4, 2.5], [-4, 2.5, 2.5], [-8.2, 1.9, 2]], cor(p.pele));
+    tora(m, s, [[-7.4, 2.5, 2.6], [-8.6, 2.5, 2.6]], cor(p.tenis));
+    tora(m, s, [[-8.4, 2, 2.3], [-10.4, 2.4, 2.7], [-12.4, 1.7, 2.1]], cor(p.pele));
+  },
+  coxa(m, a, s, p) { tora(m, s, [[1.5, 4, 4.4], [-3, 4.2, 4.5], [-15, 3.3, 3.5]], cor(p.calca)); },
+  canela(m, a, s, p) {
+    const calca = cor(p.calca), tenis = cor(p.tenis), sola = cor(mesclarHex(p.tenis, '#0c3640', 0.6));
+    tora(m, s, [[0.8, 3.3, 3.5], [-6, 3.2, 3.4], [-11.5, 2.7, 2.9]], calca);
+    tora(m, s, [[-11, 2.4, 2.5], [-13, 2.4, 2.5]], cor(p.pele));
+    tora(m, s, [[-12.4, 3, 3.3, 0, 0.2], [-14, 3.3, 5, 0, -1.4], [-15.4, 3.4, 5.6, 0, -2]], tenis);
+    tora(m, s, [[-15.4, 3.6, 5.9, 0, -2], [-16.6, 3.5, 5.8, 0, -2]], sola);
+  },
+  /* Perna espectral: ossos soltos, presos só pela energia das juntas. */
+  coxaDeOsso(m, a, s, p) {
+    const osso = cor(p.osso), escuro = cor(mesclarHex(p.osso, '#2a3140', 0.45)), brilho = cor(p.brilho);
+    tora(m, s, [[1.5, 3.9, 4.2], [-1.6, 4.1, 4.4], [-3, 3, 3.2]], cor(p.calca));
+    lasca(a, s, [0, -2.6, 0], [0, -6.6, 0], 1.7, brilho, 0.5);
+    tora(m, s, [[-4.4, 1, 1], [-5.6, 2.2, 1.9], [-7.4, 1.15, 1.15], [-11.4, 1.05, 1.05], [-13, 2, 1.9], [-14, 1.2, 1.2]], osso);
+    for (const y of [-8.2, -10]) tora(m, s, [[y, 1.45, 1.45], [y - 0.7, 1.45, 1.45]], escuro);
+    lasca(a, s, [0, -13.4, -0.4], [0, -17.6, -0.4], 1.9, brilho, 0.5);
+  },
+  canelaDeOsso(m, a, s, p) {
+    const osso = cor(p.osso), escuro = cor(mesclarHex(p.osso, '#2a3140', 0.45)), brilho = cor(p.brilho);
+    tora(m, s, [[-1.2, 1.6, 1.6], [-2.6, 2.5, 2.1], [-3.8, 1.8, 1.6]], osso);
+    for (const x of [-1.15, 1.15]) tora(m, s, [[-3.4, 0.75, 0.8, x], [-8, 0.55, 0.65, x * 1.15], [-12.4, 0.75, 0.8, x * 0.9]], osso);
+    lasca(a, s, [0, -4.4, 0], [0, -11.6, 0], 0.75, brilho, 0.4);
+    tora(m, s, [[-12, 1.7, 1.7], [-13.4, 2.2, 2.3], [-14.6, 1.6, 1.8]], escuro);
+    prisma(m, s, [0, -14.2, 1.4], [0, -16.2, 3.4], 1.2, 0.9, 5, osso);
+    for (const x of [-1, 0, 1]) { // três garras
+      prisma(m, s, [x * 1.1, -14.2, -1], [x * 2.6, -15.4, -5], 0.9, 0.75, 5, osso);
+      prisma(m, s, [x * 2.6, -15.4, -5], [x * 3.1, -16.4, -7.6], 0.75, 0.15, 5, escuro);
+    }
+  },
+
+  /* --- cabeça: base do pescoço em y = 0 --- */
+  cabeca(m, a, s, p) {
+    if (p.cabeca === 'sem') return;
+    if (p.cabeca === 'caveira') return PARTES_DO_BONECO.caveira(m, a, s, p);
+    if (p.cabeca === 'abobora') return PARTES_DO_BONECO.abobora(m, a, s, p);
+    const preto = cor('#1d1420'), pele = cor(p.pele), z = -8.75;
+    tora(m, s, [[0, 5.4, 5.4], [2, 7.5, 7.4], [8, 8.3, 8.2], [14, 7.8, 7.8], [16.6, 5.2, 5.4]], pele);
+    if (p.rosto === 'oculos') {
+      tora(m, s, [[6.2, 7.9, 0.7, 0, -8.6], [10, 8.3, 0.7, 0, -8.6]], preto, 0.2);
+      for (const l of [1, -1]) { placaDeRosto(a, l * 1.2, 6.9, l * 6.4, 9.3, -9.36, cor(p.tenis)); tora(m, s, [[8, 0.5, 4.6, l * 8.5, -4], [9.4, 0.5, 4.6, l * 8.5, -4]], preto); }
+      placaDeRosto(m, -2, 2.9, 3, 3.8, z, preto);
+      return;
+    }
+    for (const l of [1, -1]) {
+      placaDeRosto(m, l * 2.1, 5.6, l * 4.2, 9, z, preto);
+      if (p.rosto === 'bravo' || p.rosto === 'mascara') m.quad([l * 1.3, 8.7, z - 0.05], [l * 5.4, 10.4, z - 0.05], [l * 5.4, 11.6, z - 0.05], [l * 1.3, 10, z - 0.05], cor(p.cabelo));
+    }
+    if (p.rosto === 'mascara') { tora(m, s, [[-0.4, 6.4, 6.4], [2, 7.9, 7.9], [5.2, 8.5, 8.7]], cor(p.camisa)); return; }
+    if (p.rosto === 'serio') { placaDeRosto(m, -2.4, 2.8, 2.4, 3.6, z, preto); return; }
+    const y = p.rosto === 'bravo' ? 2.4 : 3.6, curva = p.rosto === 'bravo' ? 1.2 : -1.2;
+    m.quad([-3.6, y, z], [-1.4, y + curva, z], [-1.4, y + curva - 1, z], [-3.6, y - 1, z], preto);
+    placaDeRosto(m, -1.4, y + curva - 1, 1.4, y + curva, z, preto);
+    m.quad([3.6, y, z], [1.4, y + curva, z], [1.4, y + curva - 1, z], [3.6, y - 1, z], preto);
+  },
+  caveira(m, a, s, p) {
+    const osso = cor(p.osso), preto = cor('#1a141d'), brilho = cor(p.brilho);
+    tora(m, s, [[-0.4, 4, 4.4, 0, -1.6], [1, 5, 5.4, 0, -1.8], [3.8, 5.3, 6, 0, -1.6]], osso);
+    tora(m, s, [[3.6, 6.2, 6.8], [7, 8.2, 8], [12, 8.6, 8.6], [15.6, 6.8, 7], [17, 4, 4.4]], osso);
+    for (const l of [1, -1]) {
+      m.quad([l * 1.5, 6, -8.8], [l * 5.6, 5.6, -8.6], [l * 6, 9.6, -8.8], [l * 1.9, 9.4, -8.9], preto);
+      placaDeRosto(a, l * 2.8, 6.8, l * 4.4, 8.4, -9.1, brilho);
+    }
+    m.tri([-0.9, 4.2, -8.5], [0.9, 4.2, -8.5], [0, 6, -8.9], preto);
+    for (const x of [-3, -1.5, 0, 1.5, 3]) placaDeRosto(m, x - 0.22, 0.6, x + 0.22, 3.6, -7.9, preto);
+  },
+  abobora(m, a, s, p) {
+    const casca = cor('#ef7d22'), sombra = cor('#c95c14');
+    for (let i = 0; i < 8; i++) { // gomos
+      const t = i / 8 * PI2, x = Math.cos(t) * 4.6, z = Math.sin(t) * 4.6;
+      tora(m, s, [[0.4, 2.4, 2.4, x * 0.7, z * 0.7], [3.6, 4.6, 4.6, x, z], [10.6, 4.6, 4.6, x, z], [14, 2.6, 2.6, x * 0.75, z * 0.75]], i % 2 ? casca : sombra, 0.42);
+    }
+    prisma(m, s, [0, 12.6, 0], [1.6, 18, 1], 1.7, 1, 5, cor('#5d7a35'));
+    const luz = cor('#ffd84a'), z = -9.6;
+    for (const l of [1, -1]) a.tri([l * 1.7, 7.4, z], [l * 5.6, 7.8, z], [l * 3.8, 11, z], luz);
+    a.quad([-5, 5.4, z], [5, 5.4, z], [3.4, 2.4, z], [-3.4, 2.4, z], luz);
+    for (const x of [-2.4, 2.4]) placaDeRosto(m, x - 0.8, 4.2, x + 0.8, 5.5, z - 0.05, casca);
+  },
+  cabelo(m, a, s, p) {
+    if (p.cabeca !== 'normal' || p.penteado === 'nenhum') return;
+    const fio = cor(p.cabelo), comElmo = p.elmo !== 'nenhum';
+    if (!comElmo) {
+      tora(m, s, [[10.6, 8.9, 8.6, 0, 0.7], [14.6, 8.6, 8.6, 0, 0.3], [18.2, 5.6, 5.8, 0, 0.4]], fio);
+      tora(m, s, [[5, 8.4, 2.4, 0, 6.5], [11.5, 8.9, 2.6, 0, 6.7]], fio);
+      for (const [x, w] of [[-5, 3], [0, 3.4], [5, 3]]) m.tri([x - w, 13, -8.4], [x + w, 13, -8.4], [x - 0.8, 9.8, -8.6], variar(fio, s, 0.1));
+      if (p.penteado === 'espetado') for (const [x, z, ax, az, h] of [[0, -4, 0, -4, 8], [-5, -2, -6, -3, 7], [5, -2, 6, -3, 7], [0, 2, 0, 1, 9], [-5, 4, -7, 5, 7], [5, 4, 7, 5, 7], [0, 7, 0, 9, 6]]) prisma(m, s, [x, 14.6, z], [x + ax * 0.6, 17 + h, z + az * 0.6], 3.2, 0.1, 5, fio);
+    }
+    if (p.penteado === 'longo') for (const [x, w, y] of [[-5.6, 3.6, -8], [5.6, 3.6, -9.5], [0, 4.2, -13]]) // três mechas
+      tora(m, s, [[9, w, 2.2, x, 6.8], [0, w, 2.3, x * 1.04, 7.4], [y + 5, w * 0.82, 1.8, x * 0.98, 8.2], [y, 0.5, 0.4, x * 0.8, 7.4]], variar(fio, s, 0.09));
+    if (p.penteado === 'rabo') {
+      const y = comElmo ? 4 : 13;
+      tora(m, s, [[y - 1, 2, 2, 0, 9.4], [y + 1.2, 2, 2, 0, 9.4]], cor(p.camisa));
+      for (const [b, c, r1, r2] of [[[0, y, 9.6], [0, y - 1.5, 14.4], 1.6, 2.8], [[0, y - 1.5, 14.4], [0, y - 9, 17], 2.8, 2.4], [[0, y - 9, 17], [0, y - 16, 15.4], 2.4, 0.2]]) prisma(m, s, b, c, r1, r2, 6, fio);
+    }
+  },
+  /* Elmo alado: casco com crista, friso com pedra na testa e quatro penas de cada lado. */
+  elmo(m, a, s, p) {
+    const e = ELMOS[p.elmo];
+    if (!e) return;
+    const casco = cor(e.casco), friso = cor(e.friso), escuro = cor(mesclarHex(e.casco, '#1a1020', 0.35));
+    tora(m, s, [[10.4, 9.2, 9.1], [14, 9.3, 9.2], [17.6, 7.4, 7.6], [20.2, 3.8, 4.2], [21, 1, 1.4]], casco);
+    tora(m, s, [[9.6, 9.7, 9.7], [12, 9.9, 9.8]], friso);
+    tora(m, s, [[1.6, 7.6, 1.6, 0, 7.9], [4, 8.8, 2, 0, 7.8], [10, 9.2, 2.4, 0, 7.4]], casco); // protege a nuca
+    for (const l of [1, -1]) tora(m, s, [[1.8, 0.7, 1.4, l * 8.6, -3.6], [5, 0.8, 2.8, l * 9, -3], [10, 0.8, 3.6, l * 9.1, -2.4]], escuro); // protege o rosto
+    m.tri([-1.7, 10.4, -10], [1.7, 10.4, -10], [0, 5.2, -9.9], friso); // ponta sobre o nariz
+    let antes = null; // crista, da testa à nuca
+    for (const [y, z, h] of [[12, -9.6, 2], [18.6, -7, 3.4], [21.4, -1, 4.2], [19.6, 6, 3.2], [13, 9.8, 1.4]]) {
+      const d = Math.hypot(y - 11, z) || 1, fora = [0, y + (y - 11) / d * h, z + z / d * h], base = [0, y - 0.6, z];
+      if (antes) for (const l of [1, -1]) m.quad([l, antes[0][1], antes[0][2]], [l, base[1], base[2]], fora, antes[1], variar(friso, s, 0.06));
+      antes = [base, fora];
+    }
+    lasca(a, s, [0, 14.4, -10], [0, 9, -10.4], 1.7, cor(e.gema), 0.45);
+    for (const l of [1, -1]) {
+      tora(m, s, [[9.4, 0.8, 2.4, l * 10, 0.6], [13.4, 0.8, 2.4, l * 10, 0.6]], friso);
+      e.penas.forEach((tom, i) => { // da mais alta, na frente, à mais baixa, atrás
+        const ang = (74 - i * 25) * PI / 180, abre = 0.5 + i * 0.09, r = [l * abre, Math.sin(ang), Math.cos(ang)], n = Math.hypot(...r);
+        const t = cor(tom);
+        pena(m, s, [l * (10.4 + i * 0.25), 11.6 - i * 0.7, 0.8 + i * 0.5], r.map(v => v / n), [0, -Math.cos(ang), Math.sin(ang)], 21 - i * 2.8, 5.8, cor(mesclarHex(tom, e.casco, 0.3)), t);
+      });
+    }
+  },
+
+  /* --- asas: a direita, com a raiz na origem; a esquerda é o reflexo dela --- */
+  asa(m, a, s, p) {
+    const c1 = cor(p.asa1), c2 = cor(p.asa2), meioTom = cor(mesclarHex(p.asa1, p.asa2, 0.5));
+    const rumo = graus => [Math.cos(graus * PI / 180), Math.sin(graus * PI / 180), 0], viraz = r => [-r[1], r[0], 0];
+    if (p.asas === 'anjo') {
+      const braco = [[0, 0, 0], [7, 9, 1.4], [18, 14, 2.4], [28, 12.5, 2.4]], ponto = t => { const k = Math.min(2, Math.floor(t * 3)); return entre(braco[k], braco[k + 1], t * 3 - k); };
+      for (let i = 0; i < 3; i++) prisma(m, s, braco[i], braco[i + 1], 2 - i * 0.4, 1.6 - i * 0.45, 6, c1);
+      for (let i = 0; i < 9; i++) { const t = i / 8, r = rumo(-104 + 98 * t); pena(m, s, somar(ponto(0.12 + t * 0.88), [0, 0, 0.9]), r, viraz(r), 15 + 13 * Math.sin(t * 2.5), 6, c1, c2); }
+      for (let i = 0; i < 8; i++) { const t = i / 7, r = rumo(-98 + 88 * t); pena(m, s, somar(ponto(0.1 + t * 0.86), [0, 0, 2]), r, viraz(r), 10 + 5 * Math.sin(t * 2.6), 5.4, c1, meioTom); }
+      for (let i = 0; i < 7; i++) { const t = i / 6, r = rumo(-90 + 78 * t); pena(m, s, somar(ponto(0.06 + t * 0.84), [0, 0, 3]), r, viraz(r), 6.5, 4.6, c1, c1); }
+    } else if (p.asas === 'dragao') {
+      const A = [0, 0, 0], B = [6, 13, 1.5], C = [15, 21, 2], F = [[45, 23, 3], [42, 3, 4], [30, -11, 4], [13, -15, 3]], E = [2, -7, 0.5];
+      prisma(m, s, A, B, 2.1, 1.7, 6, c1); prisma(m, s, B, C, 1.7, 1.4, 6, c1); prisma(m, s, C, [17, 27, 1.4], 1.2, 0.1, 5, cor('#e8dcc0'));
+      F.forEach(f => { prisma(m, s, C, f, 1.1, 0.35, 5, c1); });
+      F.slice(0, 3).forEach((f, i) => { const g = F[i + 1], recuo = entre(entre(f, g, 0.5), C, 0.24); m.tri(C, f, recuo, variar(c2, s, 0.08)); m.tri(C, recuo, g, variar(c2, s, 0.08)); });
+      const fim = entre(entre(F[3], E, 0.5), B, 0.2);
+      m.tri(C, F[3], fim, c2); m.tri(C, fim, B, variar(c2, s, 0.06)); m.tri(B, fim, E, c2); m.tri(B, E, A, variar(c2, s, 0.06));
+    } else if (p.asas === 'borboleta') {
+      const lobo = (pontos, centro, z) => {
+        const dentro = pontos.map(q => entre(q, centro, 0.26)), n = pontos.length;
+        pontos.forEach((q, i) => {
+          const k = (i + 1) % n, zq = [q[0], q[1], z], zk = [pontos[k][0], pontos[k][1], z];
+          m.quad(zq, zk, [dentro[k][0], dentro[k][1], z + 0.5], [dentro[i][0], dentro[i][1], z + 0.5], variar(c2, s, 0.08));
+          m.tri([dentro[i][0], dentro[i][1], z + 0.5], [dentro[k][0], dentro[k][1], z + 0.5], [centro[0], centro[1], z + 1.6], variar(c1, s, 0.09));
+          if (i > 1 && i < n - 1) for (const lado of [-0.25, 1.85]) { const c = entre(q, centro, 0.12); a.quad([c[0] - 0.9, c[1], z + lado], [c[0], c[1] - 0.9, z + lado], [c[0] + 0.9, c[1], z + lado], [c[0], c[1] + 0.9, z + lado], cor('#fff7e6')); }
+        });
+      };
+      lobo([[0, 0, 0], [3, 14, 0], [14, 28, 0], [30, 32, 0], [41, 26, 0], [40, 13, 0], [28, 3, 0], [12, -2, 0]], [22, 15, 0], 1.5);
+      lobo([[0, -1, 0], [12, -2, 0], [25, -3, 0], [30, -13, 0], [24, -25, 0], [14, -28, 0], [6, -16, 0]], [17, -13, 0], 0.6);
+      prisma(m, s, [0, -8, 0], [0, 6, 0], 1.6, 1.2, 6, c2);
+    } else if (p.asas === 'cristal') {
+      [[72, 25, 2.6], [48, 33, 3.2], [22, 32, 3.2], [-4, 26, 2.8], [-32, 19, 2.3], [-60, 13, 1.8]].forEach(([g, comp, r], i) => {
+        const d = rumo(g), ini = somar([2, 1, 0], d, 8 + (i % 2) * 1.5); // soltos no ar, sem tocar as costas
+        lasca(a, s, ini, somar(ini, d, comp), r, i % 2 ? meioTom : c1, 0.3); lasca(a, s, somar(ini, [0, 0, 1.8]), somar(somar(ini, d, comp * 0.55), [0, 0, 1.8]), r * 0.7, c2, 0.3);
+      });
+    } else if (p.asas === 'fogo') {
+      [[84, 22], [64, 32], [44, 36], [24, 34], [4, 29], [-18, 24], [-42, 19], [-68, 14]].forEach(([g, comp]) => {
+        const r = rumo(g), curva = rumo(g + 24), base = somar([1, 0, 0], r, 3), nó = somar(base, r, comp * 0.5);
+        pena(a, s, base, r, viraz(r), comp * 0.72, 7.5, meioTom, c2); pena(a, s, somar(nó, [0, 0, 0.4]), curva, viraz(curva), comp * 0.56, 5.4, meioTom, c2);
+        pena(a, s, somar(base, [0, 0, 1.4]), r, viraz(r), comp * 0.5, 4.4, c1, c1); pena(a, s, somar(base, [0, 0, -1.4]), r, viraz(r), comp * 0.5, 4.4, c1, c1);
+      });
+    } else if (p.asas === 'mecanica') {
+      const escuro = cor(mesclarHex(p.asa1, '#0a0f16', 0.5));
+      prisma(m, s, [0, 0, 0], [8, 5, 1], 2.6, 2.2, 6, escuro); prisma(m, s, [8, 5, -1.6], [8, 5, 3.4], 3.8, 3.8, 8, c1); prisma(a, s, [8, 5, 3.3], [8, 5, 3.8], 2, 2, 8, c2);
+      [[58, 34, 6], [30, 36, 6.4], [2, 30, 6], [-28, 21, 5.2]].forEach(([g, comp, larg], i) => {
+        const r = rumo(g), l = viraz(r), z = 1.2 + i * 0.5, em = (k, w, dz) => somar(somar([8, 5, z + dz], r, k), l, w), A = [em(3, -larg / 2, -0.6), em(3, larg / 2, -0.6), em(comp * 0.8, larg / 2, -0.6), em(comp, -larg / 2, -0.6)], B = A.map(q => somar(q, [0, 0, 1.2])), c = em(comp / 2, 0, 0);
+        m.quad(...A, variar(c1, s, 0.06), c); m.quad(...B, variar(c1, s, 0.06), c);
+        A.forEach((q, k) => { const n = (k + 1) % 4; (k === 2 ? a : m).quad(q, A[n], B[n], B[k], k === 2 ? c2 : escuro, c); });
+        for (const dz of [-0.7, 0.7]) a.quad(em(6, -larg * 0.32, dz), em(6, -larg * 0.18, dz), em(comp * 0.86, -larg * 0.18, dz), em(comp * 0.86, -larg * 0.32, dz), c2);
+      });
+    }
+  }
+};
+
+function criarBoneco() {
+  const osso = (pai, x, y, z) => {
+    const g = new THREE.Group();
+    g.fosco = new THREE.Mesh(new THREE.BufferGeometry(), MATERIAL_BONECO); g.aceso = new THREE.Mesh(new THREE.BufferGeometry(), MATERIAL_ACESO);
+    g.add(g.fosco, g.aceso); g.position.set(x, y, z); pai?.add(g);
+    return g;
+  };
+  const raiz = new THREE.Group(), ALTURA_QUADRIL = 33.2, quadril = osso(raiz, 0, ALTURA_QUADRIL, 0), tronco = osso(quadril, 0, 0.6, 0), cabeca = osso(tronco, 0, 22.4, 0), cabelo = osso(cabeca, 0, 0, 0), elmo = osso(cabeca, 0, 0, 0);
+  const lados = [1, -1].map(l => { // direita, esquerda
+    const braco = osso(tronco, l * 13.4, 17.6, 0), antebraco = osso(braco, 0, -10.6, 0), mao = new THREE.Group(), coxa = osso(quadril, l * 4.4, -1.4, 0), canela = osso(coxa, 0, -15, 0), asa = osso(tronco, l * 2.6, 13.5, 6);
+    mao.position.set(0, -10.6, 0); antebraco.add(mao);
+    braco.rotation.order = 'ZXY'; asa.rotation.order = 'YZX';
+    return { l, braco, antebraco, mao, coxa, canela, asa };
+  });
+
+  function refazer(o, peca, p, semente) {
+    o.fosco.geometry.dispose(); o.aceso.geometry.dispose();
+    const m = new Malha(), a = new Malha();
+    if (peca) PARTES_DO_BONECO[peca](m, a, sorteador(semente), p);
+    for (const [malha, massa] of [[o.fosco, m], [o.aceso, a]]) {
+      malha.visible = massa.posicoes.length > 0;
+      malha.geometry = malha.visible ? massa.criar(null).geometry : new THREE.BufferGeometry();
+    }
+  }
+  let vestido = '', solto = false, tipoDeAsa = 'nenhuma';
+  function vestir(p) {
+    const marca = JSON.stringify(p);
+    if (marca === vestido) return;
+    vestido = marca;
+    refazer(tronco, 'tronco', p, 1); refazer(cabeca, 'cabeca', p, 2); refazer(cabelo, 'cabelo', p, 3); refazer(elmo, 'elmo', p, 4);
+    solto = p.cabeca === 'sem';
+    for (const d of lados) {
+      const deOsso = p.perna === 'duas' || p.perna === (d.l > 0 ? 'direita' : 'esquerda');
+      refazer(d.braco, 'braco', p, 5); refazer(d.antebraco, 'antebraco', p, 6);
+      refazer(d.coxa, deOsso ? 'coxaDeOsso' : 'coxa', p, 7); refazer(d.canela, deOsso ? 'canelaDeOsso' : 'canela', p, 8);
+      refazer(d.asa, p.asas === 'nenhuma' ? null : 'asa', p, 9);
+      d.asa.scale.set(d.l * p.asaTam / 100, p.asaTam / 100, p.asaTam / 100);
+    }
+    tipoDeAsa = p.asas;
+  }
+
+  /* --- animação: cada junta persegue um alvo, então toda troca de pose é suave --- */
+  const juntas = { coxaD: 0, coxaE: 0, canelaD: -0.1, canelaE: -0.1, bracoD: 0, bracoE: 0, abreD: 0.1, abreE: 0.1, dobraD: 0.2, dobraE: 0.2, inclina: 0, tomba: 0, quadrilY: 0, deitar: 0, olha: 0, asaFecha: 0.7, asaSobe: 0 };
+  let passada = 0, relogio = 0, frente = 1, velYAntes = 0, batida = 9, mola = 0, velMola = 0;
+
+  /* `e`: { vel, velY, noChao, desvio (rumo do movimento menos o olhar), giro, pitch, impacto, voando, festa, comFaca, mao } */
+  function animar(dt, e) {
+    relogio += dt; batida += dt;
+    const correndo = limitar(e.vel / 250, 0, 1), rapido = suave(200, 950, e.vel), alvo = {}, seno = Math.sin(passada), cosseno = Math.cos(passada);
+    const deCostas = Math.abs(e.desvio) > 1.9, desvio = deCostas ? e.desvio - Math.sign(e.desvio) * PI : e.desvio;
+    if (velYAntes < 60 && e.velY > 150 && !e.voando) { frente = -frente; batida = 0; } // novo pulo: troca a perna da frente e bate as asas
+    velYAntes = e.velY;
+    if (e.impacto) velMola -= limitar(e.impacto * 0.16, 12, 60);
+    for (let resto = Math.min(dt, 0.1); resto > 0; resto -= 0.008) { const h = Math.min(resto, 0.008); velMola += (-260 * mola - 20 * velMola) * h; mola += velMola * h; }
+
+    alvo.inclina = -(0.04 + 0.12 * correndo + 0.26 * rapido) * (deCostas ? -0.6 : 1);
+    alvo.tomba = limitar(e.giro * 0.09, -0.32, 0.32);
+    alvo.quadrilY = limitar(desvio * 0.6, -0.7, 0.7) * correndo;
+    alvo.olha = limitar(e.pitch, -0.7, 0.7) * 0.8 - alvo.inclina; alvo.deitar = 0;
+    if (e.voando) {
+      const v = limitar(Math.hypot(e.vel, e.velY) / 900, 0, 1), rema = Math.sin(relogio * 3) * 0.12;
+      Object.assign(alvo, { deitar: -v * 1.05, inclina: 0, coxaD: -0.12 + rema, coxaE: -0.12 - rema, canelaD: -0.3, canelaE: -0.45, bracoD: 0.3, bracoE: 0.2 - v * 0.5, abreD: 0.35, abreE: 0.5, dobraD: 0.9, dobraE: 0.3, asaFecha: 0.3, asaSobe: Math.sin(relogio * 9) * 0.5 });
+      alvo.olha = limitar(e.pitch * 0.5 + v, -0.6, 1.1);
+    } else if (e.noChao && e.velY < 100) {
+      passada += e.vel * dt * PI2 / 118 * (deCostas ? -1 : 1);
+      const amp = correndo * 0.85, respira = Math.sin(relogio * 1.9) * 0.03;
+      Object.assign(alvo, {
+        coxaD: seno * amp, coxaE: -seno * amp, canelaD: -0.08 - Math.max(0, cosseno) * 1.2 * amp, canelaE: -0.08 - Math.max(0, -cosseno) * 1.2 * amp,
+        bracoD: -seno * amp * 0.8 + respira, bracoE: seno * amp * 0.9 - respira, abreD: 0.12 + respira, abreE: 0.12 + respira, dobraD: 0.25 + correndo * 0.9, dobraE: 0.25 + correndo * 0.9,
+        asaFecha: 0.75, asaSobe: Math.sin(relogio * 1.9) * 0.07
+      });
+    } else {
+      const sobe = suave(-260, 260, e.velY), d = [misturar(0.62, 1.15, sobe), misturar(-0.35, -1.5, sobe)], t = [misturar(0.1, -0.5, sobe), misturar(-0.3, -1.05, sobe)]; // perna da frente e a de trás
+      const [cD, cE] = frente > 0 ? [d, t] : [t, d], plana = Math.exp(-batida * 3.2) * Math.sin(batida * 11);
+      Object.assign(alvo, {
+        coxaD: cD[0], canelaD: cD[1], coxaE: cE[0], canelaE: cE[1], bracoD: frente > 0 ? -0.3 : 0.7, bracoE: frente > 0 ? 0.7 : -0.3,
+        abreD: 0.35 + Math.max(0, -e.giro) * 0.12 + 0.3 * (1 - sobe), abreE: 0.35 + Math.max(0, e.giro) * 0.12 + 0.3 * (1 - sobe), dobraD: 0.7, dobraE: 0.7,
+        asaFecha: 0.42 + 0.22 * rapido, asaSobe: 0.12 + plana * -0.9
+      });
+    }
+    if (e.comFaca) { const m = e.mao === 'esquerda' ? 'E' : 'D'; alvo['braco' + m] = 0.3 + alvo['braco' + m] * 0.25; alvo['dobra' + m] = 1.25; alvo['abre' + m] = 0.62 + alvo['abre' + m] * 0.3; } // aberto para o lado: assim a faca aparece por trás
+    if (e.festa) Object.assign(alvo, { bracoD: 0.1, bracoE: 0.1, abreD: 2.6 + Math.sin(relogio * 9) * 0.2, abreE: 2.6 - Math.sin(relogio * 9) * 0.2, dobraD: 0.3, dobraE: 0.3, asaFecha: 0.3 });
+    const k = 1 - Math.exp(-dt * 17), kAsa = 1 - Math.exp(-dt * 26);
+    for (const j in juntas) if (j in alvo) juntas[j] += (alvo[j] - juntas[j]) * (j.startsWith('asa') ? kAsa : k);
+
+    const q = juntas;
+    quadril.position.y = ALTURA_QUADRIL + Math.max(-9, mola) + (e.noChao ? -Math.abs(seno) * correndo * 1.4 : 0);
+    quadril.rotation.set(q.deitar, q.quadrilY, 0);
+    tronco.rotation.set(q.inclina, -q.quadrilY * 0.85, q.tomba);
+    cabeca.rotation.set(q.olha, -q.quadrilY * 0.15, -q.tomba * 0.7);
+    elmo.position.y = solto ? 1.2 + Math.sin(relogio * 2.1) * 0.8 : 0; // sem cabeça, o elmo flutua
+    // Pouso: os joelhos dobram para os pés ficarem no lugar.
+    const agacha = Math.acos(limitar(1 - Math.max(0, -mola) / 30, 0.5, 1));
+    for (const d of lados) {
+      const L = d.l > 0 ? 'D' : 'E';
+      d.coxa.rotation.x = q['coxa' + L] + agacha; d.canela.rotation.x = q['canela' + L] - agacha * 2;
+      d.braco.rotation.set(q['braco' + L], 0, d.l * q['abre' + L]); d.antebraco.rotation.x = q['dobra' + L];
+      d.asa.rotation.set(0, -d.l * q.asaFecha, d.l * q.asaSobe);
+      if (tipoDeAsa === 'fogo') { const c = 1 + Math.sin(relogio * 17 + d.l) * 0.035 + Math.sin(relogio * 29) * 0.025; d.asa.aceso.scale.set(c, 2 - c + 0.02, 1); }
+      else if (tipoDeAsa === 'cristal') { d.asa.aceso.scale.setScalar(1); d.asa.aceso.position.y = Math.sin(relogio * 2 + 1) * 1.2; }
+      else { d.asa.aceso.scale.setScalar(1); d.asa.aceso.position.y = 0; }
+    }
+  }
+
+  /* Põe a faca na mão, sempre em pé e um pouco para fora, qualquer que seja a pose do braço. */
+  const giroDaMao = new THREE.Quaternion(), inclinado = new THREE.Euler();
+  function segurar(objeto, qual) {
+    const { l, braco, antebraco, mao } = lados[qual === 'esquerda' ? 1 : 0];
+    if (objeto.parent !== mao) mao.add(objeto);
+    giroDaMao.copy(quadril.quaternion).multiply(tronco.quaternion).multiply(braco.quaternion).multiply(antebraco.quaternion).invert();
+    objeto.quaternion.copy(giroDaMao).multiply(giroDaMao.setFromEuler(inclinado.set(-0.3, l * -0.25, l * -0.5, 'YXZ')));
+  }
+  function descartar() { raiz.traverse(o => o.geometry?.dispose()); }
+  return { raiz, vestir, animar, segurar, descartar };
+}
+
+/* ==========================================================================
+   14. INTERFACE
    ========================================================================== */
 const $ = id => document.getElementById(id);
 const tela = $('tela');
@@ -2305,9 +2989,9 @@ function montarCampos(caixa, lista, aoMudar) {
       const entrada = e.querySelector('select');
       pintar = v => { entrada.value = v; };
       entrada.addEventListener('change', () => aoMudar(c.nome, entrada.value, true));
-    } else {
-      e.className = 'opcoes';
-      e.innerHTML = `<legend>${c.rotulo}</legend><div>${Object.entries(c.opcoes).map(([v, r]) => `<label><input type="radio" name="${id}" value="${v}"><span>${r}</span></label>`).join('')}</div>`;
+    } else { // com `figuras`, cada opção ganha uma miniatura
+      e.className = c.figuras ? 'opcoes figuras' : 'opcoes';
+      e.innerHTML = `<legend>${c.rotulo}</legend>${c.detalhe ? `<small>${c.detalhe}</small>` : ''}<div>${Object.entries(c.opcoes).map(([v, r]) => `<label><input type="radio" name="${id}" value="${v}"><span>${c.figuras ? `<canvas data-item="${c.nome}/${v}" width="120" height="90"></canvas>` : ''}${r}</span></label>`).join('')}</div>`;
       const entradas = [...e.querySelectorAll('input')];
       pintar = v => entradas.forEach(r => { r.checked = r.value === v; });
       entradas.forEach(r => r.addEventListener('change', () => aoMudar(c.nome, r.value, true)));
@@ -2338,12 +3022,13 @@ function ligarAbas(lista, aoAbrir = () => {}) {
   return nome => abrir(botoes.find(b => b.getAttribute('aria-controls') === nome));
 }
 /* Botão que só age no segundo clique, no lugar de uma pergunta. */
-function comCerteza(botao, acao) {
+function comCerteza(botao, acao, precisa = () => true) {
   const rotulo = botao.textContent;
   let tempo = 0;
   botao.addEventListener('click', () => {
     clearTimeout(tempo);
-    if (botao.classList.contains('certeza')) { acao(); return; }
+    if (!precisa()) { acao(); return; }
+    if (botao.classList.contains('certeza')) { botao.classList.remove('certeza'); botao.textContent = rotulo; acao(); return; }
     botao.classList.add('certeza'); botao.textContent = 'Tem certeza?';
     tempo = setTimeout(() => { botao.classList.remove('certeza'); botao.textContent = rotulo; }, 3000);
   });
@@ -2459,7 +3144,7 @@ const interface_ = {
 
   mostrar(nome) {
     this.atual = nome;
-    for (const id of ['menu', 'pausa', 'fim', 'config', 'ajusteFaca', 'banido', 'editor', 'admin']) $(id).hidden = id !== nome;
+    for (const id of ['menu', 'pausa', 'fim', 'config', 'ajusteFaca', 'ajustePersonagem', 'banido', 'editor', 'admin']) $(id).hidden = id !== nome;
     toque.mostrar();
     $('hud').hidden = nome === 'fim' || (jogo.estado !== 'jogando' && jogo.estado !== 'pausado');
   },
@@ -2489,7 +3174,7 @@ const interface_ = {
   /* Liga os controles de configuração; `aoMudar` aplica o valor na hora. */
   ligarConfig(aoMudar) {
     const mostra = {
-      sensibilidade: v => v.toFixed(1).replace('.', ','), toque: v => v.toFixed(1).replace('.', ','), fov: v => `${v}°`, volume: v => `${v}%`
+      sensibilidade: v => v.toFixed(1).replace('.', ','), toque: v => v.toFixed(1).replace('.', ','), fov: v => `${v}°`, volume: v => `${v}%`, distancia: v => porcento(v / LIMITES.distancia[2] * 100)
     };
     for (const nome of Object.keys(LIMITES)) {
       const sufixo = nome[0].toUpperCase() + nome.slice(1), campo = $('c' + sufixo), saida = $('o' + sufixo);
@@ -2498,7 +3183,7 @@ const interface_ = {
       pintar();
       campo.addEventListener('input', () => { dados.config[nome] = Number(campo.value); pintar(); aoMudar(nome); salvarDados(); });
     }
-    for (const nome of ['autoPulo', 'strafeAuto']) {
+    for (const nome of ['autoPulo', 'strafeAuto', 'terceira']) {
       const chave = $('c' + nome[0].toUpperCase() + nome.slice(1));
       chave.checked = dados.config[nome];
       chave.addEventListener('change', () => { dados.config[nome] = chave.checked; aoMudar(nome); salvarDados(); });
@@ -2507,7 +3192,7 @@ const interface_ = {
 };
 
 /* ==========================================================================
-   12. JOGO
+   15. JOGO
    ========================================================================== */
 const fases = [...FASES, ...dados.fases].map(montarFase); // as três do jogo e, depois delas, as criadas no editor
 const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2876,6 +3561,7 @@ const ehTeclaDoAdmin = e => !e.ctrlKey && !e.altKey && (e.key === ',' || e.key =
 
 addEventListener('keydown', e => {
   if ((e.metaKey && jogo.estado !== 'editor') || digitando(e) || $('codigo').open) return;
+  if (e.code === 'F3' && jogo.estado !== 'editor') { e.preventDefault(); if (!e.repeat) terceira.alternar(); return; } // no navegador, F3 abriria a busca
   if (ehTeclaDoAdmin(e)) { e.preventDefault(); if (!e.repeat) admin.tecla(); return; }
   if (jogo.estado === 'jogando') {
     if (TECLAS_DO_JOGO.has(e.code)) e.preventDefault();
@@ -2893,6 +3579,7 @@ addEventListener('keydown', e => {
   else if (jogo.estado === 'pausado' && interface_.atual === 'pausa' && e.code === 'KeyP') entrarEmJogo();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'config') fecharConfig();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajusteFaca') oficina.voltar();
+  else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajustePersonagem') camarim.voltar();
   else if (jogo.estado === 'fim' && !$('fim').hidden && e.code === 'KeyT') { reiniciar(); entrarEmJogo(); }
 });
 addEventListener('keyup', e => {
@@ -2931,6 +3618,8 @@ function fecharConfig() { interface_.mostrar(telaAnterior); $(telaAnterior === '
 const ao = (id, acao) => $(id).addEventListener('click', () => { som.iniciar(); som.clique(); acao(); });
 ao('pFaca', () => oficina.abrirNaPausa());
 ao('jVoltar', () => oficina.voltar());
+ao('pPersonagem', () => camarim.abrirNaPausa());
+ao('oVoltar', () => camarim.voltar());
 ao('mConfig', () => abrirConfig('menu'));
 ao('pConfig', () => abrirConfig('pausa'));
 ao('mAdmin', () => admin.tecla());
@@ -3004,6 +3693,20 @@ function moverCameraNoJogo(dt) {
   visao.degrau *= Math.exp(-dt * 16); // degrau subido vira um deslize curto da câmera
   camera.position.set(misturar(jogo.anterior.x, j.pos.x, t), misturar(jogo.anterior.y, j.pos.y, t) + FISICA.OLHOS - visao.degrau, misturar(jogo.anterior.z, j.pos.z, t));
   camera.rotation.set(olhar.pitch, olhar.yaw, 0);
+  terceira.acompanhar(dt);
+}
+
+/* Desenha um quadro pequeno no canto da tela principal e copia para `destino`. O quadro
+   normal vem logo depois e cobre o rascunho. Tamanho em pixels do destino. */
+function desenharNoCanto(destino, w, h, desenhar) {
+  const razao = renderer.getPixelRatio();
+  if (destino.width !== w || destino.height !== h) { destino.width = w; destino.height = h; }
+  renderer.setViewport(0, 0, w / razao, h / razao); renderer.setScissor(0, 0, w / razao, h / razao); renderer.setScissorTest(true);
+  renderer.clear(); desenhar();
+  const p = destino.getContext('2d');
+  p.drawImage(tela, 0, tela.height - h, w, h, 0, 0, w, h);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  return p;
 }
 
 function projetarSombra(pos) {
@@ -3034,6 +3737,7 @@ function quadro(agora) {
   else if (estado === 'fim') { jogo.ritmo = Math.max(0, jogo.ritmo - dt * 1.3); if (jogo.ritmo) simular(dt); }
 
   if (noEditor) editor.moverCamera(dt); else if (noMenu) moverCameraNoMenu(dt); else moverCameraNoJogo(dt);
+  if (noMenu) terceira.boneco.raiz.visible = false;
   const vel = noMenu ? 0 : velHorizontal(j), corre = noMenu || estado === 'pausado' ? 0 : suave(260, 1050, vel);
 
   // Campo de visão abre até 15° conforme a velocidade.
@@ -3065,20 +3769,21 @@ function quadro(agora) {
     interface_.texto('hPulos', String(jogo.pulos));
   }
   Object.assign(movimento, { vel, velY: j.vel.y, lado: comando.lado, noChao: !!j.chao });
-  canivete.atualizar(estado === 'pausado' && !oficina.aberta() ? 0 : dt, camera.quaternion, camera.aspect, movimento);
+  canivete.atualizar(estado === 'pausado' && !oficina.aberta() && !camarim.aberto() ? 0 : dt, camera.quaternion, camera.aspect, movimento);
 
   rede.contar();
-  if (oficina.aberta()) oficina.desenharPrevia();
+  if (oficina.aberta()) oficina.desenharPrevia(); else if (camarim.aberto()) camarim.desenhar(dt);
+  terceira.empunhar();
   renderer.clear();
   renderer.render(cena, camera);
-  if (noEditor || (noMenu && interface_.atual === 'admin')) return; // ali a faca só atrapalharia
+  if (noEditor || (noMenu && interface_.atual === 'admin') || terceira.semFacaNaTela()) return; // ali a faca só atrapalharia
   renderer.clearDepth();
   renderer.render(canivete.cena, canivete.camera);
 }
 
 
 /* ==========================================================================
-   13. TOQUE
+   16. TOQUE
    Celular e tablet: o polegar esquerdo anda, o direito olha. O botão de pular
    também gira a câmera quando o dedo desliza, então um polegar só faz o bhop.
    ========================================================================== */
@@ -3126,6 +3831,7 @@ const toque = {
     if (acao === 'pausar') pausar();
     else if (acao === 'checkpoint') renascer();
     else if (acao === 'faca') canivete.manobra();
+    else if (acao === 'camera') terceira.alternar();
     else return false;
     return true;
   },
@@ -3208,7 +3914,7 @@ const toque = {
 };
 
 /* ==========================================================================
-   14. ABA FACA
+   17. ABA FACA
    ========================================================================== */
 const oficina = {
   camera: new THREE.PerspectiveCamera(74, 16 / 9, 4, 42000),
@@ -3247,11 +3953,15 @@ const oficina = {
       for (const c of this.visuais) dados.faca[c] = PINTURAS[b.dataset.i][1][c] ?? FACA_PADRAO[c];
       this.aplicar(true); canivete.manobra();
     });
-    ligarAbas(document.querySelector('#painelFaca .abas'));
+    this.abrirAjuste = ligarAbas(document.querySelector('#painelFaca .abas'), qual => { if (qual === 'kImagens') this.mostrarImagem(); });
+    this.montarImagens(mudar);
     this.abrirAba = ligarAbas(document.querySelector('#menu .abas'), () => { if (jogo.estado === 'menu') interface_.atualizarRecordes(); });
     ao('kGirar', () => canivete.manobra());
-    ao('kRestaurar', () => { dados.faca = { ...FACA_PADRAO }; this.aplicar(true); });
+    comCerteza($('kRestaurar'), () => {
+      som.clique(); dados.faca = { ...FACA_PADRAO }; imagens.lamina = imagens.cabo = null; imagens.guardar(); this.dizer(); this.aplicar(true);
+    }, () => imagens.lamina || imagens.cabo); // sem imagem para perder, não pergunta
     this.aplicar();
+    imagens.pronto = imagens.lembrar().then(() => { if (imagens.lamina || imagens.cabo) this.aplicar(); });
   },
 
   aplicar(guardar = false) {
@@ -3261,7 +3971,128 @@ const oficina = {
       const p = PINTURAS[b.dataset.i][1];
       b.setAttribute('aria-pressed', this.visuais.every(c => dados.faca[c] === (p[c] ?? FACA_PADRAO[c])));
     });
+    if (!$('kImagens').hidden) this.mostrarImagem();
     if (guardar) salvarDados();
+  },
+
+  /* --- aba Imagens --- */
+  peca: 'lamina',
+  montarImagens(mudar) {
+    const o = OPCOES_FACA, l = LIMITES_FACA, faixa = (nome, rotulo, mostra, passo) => ({ tipo: 'faixa', nome, rotulo, min: l[nome][0], max: l[nome][1], passo, mostra });
+    const escolher = montarCampos($('iPeca'), [{ tipo: 'opcoes', nome: 'peca', rotulo: 'Colocar imagem em', opcoes: { lamina: 'Lâmina', cabo: 'Cabos' } }], (_, v) => { this.peca = v; this.dizer(); this.mostrarImagem(); });
+    escolher({ peca: this.peca });
+    for (const peca in PECAS) this.pintores.push(montarCampos($(peca === 'cabo' ? 'iCabo' : 'iLamina'), [
+      { tipo: 'opcoes', nome: peca + 'Modo', rotulo: 'Encaixe', opcoes: o[peca + 'Modo'], toda: peca === 'lamina' },
+      ...(peca === 'cabo' ? [{ tipo: 'opcoes', nome: 'caboDivisao', rotulo: 'Nos dois cabos', opcoes: o.caboDivisao }] : []),
+      faixa(peca + 'Tam', 'Tamanho da imagem', porcento, 5), faixa(peca + 'Giro', 'Girar a imagem', v => comSinal(v, '°'), 5)
+    ], mudar));
+    ao('iEscolher', () => $('iArquivo').click());
+    $('iArquivo').addEventListener('change', () => { const a = $('iArquivo').files[0]; $('iArquivo').value = ''; if (a) this.receber(a); });
+    ao('iCentro', () => { dados.faca[this.peca + 'X'] = dados.faca[this.peca + 'Y'] = 0; this.aplicar(true); });
+    ao('iTirar', () => { imagens[this.peca] = null; imagens.guardar(); this.dizer(); this.aplicar(); $('iEscolher').focus(); });
+    // Também dá para soltar um arquivo na janela ou colar uma imagem copiada.
+    addEventListener('dragover', e => e.preventDefault());
+    addEventListener('drop', e => { e.preventDefault(); const a = e.dataTransfer?.files[0]; if (a && this.aberta()) this.receber(a); });
+    addEventListener('paste', e => { const a = [...e.clipboardData?.files || []].find(a => a.type.startsWith('image/')); if (a && this.aberta()) { e.preventDefault(); this.receber(a); } });
+    this.ligarPlano();
+  },
+
+  dizer(texto = '') { this.recado = texto; },
+  async receber(arquivo) {
+    const peca = this.peca, f = dados.faca;
+    this.abrirAjuste('kImagens');
+    this.dizer('Abrindo a imagem...'); this.mostrarImagem();
+    await imagens.pronto;
+    let nova;
+    try { nova = await imagens.preparar(arquivo); }
+    catch { this.dizer('O navegador não conseguiu abrir esse arquivo como imagem. Tente uma foto em JPG ou PNG.'); this.mostrarImagem(); return; }
+    imagens[peca] = nova;
+    // Ponto de partida: imagem larga acompanha a peça; as outras ficam de pé, como a faca no jogo.
+    const proporcao = nova.tela.width / nova.tela.height;
+    Object.assign(f, {
+      [peca + 'Modo']: nova.vazada ? 'adesivo' : Math.max(proporcao, 1 / proporcao) >= 1.4 ? 'cobrir' : 'repetir',
+      [peca + 'Giro']: proporcao >= 1.2 ? 0 : 90, [peca + 'Tam']: 100, [peca + 'X']: 0, [peca + 'Y']: 0
+    });
+    this.dizer(imagens.guardar() ? '' : 'A imagem está na faca, mas este navegador não deixou guardá-la: ela some quando o jogo for fechado.');
+    this.aplicar(true); canivete.manobra();
+  },
+
+  mostrarImagem() {
+    const peca = this.peca, tem = !!imagens[peca], modo = dados.faca[peca + 'Modo'], tam = $(peca === 'cabo' ? 'iCabo-caboTam' : 'iLamina-laminaTam');
+    $('iLamina').hidden = !tem || peca !== 'lamina'; $('iCabo').hidden = !tem || peca !== 'cabo';
+    $('iTirar').hidden = $('iCentro').hidden = !tem;
+    $('iEscolher').textContent = tem ? 'Trocar a imagem' : 'Escolher imagem';
+    tam.min = modo === 'cobrir' ? 100 : LIMITES_FACA[peca + 'Tam'][0]; // menor que isso, deixaria falhas
+    tam.style.setProperty('--p', `${(tam.value - tam.min) / (tam.max - tam.min) * 100}%`);
+    $('iAviso').textContent = this.recado || (tem ? 'Arraste a imagem no desenho para escolher a parte que aparece.' : 'Escolha uma foto ou um desenho. Ele fica só neste aparelho e não é enviado para ninguém.');
+    this.desenharPlano();
+  },
+
+  /* A peça deitada, com o que sobra da imagem apagado em volta. */
+  medidasDoPlano() {
+    const c = $('iPlano'), w = c.clientWidth || 560, h = c.clientHeight || 130, razao = Math.min(2, devicePixelRatio || 1), { comp, larg } = PECAS[this.peca];
+    return { c, w: Math.round(w * razao), h: Math.round(h * razao), razao, k: Math.min(w / (comp + 0.5), h / (larg + 0.5)) * razao };
+  },
+  desenharPlano() {
+    const { c, w, h, k } = this.medidasDoPlano(), { comp, larg } = PECAS[this.peca], p = c.getContext('2d');
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    this.rascunho ??= Object.assign(document.createElement('canvas'), { width: 256, height: 64 }); // sem imagem, só as cores
+    const pintada = imagens[this.peca] ? canivete.folhaEmDia(this.peca) : this.rascunho;
+    if (pintada === this.rascunho) pintarFolha(pintada, this.peca, dados.faca);
+    p.setTransform(1, 0, 0, 1, 0, 0); p.clearRect(0, 0, w, h);
+    p.setTransform(k, 0, 0, k, w / 2, h / 2);
+    const folha = () => p.drawImage(pintada, -comp / 2, -larg / 2, comp, larg);
+    if (imagens[this.peca]) { p.globalAlpha = 0.22; folha(); p.globalAlpha = 1; }
+    p.beginPath();
+    for (const contorno of canivete.contornos(this.peca)) { contorno.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); }
+    p.save(); p.clip('evenodd'); folha(); p.restore();
+    p.lineWidth = 0.05; p.strokeStyle = '#fff3dc'; p.stroke();
+  },
+
+  /* Um dedo ou o mouse arrasta; dois dedos aumentam e diminuem; as setas do teclado também movem. */
+  ligarPlano() {
+    const c = $('iPlano'), dedos = new Map();
+    let inicio = null;
+    const abertura = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+    const centro = () => { let x = 0, y = 0; for (const d of dedos.values()) { x += d.x / dedos.size; y += d.y / dedos.size; } return { x, y }; };
+    const marcar = () => {
+      if (!dedos.size) { inicio = null; return; }
+      const e = encaixar(this.peca, dados.faca);
+      inicio = { ...centro(), ix: e.x, iy: e.y, tam: dados.faca[this.peca + 'Tam'], abertura: dedos.size > 1 ? abertura() : 0 };
+    };
+    const por = (x, y) => {
+      const f = dados.faca, l = LIMITES_FACA[this.peca + 'X'];
+      f[this.peca + 'X'] = limitar(x, l[0], l[1]); f[this.peca + 'Y'] = limitar(y, l[0], l[1]);
+      const e = encaixar(this.peca, f); // guarda a posição já contida, para o próximo arrasto partir dela
+      f[this.peca + 'X'] = Math.round(e.x * 1000) / 1000; f[this.peca + 'Y'] = Math.round(e.y * 1000) / 1000;
+    };
+    c.addEventListener('pointerdown', e => {
+      if (!imagens[this.peca] || dedos.size > 1) return;
+      e.preventDefault(); c.focus({ preventScroll: true });
+      try { c.setPointerCapture(e.pointerId); } catch { /* ponteiro já solto */ }
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); marcar();
+    });
+    c.addEventListener('pointermove', e => {
+      if (!dedos.has(e.pointerId) || !imagens[this.peca]) return;
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const m = this.medidasDoPlano(), escala = m.razao / m.k, agora = centro();
+      if (inicio.abertura) {
+        const [min, max] = LIMITES_FACA[this.peca + 'Tam'];
+        dados.faca[this.peca + 'Tam'] = Math.round(limitar(inicio.tam * abertura() / inicio.abertura, dados.faca[this.peca + 'Modo'] === 'cobrir' ? 100 : min, max));
+      }
+      por(inicio.ix + (agora.x - inicio.x) * escala, inicio.iy + (agora.y - inicio.y) * escala);
+      this.aplicar();
+    });
+    const soltar = e => { if (!dedos.delete(e.pointerId)) return; if (imagens[this.peca]) marcar(); else inicio = null; if (!dedos.size) salvarDados(); };
+    c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
+    c.addEventListener('keydown', e => {
+      const passo = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!passo || !imagens[this.peca]) return;
+      e.preventDefault();
+      const a = encaixar(this.peca, dados.faca);
+      por(a.x + passo[0] * 0.2, a.y + passo[1] * 0.1); this.aplicar(true);
+    });
+    addEventListener('resize', () => { if (this.aberta() && !$('kImagens').hidden) this.desenharPlano(); });
   },
 
   aberta: () => interface_.atual === 'ajusteFaca' || (interface_.atual === 'menu' && !$('vFaca').hidden),
@@ -3269,26 +4100,255 @@ const oficina = {
   abrirNaPausa() { $('jEspaco').append($('painelFaca')); interface_.mostrar('ajusteFaca'); $('jVoltar').focus(); },
   voltar() { $('vFaca').append($('painelFaca')); interface_.mostrar('pausa'); $('pFaca').focus(); },
 
-  /* Desenha um quadro pequeno, em primeira pessoa, no canto da tela principal e copia
-     para a prévia. O quadro normal vem logo depois e cobre o rascunho. */
+  /* Prévia em primeira pessoa, mesmo que o jogo esteja em terceira. */
   desenharPrevia() {
-    const destino = $('kPrevia'), razao = renderer.getPixelRatio(), w = Math.min(600, tela.width), h = Math.round(w * 9 / 16);
-    if (destino.width !== w || destino.height !== h) { destino.width = w; destino.height = h; }
-    const c = this.camera;
-    c.position.copy(camera.position); c.quaternion.copy(camera.quaternion);
+    const w = Math.min(600, tela.width), h = Math.round(w * 9 / 16), c = this.camera, { raiz } = terceira.boneco, visivel = raiz.visible;
+    c.position.copy(jogo.estado === 'menu' ? camera.position : terceira.olhos); c.quaternion.copy(camera.quaternion);
     c.fov = fovVertical(dados.config.fov); c.updateProjectionMatrix(); c.updateMatrixWorld();
-    renderer.setViewport(0, 0, w / razao, h / razao); renderer.setScissor(0, 0, w / razao, h / razao); renderer.setScissorTest(true);
-    renderer.clear(); renderer.render(cena, c); renderer.clearDepth();
-    canivete.comoNoJogo(c.quaternion, 16 / 9, () => renderer.render(canivete.cena, canivete.camera));
-    const p = destino.getContext('2d');
-    p.drawImage(tela, 0, tela.height - h, w, h, 0, 0, w, h);
+    raiz.visible = false;
+    const p = desenharNoCanto($('kPrevia'), w, h, () => {
+      renderer.render(cena, c); renderer.clearDepth();
+      canivete.comoNoJogo(c.quaternion, 16 / 9, () => renderer.render(canivete.cena, canivete.camera));
+    });
+    raiz.visible = visivel;
     p.fillStyle = '#fff3dc'; p.fillRect(w / 2 - 2, h / 2 - 2, 4, 4);
-    renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
   }
 };
 
 /* ==========================================================================
-   15. EDITOR DE FASES
+   18. TERCEIRA PESSOA (F3)
+   Só muda de onde se vê: a física, a mira e os recordes são os mesmos.
+   ========================================================================== */
+/* Até que fração do caminho de `a` a `b` uma esfera anda sem encostar em uma plataforma. */
+function caminhoLivre(blocos, a, b, raio) {
+  let livre = 1;
+  for (const p of blocos) {
+    if (Math.min(a.x, b.x) > p.max.x || Math.max(a.x, b.x) < p.min.x || Math.min(a.z, b.z) > p.max.z || Math.max(a.z, b.z) < p.min.z
+      || Math.min(a.y, b.y) > p.topo + raio || Math.max(a.y, b.y) < p.topo - p.alt - raio) continue;
+    const de = p.local(a.x, a.z), ate = p.local(b.x, b.z), meio = p.topo - p.alt / 2;
+    let entra = 0, sai = 1;
+    for (const [u, v, m] of [[de.a, ate.a, p.comp / 2 + raio], [de.l, ate.l, p.larg / 2 + raio], [a.y - meio, b.y - meio, p.alt / 2 + raio]]) {
+      const d = v - u;
+      if (Math.abs(d) < 1e-6) { if (Math.abs(u) > m) sai = -1; continue; }
+      const t1 = (-m - u) / d, t2 = (m - u) / d;
+      entra = Math.max(entra, Math.min(t1, t2)); sai = Math.min(sai, Math.max(t1, t2));
+    }
+    if (entra < sai) livre = Math.min(livre, entra);
+  }
+  return livre;
+}
+
+const terceira = {
+  ALTURA: 88, RAIO: 9,                   // ponto em torno do qual a câmera gira, acima dos pés; folga até as plataformas
+  recuo: 0, olhos: new THREE.Vector3(), pivo: new THREE.Vector3(), destino: new THREE.Vector3(),
+  boneco: criarBoneco(), faca: canivete.criarCopia(),
+
+  montar() {
+    this.boneco.raiz.visible = false;
+    cena.add(this.boneco.raiz);
+    this.vestir();
+  },
+  /* As malhas só são refeitas quando alguém vai vê-las. */
+  vestir() { if (dados.config.terceira) this.boneco.vestir(dados.personagem); },
+
+  definir(ligada, anunciar = false) {
+    dados.config.terceira = ligada; salvarDados();
+    this.recuo = 0; // ao ligar, a câmera sai dos olhos e recua
+    this.vestir(); this.mostrar();
+    if (!anunciar) return;
+    const recado = ligada ? 'Terceira pessoa' : 'Primeira pessoa';
+    if (jogo.estado === 'jogando') interface_.avisar(recado); else if (interface_.atual === 'menu') interface_.anotar(`${recado} nas próximas corridas`);
+  },
+  alternar() { if (jogo.estado !== 'editor') this.definir(!dados.config.terceira, true); },
+  mostrar() { $('cTerceira').checked = dados.config.terceira; camarim.mostrarCamera(); $('tCamera').setAttribute('aria-pressed', dados.config.terceira); document.documentElement.classList.toggle('terceira', dados.config.terceira); },
+  /* A faca do canto da tela dá lugar à que vai na mão. */
+  semFacaNaTela: () => dados.config.terceira && jogo.estado !== 'menu' && jogo.estado !== 'editor',
+
+  /* Recebe a câmera já nos olhos do jogador; se for o caso, recua até atrás dele. */
+  acompanhar(dt) {
+    const { raiz } = this.boneco, b = this.olhos.copy(camera.position);
+    if (!dados.config.terceira) { raiz.visible = false; return; }
+    const j = jogo.jogador, blocos = jogo.fase.plataformas, { pivo, destino } = this;
+    const pes = b.y - FISICA.OLHOS, dist = dados.config.distancia, cp = Math.cos(olhar.pitch);
+    pivo.set(b.x, pes + this.ALTURA, b.z);
+    pivo.y = misturar(b.y, pivo.y, caminhoLivre(blocos, b, pivo, this.RAIO));
+    destino.set(pivo.x + Math.sin(olhar.yaw) * cp * dist, pivo.y - Math.sin(olhar.pitch) * dist, pivo.z + Math.cos(olhar.yaw) * cp * dist);
+    const cabe = dist * caminhoLivre(blocos, pivo, destino, this.RAIO);
+    this.recuo = poucoMovimento || cabe < this.recuo ? cabe : this.recuo + (cabe - this.recuo) * (1 - Math.exp(-dt * 9)); // encosta na hora, afasta com calma
+    camera.position.lerpVectors(pivo, destino, this.recuo / dist);
+
+    raiz.position.set(b.x, pes, b.z); raiz.rotation.y = olhar.yaw;
+    const alto = limitar(camera.position.y, pes, pes + 84); // dentro do corpo, só atrapalharia
+    raiz.visible = Math.hypot(camera.position.x - b.x, camera.position.y - alto, camera.position.z - b.z) > 34;
+
+    const vel = velHorizontal(j), rumo = vel > 20 ? Math.atan2(-j.vel.x, -j.vel.z) - olhar.yaw : 0, parado = jogo.estado === 'pausado';
+    if (!parado) this.boneco.animar(dt, {
+      vel, velY: j.vel.y, noChao: !!j.chao, desvio: Math.atan2(Math.sin(rumo), Math.cos(rumo)), giro: movimento.giroX, pitch: olhar.pitch,
+      impacto: movimento.impacto, voando: ajustes.voando, festa: jogo.estado === 'fim', comFaca: dados.faca.mostrar, mao: dados.faca.lado
+    });
+  },
+  /* Logo antes de desenhar: a faca na mão repete a manobra da vez. */
+  empunhar() {
+    if (!this.boneco.raiz.visible) return;
+    this.boneco.segurar(this.faca.raiz, dados.faca.lado);
+    this.faca.raiz.visible = dados.faca.mostrar;
+    this.faca.acompanhar();
+  }
+};
+
+/* ==========================================================================
+   19. ABA PERSONAGEM
+   Tem um cenário próprio e pequeno: um pedestal sob o céu da vez. A prévia e as
+   miniaturas dos itens são o próprio boneco, desenhado no canto da tela.
+   ========================================================================== */
+const camarim = {
+  cena: new THREE.Scene(), camera: new THREE.PerspectiveCamera(28, 1, 4, 4000),
+  boneco: criarBoneco(), faca: canivete.criarCopia(),
+  giro: 0.55, alto: 0.1, soltoEm: 0, dedo: null, quadro: null, fila: null,
+  repouso: { vel: 0, velY: 0, noChao: true, desvio: 0, giro: 0, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita' },
+
+  montar() {
+    const { cena } = this, sol = new THREE.DirectionalLight('#fff0dc', 0.85), pedestal = new Malha();
+    cena.fog = new THREE.Fog('#ffffff', 1, 2);
+    sol.position.set(-0.5, 0.8, -0.6); // à frente do personagem
+    tora(pedestal, sorteador(4), [[0, 40, 40], [-5, 42, 42], [-9, 38, 38], [-46, 15, 15]], [cor(CORES.borda), cor('#c98a55'), cor('#97473a')], 0.55);
+    cena.add(sol, new THREE.HemisphereLight('#ffe9dc', '#5d7f8a', 0.72), criarCeu(), pedestal.criar(MATERIAL_MUNDO), this.boneco.raiz);
+    this.ceu = cena.children[2]; this.pedestal = cena.children[3];
+
+    const mudar = (nome, valor, terminou) => {
+      const p = dados.personagem;
+      if (nome === 'asas' && valor !== 'nenhuma' && valor !== p.asas) Object.assign(p, comAsas(valor)); // cada asa chega com as cores dela
+      p[nome] = valor;
+      this.aplicar(terminou);
+    };
+    const o = OPCOES_PERSONAGEM, itens = (nome, rotulo, detalhe) => ({ tipo: 'opcoes', nome, rotulo, detalhe, opcoes: o[nome], figuras: true });
+    this.camposDeCor = montarCampos($('bCores'), Object.entries(CORES_PERSONAGEM).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar);
+    this.camposDeAsa = montarCampos($('bItens'), [
+      itens('elmo', 'Elmos alados'), itens('asas', 'Asas'),
+      { tipo: 'faixa', nome: 'asaTam', rotulo: 'Tamanho das asas', min: LIMITES_PERSONAGEM.asaTam[0], max: LIMITES_PERSONAGEM.asaTam[1], passo: 5, mostra: porcento },
+      itens('cabeca', 'Cabeça', 'Sem cabeça, o elmo flutua no lugar dela.'), itens('perna', 'Perna espectral')
+    ], mudar);
+    this.pintores = [this.camposDeCor, this.camposDeAsa, montarCampos($('bRosto'), [
+      { tipo: 'opcoes', nome: 'rosto', rotulo: 'Rosto', opcoes: o.rosto }, { tipo: 'opcoes', nome: 'penteado', rotulo: 'Cabelo', opcoes: o.penteado }
+    ], mudar)];
+    this.camposDaCamera = montarCampos($('bCamera'), [{ tipo: 'chave', nome: 'terceira', rotulo: 'Jogar em terceira pessoa', detalhe: '<span class="so-teclado">Ou aperte F3 a qualquer momento</span><span class="so-toque">Ou toque no botão da câmera durante o jogo</span>' }], (_, v) => terceira.definir(v));
+    $('bConjuntos').innerHTML = CONJUNTOS.map(([nome], i) => `<button type="button" data-i="${i}"><canvas data-item="conjunto/${i}" width="120" height="132"></canvas><span>${nome}</span></button>`).join('');
+    $('bConjuntos').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b) { som.clique(); dados.personagem = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] }; this.aplicar(true); }
+    });
+    ligarAbas(document.querySelector('#painelBoneco .abas'));
+    ao('bSortear', () => this.sortear());
+    ao('bRestaurar', () => { dados.personagem = { ...PERSONAGEM_PADRAO }; this.aplicar(true); });
+    this.ligarPrevia();
+    this.aplicar();
+  },
+
+  mostrarCamera() { this.camposDaCamera({ terceira: dados.config.terceira }); },
+
+  aplicar(guardar = false) {
+    const p = dados.personagem, comRosto = p.cabeca === 'normal';
+    this.pintores.forEach(pintar => pintar(p));
+    this.camposDeAsa.linha('asaTam').hidden = p.asas === 'nenhuma';
+    $('bSemRosto').hidden = comRosto;
+    // Só as cores que aparecem no personagem de agora.
+    const usada = { cabelo: comRosto, osso: p.cabeca === 'caveira' || p.perna !== 'nenhuma', brilho: p.cabeca === 'caveira' || p.perna !== 'nenhuma', asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma' };
+    for (const nome in usada) this.camposDeCor.linha(nome).hidden = !usada[nome];
+    $('bConjuntos').querySelectorAll('button').forEach(b => {
+      const c = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] };
+      b.setAttribute('aria-pressed', Object.keys(c).every(k => c[k] === p[k]));
+    });
+    if (this.aberto()) this.boneco.vestir(p);
+    terceira.vestir();
+    if (guardar) salvarDados();
+  },
+
+  sortear() {
+    const um = lista => lista[Math.floor(Math.random() * lista.length)], p = { ...PERSONAGEM_PADRAO };
+    for (const nome in OPCOES_PERSONAGEM) p[nome] = um(Object.keys(OPCOES_PERSONAGEM[nome]));
+    if (p.asas !== 'nenhuma') Object.assign(p, comAsas(p.asas));
+    p.pele = um(['#f2c9a5', '#d99a6c', '#b87545', '#8a5232', '#5e3521']);
+    p.cabelo = um(['#3a2430', '#1d1a22', '#7a4a2a', '#e0a84a', '#ff7fc2', '#35e3c8', '#efe8dc']);
+    for (const nome of ['camisa', 'calca', 'tenis']) p[nome] = um(['#ff7250', '#1f5563', '#fff3dc', '#2b2a35', '#ffb347', '#5d9c4e', '#7d1f22', '#4a4f8f', '#c48bff']);
+    p.brilho = um(['#35e3c8', '#4fd2ff', '#ff8a3c', '#c04bff', '#7dff6a']);
+    dados.personagem = p;
+    this.aplicar(true);
+  },
+
+  aberto: () => interface_.atual === 'ajustePersonagem' || (interface_.atual === 'menu' && !$('vPersonagem').hidden),
+  abrirNaPausa() { $('oEspaco').append($('painelBoneco')); interface_.mostrar('ajustePersonagem'); $('oVoltar').focus(); },
+  voltar() { $('vPersonagem').append($('painelBoneco')); interface_.mostrar('pausa'); $('pPersonagem').focus(); },
+
+  /* Arrastar ou usar as setas gira o personagem; solto, ele volta a girar sozinho. */
+  ligarPrevia() {
+    const c = $('bPrevia');
+    const girar = (dx, dy) => { this.giro += dx; this.alto = limitar(this.alto + dy, -0.35, 0.9); this.soltoEm = performance.now(); };
+    c.addEventListener('pointerdown', e => {
+      if (this.dedo) return;
+      this.dedo = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { c.setPointerCapture(e.pointerId); } catch { /* ponteiro já solto */ }
+    });
+    c.addEventListener('pointermove', e => {
+      if (this.dedo?.id !== e.pointerId) return;
+      girar((e.clientX - this.dedo.x) * -0.012, (e.clientY - this.dedo.y) * 0.008);
+      this.dedo.x = e.clientX; this.dedo.y = e.clientY;
+    });
+    for (const fim of ['pointerup', 'pointercancel']) c.addEventListener(fim, e => { if (this.dedo?.id === e.pointerId) this.dedo = null; });
+    c.addEventListener('keydown', e => {
+      const passo = { ArrowRight: [0.25, 0], ArrowLeft: [-0.25, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key];
+      if (passo) { e.preventDefault(); girar(...passo); }
+    });
+  },
+
+  /* Aponta a câmera para `y`, de um ângulo (0 = de frente), com espaço para meia altura e meia largura. */
+  enquadrar(giro, alto, y, meiaAltura, meiaLargura, aspecto) {
+    const c = this.camera, t = Math.tan(c.fov * PI / 360), d = Math.max(meiaAltura / t, meiaLargura / (t * aspecto)) + 26;
+    c.aspect = aspecto; c.updateProjectionMatrix();
+    c.position.set(Math.sin(giro) * Math.cos(alto) * d, y + Math.sin(alto) * d, -Math.cos(giro) * Math.cos(alto) * d);
+    c.lookAt(0, y, 0); c.updateMatrixWorld();
+  },
+
+  desenhar(dt) {
+    const destino = $('bPrevia'), larg = destino.clientWidth, alt = destino.clientHeight;
+    if (!larg || !alt) return;
+    this.fila ??= [...document.querySelectorAll('canvas[data-item]')];
+    if (this.fila.length) this.fotografar(this.fila.shift());
+    const p = dados.personagem, razao = Math.min(2, devicePixelRatio || 1, tela.width / larg, tela.height / alt), asa = p.asas === 'nenhuma' ? 0 : p.asaTam / 100;
+    if (!poucoMovimento && !this.dedo && performance.now() - this.soltoEm > 2500) this.giro += dt * 0.5;
+    this.boneco.vestir(p);
+    this.boneco.animar(dt, { ...this.repouso, comFaca: dados.faca.mostrar, mao: dados.faca.lado });
+    this.boneco.segurar(this.faca.raiz, dados.faca.lado); this.faca.raiz.visible = dados.faca.mostrar; this.faca.acompanhar();
+    // Abre o quadro para caberem as asas e o elmo, sem tranco ao trocar de item.
+    const topo = Math.max(p.elmo === 'nenhum' ? 78 : 92, 47 + 36 * asa), alvo = { y: (topo - 10) / 2, h: (topo + 14) / 2, w: Math.max(26, 47 * asa) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
+    this.quadro ??= { ...alvo };
+    for (const n in alvo) this.quadro[n] += (alvo[n] - this.quadro[n]) * k;
+    this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt);
+    desenharNoCanto(destino, Math.round(larg * razao), Math.round(alt * razao), () => renderer.render(this.cena, this.camera));
+  },
+
+  /* Miniatura de um item ou conjunto, uma por quadro, com um manequim. */
+  fotografar(destino) {
+    const [tipo, qual] = destino.dataset.item.split('/'), { boneco } = this, manequim = this.manequim ??= criarBoneco();
+    const base = { ...PERSONAGEM_PADRAO, camisa: '#2b7485', cabelo: '#4a3340' };
+    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)) };
+    const [giro, alto, y, h, w] = { conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.55, 0.1, 70, 23, 26], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], perna: [0.5, 0.08, 17, 22, 24] }[tipo];
+    manequim.vestir(p);
+    for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
+    this.cena.remove(boneco.raiz); this.cena.add(manequim.raiz);
+    this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto' || tipo === 'perna';
+    renderer.setClearColor('#0f4552');
+    this.enquadrar(giro, alto, y, h, w, destino.width / destino.height);
+    const k = Math.min(2, devicePixelRatio || 1, tela.width / destino.width, tela.height / destino.height);
+    desenharNoCanto(destino, Math.round(destino.width * k), Math.round(destino.height * k), () => renderer.render(this.cena, this.camera));
+    renderer.setClearColor('#000000');
+    this.ceu.visible = this.pedestal.visible = true;
+    this.cena.remove(manequim.raiz); this.cena.add(boneco.raiz);
+    if (!this.fila.length) { manequim.descartar(); this.manequim = null; }
+  }
+};
+
+/* ==========================================================================
+   20. EDITOR DE FASES
    Edita a mesma lista de passos das fases do jogo. Tudo fica salvo a cada
    mudança; Desfazer e Refazer guardam cópias da fase.
    ========================================================================== */
@@ -3685,7 +4745,7 @@ const editor = {
 };
 
 /* ==========================================================================
-   16. ONLINE E ADMIN
+   21. ONLINE E ADMIN
    O jogo funciona sozinho. Quando a página está hospedada no Claude, `window.claude`
    oferece quem é a pessoa, quem está com o jogo aberto e um banco em que só quem
    administra escreve: é isso que faz o banimento valer para os outros.
@@ -3926,11 +4986,17 @@ const admin = {
 
 /* --- partida --- */
 interface_.montar(fases, iniciarFase, i => { if (jogo.estado === 'menu' && fases[i] && fases[i] !== jogo.fase) { trocarMundo(i); visao.tempoMenu = 0; } });
-interface_.ligarConfig(nome => { if (nome === 'volume') { som.iniciar(); som.volume(dados.config.volume); } });
+interface_.ligarConfig(nome => {
+  if (nome === 'volume') { som.iniciar(); som.volume(dados.config.volume); }
+  else if (nome === 'terceira') terceira.definir(dados.config.terceira);
+});
 toque.montar();
 redimensionar();
 trocarMundo(0);
 oficina.montar();
+camarim.montar();
+terceira.montar();
+terceira.mostrar();
 editor.montar();
 admin.montar();
 canivete.definirModo('vitrine');
