@@ -168,6 +168,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 /* --- aba Faca --- */
 .topo-faca { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
 #kPrevia { position: static; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--noite); }
+#bCarro { margin-top: 12px; }
 #bEmotes button[aria-pressed=true] { background: var(--coral); color: var(--coral-tinta); } #bEmotes kbd { margin-left: 8px; } #bEmotes + small, #bEmotes ~ small { display: block; margin-top: 6px; color: var(--suave); }
 #bPrevia { position: static; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: var(--noite); touch-action: pan-y; cursor: grab; } #bPrevia:active { cursor: grabbing; } #bPrevia:focus-visible { outline: 3px solid var(--ouro); }
 .topo-faca figure { margin: 0; }
@@ -366,7 +367,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 #controles #tCheck { right: calc(34px + var(--md)); bottom: calc(158px + var(--mb)); }
 #tCamera { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } #controles #tCamera[aria-pressed=true] svg { fill: var(--ouro); }
 #tDescer, #tEmote { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); }
-#tEmotes { position: absolute; left: calc(12px + var(--me)); right: calc(12px + var(--md)); bottom: calc(222px + var(--mb)); display: flex; justify-content: flex-end; gap: 8px; }
+#tEmotes { position: absolute; left: calc(12px + var(--me)); right: calc(12px + var(--md)); bottom: calc(222px + var(--mb)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 #controles #tEmotes button { position: static; width: auto; height: 48px; padding: 0 14px; font-size: 15px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 #controles .apertado { filter: brightness(1.28); }
 #alavanca {
@@ -444,8 +445,8 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .gaveta > .facetas { padding: calc(12px + var(--mt)) calc(18px + var(--md)) calc(18px + var(--mb)) 44px; gap: 12px; } .toque .gaveta h2 { font-size: 26px; }
 }
 @media (orientation: landscape) and (max-height: 345px) { .toque #hud .q-medidores canvas { display: none; } .toque #hud .q-medidores { font-size: 13px; } }
-@media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer, #tEmote { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } .toque #tEmotes { bottom: calc(352px + var(--mb)); } }
-@media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer, #tEmote { right: calc(222px + var(--md)); } .toque #tEmotes { right: calc(98px + var(--md)); bottom: calc(152px + var(--mb)); } #controles #tEmotes button { padding-inline: 9px; } }
+@media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer, #tEmote { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } .toque #tEmotes { bottom: calc(352px + var(--mb)); gap: 4px; } #controles #tEmotes button { padding-inline: 7px; font-size: 12.5px; } }
+@media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer, #tEmote { right: calc(222px + var(--md)); } .toque #tEmotes { right: calc(98px + var(--md)); bottom: calc(152px + var(--mb)); } #tEmotes { gap: 5px; } #controles #tEmotes button { padding-inline: 8px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { #clarao.mostra { animation: none; } }
 </style>
 </head>
@@ -473,7 +474,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   <button type="button" id="tFaca" data-toque="faca" aria-label="Manobra com a faca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 10.2L20.8 2 22 5.6l-6.7 7z"/><path d="M10.2 11.2l2 1.4-7.6 9.6-2.4-1.9zM13.2 13.2l2.3-.8 3.4 9.4-2.9 1z"/></svg></button>
   <button type="button" id="tCamera" data-toque="camera" aria-label="Terceira pessoa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.2h11.8v9.6H2.5zM15.8 10.6l5.7-3.2v9.2l-5.7-3.2z"/></svg></button>
   <button type="button" id="tEmote" data-toque="emotes" aria-label="Emotes" aria-expanded="false" aria-controls="tEmotes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 1.8h4.2v4.4h-4.2z"/><path d="M4.2 3.4l1.9-1 3.4 5h5.2l4.6-2.6 1.1 1.9-5.4 3.7v3.4l3.6 3.4-1.6 5-2.3-.7 1.1-3.6-4.2-3.1-3.3 7.6-2.2-1 3-7.6v-4.6z"/></svg></button>
-  <div id="tEmotes" role="group" aria-label="Emotes" hidden><button type="button" data-toque="billy">Billy Bounce</button><button type="button" data-toque="mortal">Mortal</button><button type="button" data-toque="breakdance">Breakdance</button></div>
+  <div id="tEmotes" role="group" aria-label="Emotes" hidden><button type="button" data-toque="billy">Billy Bounce</button><button type="button" data-toque="mortal">Mortal</button><button type="button" data-toque="breakdance">Breakdance</button><button type="button" data-toque="carro">Carro</button></div>
   <button type="button" id="tDescer" data-toque="descer" hidden>Descer</button>
   <button type="button" id="tPular" data-toque="pular"><span id="tPularNome">Pular</span></button>
 </div>
@@ -538,7 +539,8 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
         </div>
         <div id="bCamera"></div>
         <fieldset class="so-cores"><legend>Emotes</legend><div id="bEmotes" class="linha"></div>
-          <small class="so-teclado">Durante o jogo, parado no chão, aperte 1, 2 ou 3.</small><small class="so-toque">Durante o jogo, parado no chão, toque no botão do dançarino.</small></fieldset>
+          <small class="so-teclado">Durante o jogo, parado no chão, aperte 1, 2, 3 ou 4.</small><small class="so-toque">Durante o jogo, parado no chão, toque no botão do dançarino.</small>
+          <div id="bCarro" class="cores" role="group" aria-label="Cores do carro rebaixado"></div></fieldset>
         <div class="abas" role="tablist" aria-label="O que mudar no personagem">
           <button type="button" role="tab" id="abaBCorpo" aria-controls="bCorpo" aria-selected="true">Corpo</button>
           <button type="button" role="tab" id="abaBItens" aria-controls="bItens" aria-selected="false" tabindex="-1">Acessórios</button>
@@ -599,7 +601,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <span><kbd>T</kbd> reiniciar</span>
       <span><kbd>F</kbd> <kbd>Clique</kbd> girar o canivete</span>
       <span><kbd>F3</kbd> terceira pessoa</span>
-      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> emotes</span>
+      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> emotes</span>
       <span><kbd>M</kbd> efeitos</span>
       <span><kbd>Esc</kbd> pausar</span>
       <span id="tAdmin" hidden><kbd>,</kbd> ou <kbd>.</kbd> painel de admin</span>
@@ -1578,7 +1580,7 @@ function validarFaca(bruta) {
 const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol', tecido2: 'Estampa da capa',
   chapeu1: 'Chapéu', chapeu2: 'Chapéu, detalhe', mascote1: 'Mascote', mascote2: 'Mascote, detalhe',
   elmoFaixa: 'Elmo, faixa', elmoBorda: 'Elmo, bordas', elmoPena1: 'Elmo, penas da frente', elmoPena2: 'Elmo, penas de trás', elmoPedra: 'Elmo, pedras',
-  chifreFogo: 'Fogo dos chifres', chifreBase: 'Chifres de fogo, base', chifrePonta: 'Chifres de fogo, ponta' };
+  chifreFogo: 'Fogo dos chifres', chifreBase: 'Chifres de fogo, base', chifrePonta: 'Chifres de fogo, ponta', carro1: 'Carro', carro2: 'Carro, neon' };
 /* Cada parte do corpo se escolhe sozinha. É só aparência: o jogador continua sendo a mesma caixa. */
 const PERNAS = curta => ({ normal: 'Normal', curta, espectral: 'Espectral', sem: 'Sem perna' }), BRACOS = { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem braço' };
 const PARTES_DO_CORPO = { cabeca: 'Cabeça', tronco: 'Tronco', bracoD: 'Braço direito', bracoE: 'Braço esquerdo', pernaD: 'Perna direita', pernaE: 'Perna esquerda' };
@@ -1627,8 +1629,10 @@ const PERSONAGEM_PADRAO = {
   pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f', tecido2: '#ffcb4a',
   chapeu: 'nenhum', chapeu1: '#35e3c8', chapeu2: '#c04bff', capaEstampa: 'lisa', mascoteFala: 'sim', mascote: 'nenhum', mascote1: '#eef4ff', mascote2: '#7fd0ff',
   elmoFaixa: '#d8436f', elmoBorda: '#ffe3a3', elmoPena1: '#ffffff', elmoPena2: '#ffb3cb', elmoPedra: '#35e3c8',
-  chifreFogo: '#4ff3f0', chifreBase: '#38393f', chifrePonta: '#2466b5'
+  chifreFogo: '#4ff3f0', chifreBase: '#38393f', chifrePonta: '#2466b5', carro1: '#d5dbe4', carro2: '#35e3c8'
 };
+const CORES_DO_CARRO = { carro1: 'Carro', carro2: 'Neon' };
+const foraDaRoupa = c => /^(mascote|carro)/.test(c); // trocar de conjunto não mexe nestes
 const comPar = (nome, cores, tipo) => ({ [nome]: tipo, [nome + '1']: cores[tipo][0], [nome + '2']: cores[tipo][1] });
 const comChapeu = tipo => comPar('chapeu', CORES_DO_CHAPEU, tipo), comMascote = tipo => comPar('mascote', CORES_DO_MASCOTE, tipo);
 const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
@@ -2007,7 +2011,7 @@ const EFEITOS = {
     cor1: { tipo: 'cor', rotulo: 'Cor do rank', padrao: '#ffcb4a' }
   } },
   parado: { grupo: 'xCorpo', nome: 'Emote ao ficar parado', resumo: 'O personagem se distrai sozinho, em terceira pessoa', campos: {
-    emote: { tipo: 'opcoes', rotulo: 'Qual', opcoes: { sorteio: 'Sorteado', billy: 'Billy Bounce', mortal: 'Mortal para trás', breakdance: 'Breakdance' }, padrao: 'sorteio' },
+    emote: { tipo: 'opcoes', rotulo: 'Qual', opcoes: { sorteio: 'Sorteado', billy: 'Billy Bounce', mortal: 'Mortal para trás', breakdance: 'Breakdance', carro: 'Carro rebaixado' }, padrao: 'sorteio' },
     espera: { tipo: 'faixa', rotulo: 'Depois de', min: 3, max: 20, passo: 1, padrao: 6, mostra: v => `${Math.round(v)} s` }
   } },
   clima: { grupo: 'xMundo', nome: 'Clima', resumo: 'Partículas flutuam em volta de você', campos: {
@@ -2238,10 +2242,12 @@ const som = {
     [2350, 3710, 5230].forEach((f, i) => this.tom(f, f * 0.985, 0.09 - i * 0.02, 0.045 * forca, 'sine'));
   },
   /* Uma das 16 notas do compasso que acompanha os emotes. */
-  batida({ bumbo, palma, prato, baixo }, i, atraso) {
+  batida({ bumbo, palma, prato, baixo, sino = [], ar = '' }, i, atraso) {
     if (bumbo[i] === 'x') this.tom(150, 46, 0.17, 0.34, 'sine', atraso);
     if (palma[i] === 'x') { this.sopro(1900, 1300, 0.12, 0.2, 0.9, atraso); this.tom(215, 165, 0.07, 0.07, 'triangle', atraso); }
     if (prato[i] === 'x') this.sopro(9000, 7600, 0.035, 0.06, 1.6, atraso);
+    if (ar[i] === 'x') this.sopro(2600, 700, 0.2, 0.09, 0.7, atraso); // válvulas da suspensão
+    for (const [n, f] of sino) if (n === i) { this.tom(f, f * 0.995, 0.16, 0.045, 'square', atraso); this.tom(f * 1.48, f * 1.47, 0.1, 0.03, 'square', atraso); }
     for (const [n, f] of baixo) if (n === i) { this.tom(f, f * 0.99, 0.27, 0.2, 'triangle', atraso); this.tom(f * 2, f * 1.98, 0.16, 0.05, 'square', atraso); }
   },
   morte() { this.tom(780, 70, 0.34, 0.2, 'sawtooth'); this.sopro(3800, 300, 0.3, 0.26, 1.2); },
@@ -4313,6 +4319,34 @@ const posesDeEmote = (() => {
     return virar(pose, volta);
   }
 
+  /* --- carro rebaixado: quica ao lado dele com a mão para cima, pula no capô e volta. A altura do assento vem da suspensão --- */
+  const erguer = (pose, y) => { for (const n of ['quadril', 'peD', 'peE', 'maoD', 'maoE']) { pose[n] = pose[n].slice(); pose[n][1] += y; } return pose; };
+  const acena = (l, b, sobe) => [l * 17 + 4.5 * Math.sin(b * PI), 37.5 + 3.5 * sobe, -3.5];
+  function quicando(b) {
+    const f = b - Math.floor(b), sobe = Math.sin(PI * limitar(f * 1.12, 0, 1)), lado = Math.sin(b * PI), troca = suave(3.7, 4.3, b) * (1 - suave(7.2, 7.8, b)), ergue = 0.1 + 0.42 * sobe;
+    const quadril = [lado * 1.8, 26.6 + 5.6 * sobe, 1, 0.04, -lado * 0.12, -lado * 0.05], tronco = [-0.2 + 0.24 * sobe, -lado * 0.18, -lado * 0.1], pose = { quadril, tronco, cabeca: [0.2 - 0.34 * sobe, lado * 0.14, lado * 0.08] };
+    for (const l of [1, -1]) {
+      const L = l > 0 ? 'D' : 'E', alta = l > 0 ? 1 - troca : troca;
+      pose['pe' + L] = [l * 7, naPonta(ergue), 1.5, l * 0.5, 0, -1, -l * 0.25, -ergue, 0];
+      pose['mao' + L] = mao(quadril, tronco, vetores([l * 14, 1 + 6 * sobe, -9], acena(l, b, sobe), alta), vetores([l, -0.1, 0.6], [l, -0.5, 0.2], alta));
+    }
+    return pose;
+  }
+  function noCapo(b) {
+    const m = suspensaoDoCarro(b), f = b - Math.floor(b), sobe = Math.sin(PI * f), [x, y, z] = pontoDoCarro(CARRO.assento, m);
+    const quadril = [x, y + 3.4 + 1.2 * sobe, z, 0.16 - m.rola * 0.8, 0.1, m.arfa * 0.9], tronco = [-0.2 + 0.14 * sobe, 0, -m.arfa * 1.5], pose = { quadril, tronco, cabeca: [0.1 - 0.2 * sobe, -0.1, 0.06 * Math.sin(b * PI)] };
+    for (const l of [1, -1]) pose['pe' + (l > 0 ? 'D' : 'E')] = peSolto(quadril, [l * 6.5, -9.5 + 1.5 * Math.sin(b * PI + l), -15.5 - 2 * Math.sin(b * PI + l)], [l * 0.25, 0.4, -1], -0.25);
+    pose.maoD = mao(quadril, tronco, acena(1, b, sobe), [1, -0.5, 0.2]);
+    pose.maoE = [...pontoDoCarro([CARRO.assento[0] - 4, CARRO.assento[1] + 2.4, CARRO.assento[2] - 15], m), -1, 0.1, 0.5];
+    return pose;
+  }
+  function carro(b) {
+    if (b < 7.4) return quicando(b);
+    if (b < 8.3) return erguer(juntar(quicando(b), noCapo(b), suave(7.4, 8.3, b)), 15 * Math.sin(PI * limitar((b - 7.4) / 0.9, 0, 1)));
+    if (b < 15.15) return noCapo(b);
+    return erguer(juntar(noCapo(b), quicando(b), suave(15.15, 15.95, b)), 10 * Math.sin(PI * limitar((b - 15.15) / 0.8, 0, 1)));
+  }
+
   /* --- mortal para trás: agacha, salta, gira encolhido e cai de pé. Em movimento é só o giro, e `noAr` diz quanto
      ele sobe além do pulo do jogador --- */
   function mortal(t, noAr) {
@@ -4412,17 +4446,20 @@ const posesDeEmote = (() => {
     for (const n of ['quadril', 'peD', 'peE']) fim[n][1] += pulinho;
     return meiaVolta(fim);
   }
-  return { billy, mortal, breakdance };
+  return { billy, mortal, breakdance, carro };
 })();
 
 /* bpm: a pose recebe o tempo em batidas; sem ele, em segundos. `quadro`: altura do centro e meia altura e largura da prévia.
+   `carro`, `dist` e `desvio`: o carro entra em cena e a câmera se afasta e mira entre os dois.
    `virada`: para que lado o corpo se vira em relação à câmera (180° = de frente). */
 const EMOTES = {
   billy: { nome: 'Billy Bounce', tecla: '1', bpm: 104, batidas: 16, virada: PI - 0.4, centro: 46, quadro: { y: 42, h: 54, w: 34 }, pose: posesDeEmote.billy,
     ritmo: { bumbo: 'x..x..x.x..x....', palma: '....x.......x...', prato: 'x.xxx.x.x.x.x.xx', baixo: [[0, 55], [3, 55], [6, 65.4], [8, 49], [11, 49], [14, 58.3]] } },
   mortal: { nome: 'Mortal para trás', tecla: '2', dura: 1.8, duraNoAr: 0.7, virada: PI / 2 + 0.3, centro: 58, quadro: { y: 60, h: 74, w: 40 }, pose: posesDeEmote.mortal },
   breakdance: { nome: 'Breakdance', tecla: '3', bpm: 112, batidas: 20, virada: PI - 0.7, centro: 40, quadro: { y: 38, h: 52, w: 44 }, pose: posesDeEmote.breakdance,
-    ritmo: { bumbo: 'x.x.......x.....', palma: '....x..x.x..x..x', prato: 'x.x.x.x.x.x.x.x.', baixo: [[0, 41.2], [2, 41.2], [6, 49], [10, 55], [13, 46.2]] } }
+    ritmo: { bumbo: 'x.x.......x.....', palma: '....x..x.x..x..x', prato: 'x.x.x.x.x.x.x.x.', baixo: [[0, 41.2], [2, 41.2], [6, 49], [10, 55], [13, 46.2]] } },
+  carro: { nome: 'Carro rebaixado', tecla: '4', bpm: 100, batidas: 16, virada: PI - 0.62, centro: 40, carro: true, dist: 195, desvio: [30, 26], quadro: { y: 36, h: 60, w: 104 }, pose: posesDeEmote.carro,
+    ritmo: { bumbo: 'x..x..x...x.x...', palma: '....x.......x..x', prato: 'x.x.x.xxx.x.x.x.', baixo: [[0, 43.7], [3, 43.7], [6, 52], [10, 38.9], [12, 43.7]], sino: [[0, 698], [3, 698], [5, 831], [8, 622], [10, 698], [13, 523]], ar: 'x...x...x...x...' } }
 };
 const poseDoEmote = ({ nome, t, noAr }) => { const { pose, bpm, batidas } = EMOTES[nome]; return pose(bpm ? t * bpm / 60 % batidas : t, noAr); };
 const emoteDaTecla = codigo => Object.keys(EMOTES).find(n => codigo === `Digit${EMOTES[n].tecla}` || codigo === `Numpad${EMOTES[n].tecla}`);
@@ -4437,6 +4474,7 @@ function criarDancarino(aoMudar) {
       if (!this.nome) return;
       const { dura, duraNoAr, bpm, ritmo } = EMOTES[this.nome];
       this.t += dt;
+      if (EMOTES[this.nome].carro && this.t - dt < CARRO.CHEGA && this.t >= CARRO.CHEGA) som.pouso(620);
       if (bpm) { // a música é marcada um pouco antes, na hora exata de cada nota
         for (const passo = 15 / bpm; this.nota * passo < this.t + 0.12; this.nota++) som.batida(ritmo, this.nota % 16, Math.max(0, this.nota * passo - this.t));
         return;
@@ -4446,6 +4484,206 @@ function criarDancarino(aoMudar) {
       if (this.t >= (this.noAr ? duraNoAr : dura)) this.parar();
     }
   };
+}
+
+/* ==========================================================================
+   16.5 O CARRO DO EMOTE
+   Um sedã rebaixado com suspensão a ar, desenhado do zero e sem marca. Fica atrás do
+   personagem, de lado, e pula no ritmo da música. É só aparência: não tem colisão.
+   No espaço do carro, a frente é -z, a direita é +x e o chão é y = 0.
+   ========================================================================== */
+const CARRO = {
+  x: 45, z: 56,                          // onde fica o meio dele, visto pelo personagem (a frente aponta para a esquerda)
+  EIXOS: [-58, 56], RODA: 13, CURSO: 12, // eixos, raio da roda e quanto a suspensão estica antes de a roda sair do chão
+  PIVO: 13, CHEGA: 0.42,                 // altura do centro de giro; segundos da queda ao aparecer
+  assento: [25, 32.5, -44]               // beirada do capô onde o personagem senta
+};
+
+/* Suspensão na batida `b` de 16: quanto sobe, arfagem (+ = frente alta) e rolagem (+ = lado do personagem alto). */
+function suspensaoDoCarro(b) {
+  const f = b - Math.floor(b), janela = (de, ate) => suave(de - 0.2, de + 0.2, b) * (1 - suave(ate - 0.2, ate + 0.2, b));
+  const pulo = Math.sin(PI * limitar(f * 1.12, 0, 1)) ** 0.85, todo = b < 9 ? 1 - suave(7.8, 8.2, b) : suave(15.75, 15.95, b) * 0, tres = suave(14, 14.35, b) * (1 - suave(15.45, 15.8, b));
+  const arfa = janela(8, 12) * 0.1 * Math.sin(PI * b) + tres * 0.1 + todo * 0.018 * Math.sin(PI * b), rola = janela(12, 14) * 0.13 * Math.sin(PI * b) + tres * (0.13 + 0.012 * Math.sin(PI2 * 2 * b));
+  return { alto: todo * 13 * pulo + 74 * Math.abs(Math.sin(arfa)) + 27 * Math.abs(Math.sin(rola)), arfa, rola };
+}
+/* Onde vai parar um ponto da carroceria, no espaço do personagem. */
+function pontoDoCarro([x, y, z], { alto, arfa, rola }) {
+  y -= CARRO.PIVO;
+  [x, y] = [x * Math.cos(rola) - y * Math.sin(rola), x * Math.sin(rola) + y * Math.cos(rola)];
+  [y, z] = [y * Math.cos(arfa) - z * Math.sin(arfa), y * Math.sin(arfa) + z * Math.cos(arfa)];
+  return [CARRO.x + z, y + CARRO.PIVO + alto, CARRO.z - x];
+}
+
+/* Cortes da carroceria, da frente para trás:
+   [z, fundo, largura do fundo, largura máxima, altura dela, ombro, altura dele, beirada do capô, altura dela, meio do capô] */
+const CORTES_DO_CARRO = [
+  [-95, 8.5, 22, 25.5, 17, 24.5, 23.5, 17, 26.6, 27.4], [-90, 6, 31.5, 33.5, 16.5, 31.5, 25, 23, 28.2, 29.2], [-76, 5, 35, 37, 17.5, 35, 27, 27, 30.4, 31.4],
+  [-58, 5, 35.5, 38.3, 19, 36, 29, 28.5, 32, 33.2], [-36, 5, 35, 37, 19.5, 35.3, 30.5, 29.5, 34, 35.5], [0, 5, 35, 37, 20, 35.5, 32, 31, 35.6, 36],
+  [34, 5, 35.3, 37.6, 20.5, 36, 33, 31, 36.6, 37], [56, 5.5, 35.5, 38.6, 21, 36.3, 34, 30, 37.6, 38.3], [76, 7, 34, 37, 22, 34.5, 34.5, 28, 38.8, 39.6],
+  [90, 9, 30.5, 33.5, 23, 31.5, 34.6, 26.5, 39.6, 40.6], [95, 12, 26, 30, 23, 28.5, 33, 24, 37.4, 38.2]
+].map(([z, f, lf, lm, am, lo, ao, lc, ac, meio]) => ({ z, perfil: [[0, f], [lf, f], [lf + 1, f + 3.6], [lm, am], [lo, ao], [lc, ac], [0, meio]] }));
+/* Meia largura da lataria na posição z e altura y: é nela que se colam portas, frisos e para-lamas. */
+function larguraDoCarro(z, y) {
+  const C = CORTES_DO_CARRO, i = limitar(C.findIndex(c => c.z > z) - 1, 0, C.length - 2), k = limitar((z - C[i].z) / (C[i + 1].z - C[i].z), 0, 1);
+  const p = C[i].perfil.map(([x, h], n) => [misturar(x, C[i + 1].perfil[n][0], k), misturar(h, C[i + 1].perfil[n][1], k)]);
+  let n = 1;
+  while (n < 4 && y > p[n + 1][1]) n++;
+  return misturar(p[n][0], p[n + 1][0], limitar((y - p[n][1]) / (p[n + 1][1] - p[n][1]), 0, 1));
+}
+
+function desenharCarroceria(m, luz, pintura, neon) {
+  const sorte = sorteador(21), C = CORTES_DO_CARRO, tinta = cor(pintura), clara = tinta.clone().lerp(cor('#ffffff'), 0.22), sombra = tinta.clone().multiplyScalar(0.55);
+  const PRETO = cor('#14171e'), FUNDO = cor('#090b10'), VIDRO = cor('#131c2a'), REFLEXO = cor('#33465f'), CROMO = cor('#cdd6e2'), GRADE = cor('#3b4350'), BRANCO = cor('#f4fbff'), VERMELHO = cor('#ff2038'), NEON = cor(neon);
+  const no = (i, n, s) => [C[i].perfil[n][0] * s, C[i].perfil[n][1], C[i].z], centro = z => [0, 20, z];
+  /* Pedaço de um quadrilátero, em coordenadas de 0 a 1, colado um fio acima dele. */
+  const colar = (malha, q, pontos, tom, folga = 0.3) => {
+    const a = new THREE.Vector3(...q[0]), n = new THREE.Vector3(...q[1]).sub(a).cross(new THREE.Vector3(...q[3]).sub(a)).normalize();
+    if (n.x * a.x + n.y * (a.y - 20) + n.z * (a.z - (q[0][2] + q[2][2]) / 2) < 0) n.negate();
+    const v = pontos.map(([u, w]) => somar(entre(entre(q[0], q[1], u), entre(q[3], q[2], u), w), [n.x, n.y, n.z], folga));
+    for (let i = 1; i < v.length - 1; i++) malha.tri(v[0], v[i], v[i + 1], tom);
+  };
+  const caixa = (x1, x2, y1, y2, z1, z2, tom) => {
+    const p = [[x1, y1, z1], [x2, y1, z1], [x2, y2, z1], [x1, y2, z1], [x1, y1, z2], [x2, y1, z2], [x2, y2, z2], [x1, y2, z2]], d = [(x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2];
+    for (const [a, b, c, e] of [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]]) m.quad(p[a], p[b], p[c], p[e], tom, d);
+  };
+  /* Friso sobre a lateral, seguindo a lataria. */
+  const friso = (malha, s, pontos, esp, tom, folga = 0.35) => {
+    for (let i = 0; i < pontos.length - 1; i++) {
+      const [[z1, y1], [z2, y2]] = [pontos[i], pontos[i + 1]], c = Math.hypot(z2 - z1, y2 - y1), dz = -(y2 - y1) / c * esp / 2, dy = (z2 - z1) / c * esp / 2, em = (z, y) => [s * (larguraDoCarro(z, y) + folga), y, z];
+      malha.quad(em(z1 - dz, y1 - dy), em(z2 - dz, y2 - dy), em(z2 + dz, y2 + dy), em(z1 + dz, y1 + dy), tom);
+    }
+  };
+
+  for (let i = 0; i < C.length - 1; i++) for (const s of [1, -1]) for (let n = 0; n < 6; n++)
+    m.quad(no(i, n, s), no(i + 1, n, s), no(i + 1, n + 1, s), no(i, n + 1, s), n < 2 ? (n ? PRETO : FUNDO) : variar(n > 3 ? clara : tinta, sorte, 0.05), centro((C[i].z + C[i + 1].z) / 2));
+  for (const i of [0, C.length - 1]) for (const s of [1, -1]) for (let n = 1; n < 5; n++) { // frente e traseira
+    const baixo = n === 1 ? PRETO : tinta;
+    m.quad([0, C[i].perfil[n][1], C[i].z], no(i, n, s), no(i, n + 1, s), [0, C[i].perfil[n + 1][1], C[i].z], baixo, [0, 20, 0]);
+    if (n === 4) m.tri([0, C[i].perfil[5][1], C[i].z], no(i, 5, s), no(i, 6, s), tinta, [0, 20, 0]);
+  }
+
+  // --- cabine ---
+  const base = { f: [29.2, 35.2, -37], t: [27.3, 38.9, 69] }, teto = { f: [23.3, 54.2, -9], m: [23.8, 56.6, 13], t: [22.4, 54.2, 36] }, lado = ([x, y, z], s) => [x * s, y, z], alto = ([, y, z]) => [0, y + 1.1, z], dentro = [0, 42, 12];
+  for (const s of [1, -1]) {
+    const porta = [lado(base.f, s), lado(base.t, s), lado(teto.t, s), lado(teto.f, s)];
+    m.quad(...porta, tinta, dentro); m.tri(lado(teto.f, s), lado(teto.m, s), lado(teto.t, s), tinta, dentro);
+    for (const [a, b] of [[teto.f, teto.m], [teto.m, teto.t]]) m.quad(lado(a, s), lado(b, s), alto(b), alto(a), variar(clara, sorte, 0.02), dentro);
+    colar(m, porta, [[0.045, 0.05], [0.9, 0.05], [0.84, 0.93], [0.05, 0.93]], PRETO, 0.2);
+    for (const v of [[[0.07, 0.1], [0.42, 0.1], [0.42, 0.88], [0.07, 0.88]], [[0.45, 0.1], [0.73, 0.1], [0.7, 0.88], [0.45, 0.88]], [[0.755, 0.1], [0.86, 0.1], [0.81, 0.6], [0.735, 0.88]]]) colar(m, porta, v, VIDRO, 0.4);
+    for (const v of [[[0.2, 0.1], [0.27, 0.1], [0.34, 0.88], [0.27, 0.88]], [[0.55, 0.1], [0.59, 0.1], [0.64, 0.88], [0.6, 0.88]]]) colar(m, porta, v, REFLEXO, 0.55);
+    colar(m, porta, [[0.03, 0.02], [0.93, 0.02], [0.93, 0.055], [0.03, 0.055]], CROMO, 0.5);
+  }
+  const larg = (a, b) => [lado(a, -1), a, b, lado(b, -1)];
+  for (const [q, vidro, brilho] of [[larg(base.f, teto.f), [[0.05, 0.05], [0.95, 0.05], [0.95, 0.94], [0.05, 0.94]], [[0.6, 0.05], [0.72, 0.05], [0.84, 0.94], [0.72, 0.94]]], [larg(base.t, teto.t), [[0.08, 0.12], [0.92, 0.12], [0.93, 0.93], [0.07, 0.93]], [[0.2, 0.12], [0.27, 0.12], [0.37, 0.93], [0.3, 0.93]]]]) {
+    m.quad(...q, tinta, dentro); m.tri(q[3], q[2], alto(q[2]), tinta, dentro); colar(m, q, vidro, VIDRO, 0.35); colar(m, q, brilho, REFLEXO, 0.5);
+  }
+  m.quad([-15, 57.95, 2], [15, 57.95, 2], [15, 57.4, 24], [-15, 57.4, 24], VIDRO); // teto solar
+
+  // --- frente: grade em ampulheta, faróis finos em L e spoiler ---
+  const grade = [[12.5, 26.2], [7, 19.6], [9.5, 13.5], [17, 9.6], [14, 7.6]], meia = y => { for (let i = 0; i < 4; i++) if (y <= grade[i][1] && y >= grade[i + 1][1]) return misturar(grade[i][0], grade[i + 1][0], (grade[i][1] - y) / (grade[i][1] - grade[i + 1][1])); return 0; };
+  for (let i = 0; i < 4; i++) { const [[a, y1], [b, y2]] = [grade[i], grade[i + 1]]; for (const [f, z, tom] of [[1.3, -95.35, CROMO], [0, -95.6, FUNDO]]) m.quad([-a - f, y1 + (i ? 0 : f), z], [a + f, y1 + (i ? 0 : f), z], [b + f, y2 - (i < 3 ? 0 : f), z], [-b - f, y2 - (i < 3 ? 0 : f), z], tom); }
+  for (let y = 9.5; y < 26; y += 2.1) { const w = meia(y) - 0.6; m.quad([-w, y, -95.85], [w, y, -95.85], [w, y + 0.75, -95.85], [-w, y + 0.75, -95.85], GRADE); }
+  for (const s of [1, -1]) {
+    const f = [0, 1].map(i => [no(i, 3, s), no(i + 1, 3, s), no(i + 1, 4, s), no(i, 4, s)]), baixo = [no(0, 2, s), no(1, 2, s), no(1, 3, s), no(0, 3, s)];
+    colar(m, f[0], [[0.02, 0.5], [1, 0.42], [1, 0.97], [0.02, 0.97]], FUNDO); colar(m, f[1], [[0, 0.42], [0.9, 0.86], [0.9, 0.97], [0, 0.97]], FUNDO);
+    colar(luz, f[0], [[0.05, 0.52], [1, 0.45], [1, 0.58], [0.05, 0.66]], BRANCO, 0.5); colar(luz, f[1], [[0, 0.45], [0.86, 0.86], [0.86, 0.92], [0, 0.58]], BRANCO, 0.5);
+    for (const u of [0.2, 0.52]) colar(luz, f[0], [[u, 0.74], [u + 0.22, 0.73], [u + 0.22, 0.92], [u, 0.92]], cor('#bfe6ff'), 0.5);
+    colar(m, baixo, [[0.15, 0.2], [0.95, 0.12], [0.95, 0.85], [0.4, 0.7]], FUNDO); // entrada de ar
+  }
+  caixa(-29, 29, 3.9, 5.4, -97, -84, PRETO);
+
+  // --- traseira: barra de luz de fora a fora, difusor, escapes, placa e aerofólio ---
+  m.quad([-27.6, 29.6, 95.35], [27.6, 29.6, 95.35], [27.9, 32.6, 95.35], [-27.9, 32.6, 95.35], FUNDO); luz.quad([-27.4, 30.2, 95.6], [27.4, 30.2, 95.6], [27.6, 31.9, 95.6], [-27.6, 31.9, 95.6], VERMELHO);
+  m.quad([-24, 12.4, 95.3], [24, 12.4, 95.3], [20, 18.6, 95.3], [-20, 18.6, 95.3], PRETO); m.quad([-8.5, 21.4, 95.4], [8.5, 21.4, 95.4], [8.5, 26, 95.4], [-8.5, 26, 95.4], cor('#eef2f6')); m.quad([-7, 22.8, 95.6], [7, 22.8, 95.6], [7, 24.6, 95.6], [-7, 24.6, 95.6], cor('#2a3550'));
+  for (const s of [1, -1]) {
+    const f = [no(9, 3, s), no(10, 3, s), no(10, 4, s), no(9, 4, s)];
+    colar(m, f, [[0, 0.5], [1, 0.62], [1, 1], [0, 1]], FUNDO); colar(luz, f, [[0.04, 0.72], [1, 0.72], [1, 0.9], [0.04, 0.9]], VERMELHO, 0.5); colar(luz, f, [[0.04, 0.54], [0.22, 0.56], [0.22, 0.72], [0.04, 0.72]], VERMELHO, 0.5);
+    for (const x of [15, 20.5]) { prisma(m, sorte, [s * x, 14.5, 88], [s * x, 14.5, 97], 2.3, 2.5, 8, CROMO); prisma(m, sorte, [s * x, 14.5, 96.9], [s * x, 14.5, 97.2], 1.7, 1.7, 8, FUNDO); }
+  }
+  caixa(-26, 26, 41.2, 42.5, 84, 95, sombra); for (const x of [-20, 20]) caixa(x - 1, x + 1, 39, 41.4, 86, 91, PRETO);
+
+  // --- laterais: portas, maçanetas, retrovisores, para-lamas e neon embaixo ---
+  for (const s of [1, -1]) {
+    for (const z of [-27, 9, 40]) friso(m, s, [[z + 2, 10], [z, 20], [z + 1, 31]], 0.55, sombra);
+    friso(m, s, [[-27, 10.5], [40, 11.5]], 0.7, sombra); friso(m, s, [[-40, 25], [0, 26.5], [44, 29]], 0.8, clara);
+    for (const z of [1, 33]) friso(m, s, [[z, 29.4], [z + 6.5, 29.7]], 1.1, CROMO);
+    caixa(s * 31, s * 36, 36.6, 37.8, -23, -21, PRETO); caixa(s * 35, s * 41, 36, 40.4, -24.5, -20, tinta);
+    for (const eixo of CARRO.EIXOS) {
+      const em = (r, g, folga) => { const z = eixo + Math.cos(g) * r, y = Math.max(5, CARRO.RODA + Math.sin(g) * r); return [s * (larguraDoCarro(z, y) + folga), y, z]; }, n = 16, de = -0.3, ate = PI + 0.3;
+      for (let i = 0; i < n; i++) {
+        const a = misturar(de, ate, i / n), b = misturar(de, ate, (i + 1) / n);
+        for (const [r1, r2] of [[0, 4], [4, 8], [8, 11.5], [11.5, 14.8]]) m.quad(em(r1, a, 0.5), em(r2, a, 0.5), em(r2, b, 0.5), em(r1, b, 0.5), FUNDO); // em anéis, para acompanhar a curva da lataria
+        m.quad(em(14.8, a, 0.9), em(16.4, a, 0.5), em(16.4, b, 0.5), em(14.8, b, 0.9), variar(clara, sorte, 0.03));
+      }
+    }
+    luz.quad([s * 35.4, 4.5, -38], [s * 35.4, 4.5, 36], [s * 35.8, 5.7, 36], [s * 35.8, 5.7, -38], NEON);
+  }
+  luz.quad([-24, 3.6, -96.9], [24, 3.6, -96.9], [24, 4.4, -97.1], [-24, 4.4, -97.1], NEON);
+}
+
+/* Roda do lado direito: a face de fora fica em x = 0 e o eixo, em y = 0. */
+function desenharRoda(m) {
+  const PNEU = cor('#17181d'), ARO = cor('#dfe6ef'), RAIO = cor('#b4bfcd'), FUNDO = cor('#0c0e13'), n = 20, R = CARRO.RODA, p = (r, i, x) => { const g = i / n * PI2; return [x, Math.sin(g) * r, Math.cos(g) * r]; };
+  for (let i = 0; i < n; i++) {
+    for (const [r1, x1, r2, x2, tom] of [[R, -11, R, -1, PNEU], [R, -1, R - 1.2, 0, PNEU], [R - 1.2, 0, 10.6, 0, PNEU], [10.6, 0.15, 9.4, 0.15, ARO], [9.4, 0.15, 9.2, -2.6, RAIO], [9.2, -2.6, 0.01, -2.6, FUNDO], [R, -11, 0.01, -11, FUNDO]])
+      m.quad(p(r1, i, x1), p(r1, i + 1, x1), p(r2, i + 1, x2), p(r2, i, x2), tom);
+  }
+  for (let k = 0; k < 5; k++) for (const d of [-0.16, 0.16]) { // cinco raios duplos
+    const g = k / 5 * PI2 + PI / 2, no = (r, a, x) => [x, Math.sin(a) * r, Math.cos(a) * r];
+    m.quad(no(2, g + d * 2.2, -0.4), no(9.7, g + d * 1.35 - 0.075, 0), no(9.7, g + d * 1.35 + 0.075, 0), no(2.4, g + d * 4.4, -0.4), k % 2 ? RAIO : ARO);
+  }
+  for (let i = 0; i < 10; i++) m.tri([0.2, 0, 0], [0.1, Math.sin(i / 10 * PI2) * 2.5, Math.cos(i / 10 * PI2) * 2.5], [0.1, Math.sin((i + 1) / 10 * PI2) * 2.5, Math.cos((i + 1) / 10 * PI2) * 2.5], RAIO);
+}
+
+/* O carro pronto para pôr dentro do personagem. As malhas só são feitas na primeira vez que ele aparece. */
+function criarCarro() {
+  const raiz = new THREE.Group(), corpo = new THREE.Group(), rodas = [];
+  let vestido = '', neon = null, saindo = 0;
+  raiz.visible = false; raiz.position.set(CARRO.x, 0, CARRO.z); raiz.rotation.y = PI / 2; raiz.add(corpo);
+
+  /* Luz do neon no chão: forte junto do carro, some para fora. Por baixo, a sombra dele. */
+  function montarChao(tom) {
+    const cantos = (x, z, r) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sz], q) => [0, 1, 2, 3].map(i => { const g = (q + i / 3) * PI / 2; return [sx * (x - r) + Math.cos(g) * r, 0.9, sz * (z - r) + Math.sin(g) * r]; }));
+    const A = cantos(33, 92, 14), B = cantos(64, 122, 42), m = new Malha(), s = new Malha(), g = [], { r, g: v, b } = cor(tom).lerp(cor('#ffffff'), 0.12), nada = new THREE.Color(0, 0, 0);
+    A.forEach((a, i) => { const n = (i + 1) % A.length; s.tri([0, 0.7, 0], a, A[n], nada); m.quad(a, A[n], B[n], B[i], nada); for (const forca of [0.9, 0.9, 0, 0.9, 0, 0]) g.push(r, v, b, forca); });
+    neon = m.criar(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    neon.geometry.setAttribute('color', new THREE.Float32BufferAttribute(g, 4)); // o quarto número é a opacidade: some aos poucos em qualquer piso
+    const escuro = s.criar(new THREE.MeshBasicMaterial({ color: '#05070c', transparent: true, opacity: 0.6, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    escuro.renderOrder = 1; neon.renderOrder = 2;
+    return [escuro, neon];
+  }
+  function vestir(p) {
+    const marca = p.carro1 + p.carro2;
+    if (marca === vestido) return;
+    vestido = marca;
+    for (const o of [...corpo.children, ...raiz.children.filter(o => o !== corpo)]) { o.removeFromParent(); o.traverse(x => { x.geometry?.dispose(); if (x === neon || x.renderOrder === 1) x.material.dispose(); }); }
+    const m = new Malha(), luz = new Malha(), r = new Malha();
+    desenharCarroceria(m, luz, p.carro1, p.carro2); desenharRoda(r);
+    for (const o of [m.criar(MATERIAL_BONECO), luz.criar(MATERIAL_ACESO)]) { o.geometry.translate(0, -CARRO.PIVO, 0); corpo.add(o); }
+    const roda = r.criar(MATERIAL_BONECO);
+    rodas.length = 0;
+    for (const z of CARRO.EIXOS) for (const s of [1, -1]) { const g = new THREE.Group(), o = new THREE.Mesh(roda.geometry, MATERIAL_BONECO); g.position.set(s * 38.2, CARRO.RODA, z); g.rotation.y = s > 0 ? 0 : PI; o.rotation.z = 0.1; g.add(o); rodas.push({ g, s, z }); raiz.add(g); } // rodas abertas embaixo, como em todo carro rebaixado
+    raiz.add(...montarChao(p.carro2));
+  }
+  /* `danca`: o emote em andamento, ou null. Cai do céu ao começar e encolhe ao acabar. */
+  function mover(dt, danca, p) {
+    const ativo = !!danca?.nome && !!EMOTES[danca.nome].carro;
+    if (ativo) saindo = 1; else saindo = poucoMovimento ? 0 : Math.max(0, saindo - dt * 6);
+    raiz.visible = saindo > 0;
+    if (!raiz.visible) return;
+    raiz.scale.setScalar(Math.max(0.001, suave(0, 1, saindo)));
+    if (!ativo) return;
+    vestir(p);
+    const { t } = danca, { bpm, batidas } = EMOTES[danca.nome], b = t * bpm / 60, m = suspensaoDoCarro(b % batidas), depois = t - CARRO.CHEGA;
+    const cai = poucoMovimento || depois > 0 ? 0 : 150 * (1 - (t / CARRO.CHEGA) ** 2), treme = poucoMovimento || depois < 0 ? 0 : -3.4 * Math.exp(-depois * 7) * Math.cos(depois * 24);
+    corpo.position.y = CARRO.PIVO + m.alto + cai + treme; corpo.rotation.set(m.arfa, 0, m.rola, 'XYZ');
+    for (const r of rodas) { // a roda fica no chão até a suspensão chegar ao fim do curso
+      const sobe = m.alto + r.s * 38 * Math.sin(m.rola) - r.z * Math.sin(m.arfa);
+      r.g.position.y = CARRO.RODA + cai + Math.max(0, sobe - CARRO.CURSO);
+    }
+    neon.material.opacity = (0.55 + 0.45 * (1 - b % 1)) * (1 - cai / 150);
+  }
+  return { raiz, mover };
 }
 
 /* ==========================================================================
@@ -6408,11 +6646,13 @@ const terceira = {
   recuo: 0, olhos: new THREE.Vector3(), pivo: new THREE.Vector3(), destino: new THREE.Vector3(),
   boneco: criarBoneco(), faca: canivete.criarCopia(),
   danca: criarDancarino(() => terceira.mudouEmote()), // o emote da vez
+  carro: criarCarro(),
   parado: false, rumo: 0,                // feito parado, para onde o corpo se vira; andar ou pular encerra
-  corpo: 0, virando: false, foco: 0, centro: 0, // giro do corpo e quanto a câmera olha para o meio dele
+  corpo: 0, virando: false, foco: 0, centro: 0, dist: 0, desvio: [0, 0], // giro do corpo e quanto a câmera olha para o meio dele
 
   montar() {
     this.boneco.raiz.visible = false;
+    this.boneco.raiz.add(this.carro.raiz);
     cena.add(this.boneco.raiz);
     this.vestir();
   },
@@ -6440,7 +6680,7 @@ const terceira = {
     const j = jogo.jogador, e = EMOTES[nome], parado = !!j.chao && velHorizontal(j) < 40 && !comando.frente && !comando.lado && !ajustes.voando;
     if (this.danca.nome === nome) { if (!e.dura) this.danca.parar(); return; } // de novo na mesma tecla: para de dançar
     if (!parado && !(e.duraNoAr && dados.config.terceira && !ajustes.voando)) { interface_.avisar('Pare no chão para fazer o emote'); return; }
-    Object.assign(this, { parado, rumo: olhar.yaw + e.virada, centro: e.centro });
+    Object.assign(this, { parado, rumo: olhar.yaw + e.virada, centro: e.centro, dist: e.dist || 0, desvio: e.desvio || [0, 0] });
     this.danca.tocar(nome, parado ? 0 : j.chao ? 20 : 1);
   },
   mudouEmote() {
@@ -6458,12 +6698,13 @@ const terceira = {
     // Com o zoom apertado, a câmera volta aos olhos: o corpo taparia o que se quer ver.
     if (!ligada && (poucoMovimento || this.recuo < 6)) { raiz.visible = this.virando = false; this.recuo = this.foco = 0; this.corpo = olhar.yaw; return; }
     const j = jogo.jogador, blocos = jogo.fase.plataformas, { pivo, destino } = this;
-    const pes = b.y - FISICA.OLHOS, dist = dados.config.distancia, cp = Math.cos(olhar.pitch);
+    const pes = b.y - FISICA.OLHOS, cp = Math.cos(olhar.pitch);
     const folga = dados.personagem.acessorios.includes('chifresFogo') ? 13 : 0, // a câmera olha por cima da chama
       porCima = Math.max(folga, efeitos.folga());
     this.foco += (posando - this.foco) * (sempre ? 1 - Math.exp(-dt * 7) : posando);
-    pivo.set(b.x, pes + misturar(this.ALTURA + porCima, this.centro, this.foco), b.z);
-    pivo.y = misturar(b.y, pivo.y, caminhoLivre(blocos, b, pivo, this.RAIO));
+    const dist = misturar(dados.config.distancia, Math.max(dados.config.distancia, this.dist), this.foco), [dx, dz] = this.desvio, c = Math.cos(this.rumo) * this.foco, s = Math.sin(this.rumo) * this.foco;
+    pivo.set(b.x + dx * c + dz * s, pes + misturar(this.ALTURA + porCima, this.centro, this.foco), b.z + dz * c - dx * s);
+    pivo.lerpVectors(b, destino.copy(pivo), caminhoLivre(blocos, b, pivo, this.RAIO));
     destino.set(pivo.x + Math.sin(olhar.yaw) * cp * dist, pivo.y - Math.sin(olhar.pitch) * dist, pivo.z + Math.cos(olhar.yaw) * cp * dist);
     const cabe = dist * caminhoLivre(blocos, pivo, destino, this.RAIO);
     if (!ligada) this.recuo = Math.min(cabe, this.recuo * Math.exp(-dt * 18)); // acabou o emote: volta para os olhos
@@ -6480,6 +6721,7 @@ const terceira = {
     raiz.visible = Math.hypot(camera.position.x - b.x, camera.position.y - alto, camera.position.z - b.z) > 34;
 
     const vel = velHorizontal(j), rumo = vel > 20 ? Math.atan2(-j.vel.x, -j.vel.z) - olhar.yaw : 0;
+    if (!pausado) this.carro.mover(dt, danca, dados.personagem);
     if (!pausado) this.boneco.animar(dt, {
       vel, velY: j.vel.y, noChao: !!j.chao, desvio: Math.atan2(Math.sin(rumo), Math.cos(rumo)), giro: movimento.giroX, pitch: olhar.pitch,
       impacto: movimento.impacto, voando: ajustes.voando, festa: jogo.estado === 'fim', comFaca: dados.faca.mostrar && !danca.nome, mao: dados.faca.lado, emote: danca.nome ? danca : null
@@ -6502,13 +6744,14 @@ const terceira = {
 const camarim = {
   cena: new THREE.Scene(), camera: new THREE.PerspectiveCamera(28, 1, 4, 4000),
   boneco: criarBoneco(), faca: canivete.criarCopia(), mascote: criarMascote(),
-  danca: criarDancarino(() => camarim.mostrarEmote()), giroAlvo: null,
+  danca: criarDancarino(() => camarim.mostrarEmote()), giroAlvo: null, carro: criarCarro(),
   giro: 0.55, alto: 0.1, soltoEm: 0, dedo: null, quadro: null, fila: null,
   repouso: { vel: 0, velY: 0, noChao: true, desvio: 0, giro: 0, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita' },
 
   montar() {
     const { cena } = this, sol = new THREE.DirectionalLight('#fff0dc', 0.85), pedestal = new Malha();
     cena.fog = new THREE.Fog('#ffffff', 1, 2);
+    this.boneco.raiz.add(this.carro.raiz);
     sol.position.set(-0.5, 0.8, -0.6); // à frente do personagem
     tora(pedestal, sorteador(4), [[0, 40, 40], [-5, 42, 42], [-9, 38, 38], [-46, 15, 15]], [cor(CORES.borda), cor('#c98a55'), cor('#97473a')], 0.55);
     cena.add(sol, new THREE.HemisphereLight('#ffe9dc', '#5d7f8a', 0.72), criarCeu(), pedestal.criar(MATERIAL_MUNDO), this.boneco.raiz, this.mascote.raiz);
@@ -6553,8 +6796,9 @@ const camarim = {
     estampa.id = 'bEstampa'; fala.id = 'bFala'; coresCapa.prepend(estampa); coresMascote.append(fala);
     const pintarEstampa = montarCampos(estampa, [{ tipo: 'opcoes', nome: 'capaEstampa', rotulo: 'Estampa da capa', opcoes: o.capaEstampa }], mudar);
     const pintarFala = montarCampos(fala, [{ tipo: 'opcoes', nome: 'mascoteFala', rotulo: 'Durante a corrida', opcoes: o.mascoteFala }], mudar);
+    const pintarCarro = montarCampos($('bCarro'), Object.entries(CORES_DO_CARRO).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), (...a) => { mudar(...a); if (this.danca.nome !== 'carro') this.tocarEmote('carro'); });
     Object.assign(this, { coresElmo, coresChifre, coresChapeu, coresMascote, coresCapa });
-    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, pintarElmo, pintarChifre, pintarChapeu, pintarMascote, pintarCapa, pintarEstampa, pintarFala, montarCampos($('bRosto'), [
+    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, pintarElmo, pintarChifre, pintarChapeu, pintarMascote, pintarCapa, pintarEstampa, pintarFala, pintarCarro, montarCampos($('bRosto'), [
       { tipo: 'opcoes', nome: 'rosto', rotulo: 'Rosto', opcoes: o.rosto }, { tipo: 'opcoes', nome: 'penteado', rotulo: 'Cabelo', opcoes: o.penteado }
     ], mudar)];
     this.camposDaCamera = montarCampos($('bCamera'), [{ tipo: 'chave', nome: 'terceira', rotulo: 'Jogar em terceira pessoa', detalhe: '<span class="so-teclado">Ou aperte F3 a qualquer momento</span><span class="so-toque">Ou toque no botão da câmera durante o jogo</span>' }], (_, v) => terceira.definir(v));
@@ -6568,8 +6812,7 @@ const camarim = {
       const nome = e.target.closest('button')?.dataset.emote;
       if (!nome) return;
       som.iniciar();
-      if (this.danca.nome === nome) { this.danca.parar(); return; }
-      this.danca.tocar(nome); this.giroAlvo = PI - EMOTES[nome].virada;
+      if (this.danca.nome === nome) this.danca.parar(); else this.tocarEmote(nome);
     });
     this.abrirAba = ligarAbas(document.querySelector('#painelBoneco .abas'));
     ao('bSortear', () => this.sortear());
@@ -6578,8 +6821,9 @@ const camarim = {
     this.aplicar();
   },
 
-  /* O mascote não faz parte da roupa: trocar de conjunto ou sortear não o manda embora. */
-  soMascote: () => Object.fromEntries(Object.entries(dados.personagem).filter(([c]) => c.startsWith('mascote'))),
+  tocarEmote(nome) { this.danca.tocar(nome); this.giroAlvo = PI - EMOTES[nome].virada; },
+  /* O mascote e o carro não fazem parte da roupa: trocar de conjunto ou sortear não mexe neles. */
+  soMascote: () => Object.fromEntries(Object.entries(dados.personagem).filter(([c]) => foraDaRoupa(c))),
   mostrarEmote() { $('bEmotes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.emote === this.danca.nome)); },
   mostrarCamera() { this.camposDaCamera({ terceira: dados.config.terceira }); },
 
@@ -6597,14 +6841,14 @@ const camarim = {
       pele: comRosto || bracos.includes('normal') || pernas.includes('normal'), cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
       calca: p.tronco === 'normal' || pernas.includes('normal') || pernas.includes('espectral'), tenis: pernas.includes('normal') || bracos.includes('normal') || p.rosto === 'oculos',
       osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol'), tecido2: tem('capa') && p.capaEstampa !== 'lisa',
-      chapeu1: p.chapeu !== 'nenhum', chapeu2: p.chapeu !== 'nenhum', mascote1: p.mascote !== 'nenhum', mascote2: p.mascote !== 'nenhum',
+      chapeu1: p.chapeu !== 'nenhum', chapeu2: p.chapeu !== 'nenhum', mascote1: p.mascote !== 'nenhum', mascote2: p.mascote !== 'nenhum', carro1: false, carro2: false, // as do carro ficam junto dos emotes
       ...Object.fromEntries(Object.keys(CORES_DO_ELMO).map(c => [c, p.elmo !== 'nenhum'])), ...Object.fromEntries(Object.keys(CORES_DO_CHIFRE).map(c => [c, tem('chifresFogo')]))
     };
     this.coresChifre.hidden = !tem('chifresFogo');
     for (const nome in usada) this.camposDeCor.linha(nome).hidden = !usada[nome];
     $('bConjuntos').querySelectorAll('button').forEach(b => {
       const c = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] };
-      b.setAttribute('aria-pressed', Object.keys(c).every(k => k.startsWith('mascote') || c[k] === p[k]));
+      b.setAttribute('aria-pressed', Object.keys(c).every(k => foraDaRoupa(k) || c[k] === p[k]));
     });
     if (this.aberto()) this.boneco.vestir(p);
     terceira.vestir();
@@ -6677,11 +6921,11 @@ const camarim = {
   },
 
   /* Aponta a câmera para `y`, de um ângulo (0 = de frente), com espaço para meia altura e meia largura. */
-  enquadrar(giro, alto, y, meiaAltura, meiaLargura, aspecto, x = 0) {
+  enquadrar(giro, alto, y, meiaAltura, meiaLargura, aspecto, x = 0, z = 0) {
     const c = this.camera, t = Math.tan(c.fov * PI / 360), d = Math.max(meiaAltura / t, meiaLargura / (t * aspecto)) + 26;
     c.aspect = aspecto; c.updateProjectionMatrix();
-    c.position.set(x + Math.sin(giro) * Math.cos(alto) * d, y + Math.sin(alto) * d, -Math.cos(giro) * Math.cos(alto) * d);
-    c.lookAt(x, y, 0); c.updateMatrixWorld();
+    c.position.set(x + Math.sin(giro) * Math.cos(alto) * d, y + Math.sin(alto) * d, z - Math.cos(giro) * Math.cos(alto) * d);
+    c.lookAt(x, y, z); c.updateMatrixWorld();
   },
 
   desenhar(dt) {
@@ -6692,18 +6936,21 @@ const camarim = {
     const p = dados.personagem, razao = Math.min(2, devicePixelRatio || 1, tela.width / larg, tela.height / alt), asa = p.asas === 'nenhuma' ? 0 : p.asaTam / 100;
     const { danca } = this;
     danca.avancar(dt);
-    const emote = danca.nome ? EMOTES[danca.nome].quadro : null;
+    const emote = danca.nome ? EMOTES[danca.nome].quadro : null, comCarro = !!danca.nome && !!EMOTES[danca.nome].carro;
     if (emote && this.giroAlvo !== null) this.giro += Math.atan2(Math.sin(this.giroAlvo - this.giro), Math.cos(this.giroAlvo - this.giro)) * (poucoMovimento ? 1 : 1 - Math.exp(-dt * 10));
     else if (!emote && !poucoMovimento && !this.dedo && performance.now() - this.soltoEm > 2500) this.giro += dt * 0.5;
     this.boneco.vestir(p);
+    this.carro.mover(dt, danca, p);
     this.boneco.animar(dt, { ...this.repouso, comFaca: dados.faca.mostrar && !emote, mao: dados.faca.lado, emote: emote ? danca : null });
     this.mascote.mover(dt, { x: 0, y: emote ? 6 : -14, z: 0, yaw: 0, vel: 0, vivo: true, primeira: false, lado: 1, perto: 0.5 }, p);
     this.boneco.segurar(this.faca.raiz, dados.faca.lado); this.faca.raiz.visible = dados.faca.mostrar && !emote; this.faca.acompanhar();
     // Abre o quadro para caberem as asas e o elmo, sem tranco ao trocar de item.
-    const topo = Math.max(topoDoPersonagem(p), 47 + 36 * asa), alvo = { y: emote ? emote.y : (topo - 10) / 2, h: Math.max((topo + 14) / 2, emote ? emote.h : 0), w: Math.max(26, 47 * asa, emote ? emote.w : 0, p.mascote !== 'nenhum' ? 42 + 15 * asa : 0) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
+    const topo = Math.max(topoDoPersonagem(p), 47 + 36 * asa), alvo = { y: emote ? emote.y : (topo - 10) / 2, h: Math.max((topo + 14) / 2, emote ? emote.h : 0), w: Math.max(26, 47 * asa, emote ? emote.w : 0, p.mascote !== 'nenhum' ? 42 + 15 * asa : 0), x: comCarro ? CARRO.x : 0, z: comCarro ? CARRO.z - 12 : 0, piso: comCarro ? 3.1 : 1 }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
     this.quadro ??= { ...alvo };
     for (const n in alvo) this.quadro[n] += (alvo[n] - this.quadro[n]) * k;
-    this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt);
+    const { x, z, piso } = this.quadro; // com o carro, o pedestal cresce e a câmera mira no meio dos dois
+    this.pedestal.position.set(x, 0, z); this.pedestal.scale.set(piso, 1, piso);
+    this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt, x, z);
     desenharNoCanto(destino, Math.round(larg * razao), Math.round(alt * razao), () => renderer.render(this.cena, this.camera));
   },
 
