@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FranciscoHop</title>
-<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com bhop fácil ou a física clássica de Quake/Source. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem quatro fases, uma com rampas turbo e peças que se movem, editor para criar as suas, personagem com elmos, asas, mascotes e emotes, efeitos visuais, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
+<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com bhop fácil ou a física clássica de Quake/Source. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem quatro fases, um modo Backrooms com labirinto sorteado e um monstro que também dá bhop, editor de fases, personagem com elmos, asas, mascotes e emotes, efeitos visuais, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3640">
 <meta name="mobile-web-app-capable" content="yes">
@@ -305,6 +305,12 @@ dialog .janela { width: 100%; }
 #aviso { top: 35%; font: var(--titulo); font-size: 27px; color: var(--agua); text-shadow: 0 0 12px rgb(var(--noite-rgb) / .9), 0 2px 0 var(--noite); opacity: 0; }
 #aviso.mostra { animation: some 2s ease-in forwards; }
 #aviso.queda { color: var(--tinta); }
+/* Backrooms: seta para a chave ou a saída, e as bordas que escurecem quando o monstro chega perto. */
+#hBussola { display: none; } .backrooms #hBussola { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 3px; color: var(--ouro); font-weight: 700; font-size: 16px; }
+#hBussola em { font-style: normal; white-space: nowrap; } .backrooms .placa.meio { width: max-content; } #hSeta { width: 24px; height: 24px; flex: none; } #hSeta path { fill: var(--ouro); }
+.backrooms :is(#tCheck) { display: none; } .backrooms #modoAdmin { top: 124px; }
+#perigo { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 42%, rgb(70 0 4 / .55) 78%, rgb(30 0 2 / .92) 100%); } .toque #perigo { inset: calc(-1 * var(--mt)) 0 calc(-1 * var(--mb)) 0; }
+.m-backrooms path { fill: none; stroke: #e0c75a; stroke-width: 1.6; } .m-backrooms circle { fill: var(--ouro); } .m-backrooms .m-olho { fill: var(--tinta); }
 #modoAdmin { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); background: var(--ouro); color: var(--ouro-tinta); font-weight: 700; font-size: 15px; padding: 5px 18px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); white-space: nowrap; }
 #clarao { position: absolute; inset: 0; background: #ffd9a8; opacity: 0; }
 #clarao.morte { background: #ff2a35; }
@@ -346,6 +352,8 @@ dialog .janela { width: 100%; }
   .gaveta > .facetas { padding: 18px 18px 24px 26px; }
   #aCeus button { width: calc(33.33% - 4px); }
 }
+/* Cinco cartões e os botões de baixo em uma janela de notebook. */
+@media (max-height: 800px) { html:not(.toque) #vFases .lista-fases { gap: 6px; } html:not(.toque) #vFases .jogar { padding-block: 4px; } html:not(.toque) #vFases .jogar svg { height: 50px; } html:not(.toque) #vFases .jogar small { font-size: 13px; line-height: 1.25; margin-top: 1px; } }
 @media (max-height: 560px) { .jogar svg { height: 48px; } html:not(.toque) #menu .teclas { display: none; } }
 /* --- toque --- */
 html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
@@ -418,7 +426,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque.terceira #hVel { font-size: 46px; }
   .toque #painelBoneco figure { max-width: none; } .toque #bPrevia { aspect-ratio: 8 / 5; } .toque #painelBoneco .opcoes { scroll-margin-top: calc(62vw - 10px); }
   .toque .placa.meio { min-width: 0; padding-inline: 18px; }
-  .toque .placa.esq { top: 84px; }
+  .toque .placa.esq { top: 84px; } .toque.backrooms .placa:is(.esq, .dir) { top: 116px; } .toque.backrooms #modoAdmin { top: 170px; }
   /* Com a etiqueta do admin à vista, a dica desce para não cobri-la. */
   .toque #modoAdmin { top: 142px; } .toque #modoAdmin:not([hidden]) ~ #dica { top: 182px; }
 }
@@ -436,7 +444,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque #hVel { font-size: 54px; } .toque #velocidade { bottom: 10px; } .toque #hGanho { height: 24px; font-size: 20px; } .toque.terceira #hVel { font-size: 44px; }
   .toque #dica { top: 74px; font-size: 16px; padding: 8px 22px; max-width: min(560px, calc(100% - 200px)); }
   .toque #aviso { font-size: 22px; } .toque #modoAdmin { top: 62px; left: 0; transform: none; font-size: 13px; }
-  .toque #modoAdmin:not([hidden]) ~ #dica { top: 98px; }
+  .toque #modoAdmin:not([hidden]) ~ #dica { top: 98px; } .toque.backrooms #dica { top: 104px; } .toque.backrooms #aviso { top: 44%; }
   .toque .janela { padding: 18px 26px; gap: 12px; } .toque .janela h2 { font-size: 28px; }
   .toque .janela:not(.larga) { width: min(100%, 620px); }
   .toque #hud .q-medidores { top: 134px; width: 156px; padding-block: 5px; } .toque #hud .q-medidores canvas { height: 34px; }
@@ -466,8 +474,9 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 <div id="veu" aria-hidden="true" hidden></div>
 
 <div id="hud" hidden>
+  <div id="perigo"></div>
   <div class="placa esq"><b id="hFase"></b><span id="hCheck"></span></div>
-  <div class="placa meio"><b id="hTempo">00:00,000</b><span>Recorde <span id="hRecorde" style="display:inline">—</span></span></div>
+  <div class="placa meio"><b id="hTempo">00:00,000</b><span>Recorde <span id="hRecorde" style="display:inline">—</span></span><span id="hBussola"><svg id="hSeta" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10L8 8L0 3.6L-8 8z"/></svg><em id="hBussolaTexto"></em></span></div>
   <div class="placa dir"><b id="hPulos">0</b><span>pulos</span></div>
   <p id="modoAdmin" hidden></p>
   <div id="mira"></div>
@@ -1390,6 +1399,9 @@ const FASES = [
   }
 ];
 
+/* Modo à parte, sem pista: o labirinto é sorteado em backrooms. Aqui fica só o que o menu e os recordes usam. */
+const DEF_BACKROOMS = { id: 'backrooms', nome: 'Backrooms', nivel: 'Labirinto', resumo: 'Ache as 3 chaves e fuja do monstro', passos: [] };
+
 const RECUO_SAIDA = 90;   // distância da borda de trás em que o jogador nasce
 const LIMITE_QUEDA = 260; // quanto cai abaixo das plataformas vizinhas antes de voltar
 
@@ -1780,7 +1792,7 @@ function aplicarAmbiente(a) {
   AMB.uNuvem1.value.copy(cor(a.nuvem));
   AMB.uNuvem2.value.copy(cor(b.nuvemSombra && original('nuvem', 'meio') ? b.nuvemSombra : mesclarHex(mesclarHex(a.nuvem, meio, 0.55), topo, 0.12)));
 
-  const luzes = b.luzes && original('horizonte', 'sol', 'agua') ? b.luzes
+  const luzes = a.luzes ? a.luzes : b.luzes && original('horizonte', 'sol', 'agua') ? b.luzes
     : [mesclarHex(sol, '#ffffff', 0.45), mesclarHex(horizonte, '#ffffff', 0.5), mesclarHex(mesclarHex(a.agua, meio, 0.4), '#808080', 0.25)];
   // A luz das plataformas vem do lado do sol, mas nunca rente: o topo precisa ficar legível.
   const giro = (a.direcao + 21) * Math.PI / 180, c = Math.cos(giro), n = Math.sin(giro);
@@ -2164,7 +2176,7 @@ function lerDados() {
     if (def && !minhas.some(f => f.id === def.id)) minhas.push(def);
   }
   const recordes = {};
-  for (const id of [...FASES, ...minhas].flatMap(f => [f.id, f.id + SUFIXO_FACIL])) {
+  for (const id of [...FASES, DEF_BACKROOMS, ...minhas].flatMap(f => [f.id, f.id + SUFIXO_FACIL])) {
     const r = salvo.recordes?.[id];
     if (r && Number.isFinite(r.ms) && r.ms > 0) {
       recordes[id] = { ms: r.ms, parciais: Array.isArray(r.parciais) ? r.parciais.map(v => Number.isFinite(v) ? v : null) : [] };
@@ -2286,6 +2298,39 @@ const som = {
   turbo() { this.tom(190, 900, 0.5, 0.15, 'sawtooth'); this.tom(380, 1500, 0.45, 0.07, 'triangle'); this.sopro(500, 4200, 0.6, 0.24, 0.8); },
   golpe() { this.sopro(700, 3000, 0.16, 0.2, 1.4); },
   clique() { this.tom(620, 880, 0.06, 0.09, 'triangle'); },
+
+  /* --- Backrooms --- */
+  /* Tudo o que `tocar` pedir sai mais fraco e de um lado: -1 esquerda, 1 direita. */
+  deLado(volume, lado, tocar) {
+    if (!this.ctx || volume < 0.01) return;
+    const antes = this.saida, g = this.ctx.createGain(), p = this.ctx.createStereoPanner?.();
+    g.gain.value = volume;
+    if (p) { p.pan.value = lado; g.connect(p).connect(antes); } else g.connect(antes);
+    this.saida = g;
+    try { tocar(); } finally { this.saida = antes; }
+  },
+  /* Zumbido das lâmpadas e respiração do monstro: ficam ligados e só mudam de volume. */
+  sala: null,
+  abrirSala() {
+    if (this.sala || !this.ctx) return this.sala;
+    const { ctx } = this, filtro = ctx.createBiquadFilter(), zumbido = ctx.createGain(), ronco = ctx.createGain(), grave = ctx.createBiquadFilter(), ar = ctx.createBufferSource(), onda = ctx.createOscillator(), vai = ctx.createGain();
+    filtro.type = 'bandpass'; filtro.frequency.value = 420; filtro.Q.value = 0.5; zumbido.gain.value = ronco.gain.value = 0;
+    for (const [f, tipo] of [[120, 'sawtooth'], [240.6, 'square']]) { const o = ctx.createOscillator(); o.type = tipo; o.frequency.value = f; o.connect(filtro); o.start(); }
+    filtro.connect(zumbido).connect(this.saida);
+    ar.buffer = this.chiado; ar.loop = true; ar.playbackRate.value = 0.5; grave.type = 'bandpass'; grave.frequency.value = 210; grave.Q.value = 2.2;
+    onda.frequency.value = 0.9; vai.gain.value = 110; onda.connect(vai).connect(grave.frequency); // inspira e solta
+    ar.connect(grave).connect(ronco).connect(this.saida); ar.start(); onda.start();
+    return this.sala = { zumbido, ronco };
+  },
+  ambienteBackrooms(k) { if (k || this.sala) this.abrirSala()?.zumbido.gain.setTargetAtTime(0.045 * k, this.ctx.currentTime, 0.15); },
+  rosnar(k) { if (k || this.sala) this.abrirSala()?.ronco.gain.setTargetAtTime(1.5 * k * k, this.ctx.currentTime, 0.12); },
+  coracao(k) { this.tom(62, 38, 0.16, 0.3 + 0.3 * k); this.tom(55, 34, 0.18, 0.2 + 0.25 * k, 'sine', 0.17); },
+  puloDoMonstro() { this.tom(105, 62, 0.16, 0.34, 'triangle'); this.sopro(380, 900, 0.14, 0.4); },
+  passoDoMonstro() { this.tom(84, 40, 0.13, 0.5); this.sopro(260, 120, 0.1, 0.5); },
+  grito() { this.tom(310, 940, 0.28, 0.16, 'sawtooth'); this.tom(327, 410, 0.75, 0.15, 'sawtooth', 0.22); this.tom(890, 300, 0.7, 0.07, 'square', 0.26); this.sopro(1500, 500, 0.8, 0.4, 1.5); },
+  susto() { for (const [a, b] of [[180, 1250], [193, 1080], [411, 720]]) { this.tom(a, b, 0.2, 0.22, 'sawtooth'); this.tom(b, a, 0.9, 0.17, 'sawtooth', 0.18); } this.sopro(2600, 300, 1.05, 0.6, 0.7); this.tom(70, 30, 1.1, 0.6); },
+  trancada() { this.tom(190, 150, 0.07, 0.16, 'square'); this.tom(170, 130, 0.09, 0.16, 'square', 0.11); },
+  destrancar() { [392, 523, 659, 784].forEach((f, i) => this.tom(f, f, 0.4, 0.13, 'triangle', 0.3 + i * 0.09)); this.sopro(500, 180, 0.5, 0.3, 1, 0.25); },
 
   soprarVento(vel) {
     if (!this.vento) return;
@@ -4284,7 +4329,7 @@ function criarBoneco() {
     return raio.intersectObjects(malhas, false)[0]?.object.userData.parte;
   }
   function descartar() { raiz.traverse(o => o.geometry?.dispose()); }
-  return { raiz, vestir, animar, segurar, parteEm, descartar };
+  return { raiz, vestir, animar, segurar, parteEm, descartar, rig: { quadril, tronco, cabeca, lados } };
 }
 
 /* ==========================================================================
@@ -5439,7 +5484,8 @@ const DICAS = {
   direita: () => 'Agora o contrário: segure só D e gire o mouse para a direita',
   alternar: () => 'Na reta, alterne a cada pulo: A com mouse à esquerda, D com mouse à direita',
   velocidade: () => 'O número embaixo é a sua velocidade. Se ele sobe, tecla e mouse estão juntos',
-  final: () => 'Último vão: chegue embalado'
+  final: () => 'Último vão: chegue embalado',
+  backrooms: () => 'Ache 3 chaves e a saída. O monstro é você, deformado: ele também dá bhop, com metade da velocidade. Não pare de pular!'
 };
 
 const DICAS_TOQUE = {
@@ -5450,7 +5496,8 @@ const DICAS_TOQUE = {
   direita: ajuda => ajuda ? 'Agora o contrário: deslize o dedo para a direita' : 'Agora o contrário: analógico e dedo para a direita',
   alternar: () => 'Na reta, alterne a cada pulo: deslize um pouco à esquerda, depois à direita',
   velocidade: () => 'O número embaixo é a sua velocidade. Curvas lentas e contínuas fazem ele subir',
-  final: () => 'Último vão: chegue embalado'
+  final: () => 'Último vão: chegue embalado',
+  backrooms: () => 'Ache 3 chaves e a saída. O monstro é você, deformado, e pula com metade da velocidade. Não solte o PULAR!'
 };
 
 /* No bhop fácil a curva se faz só com a câmera: muda o que as dicas ensinam. */
@@ -5555,7 +5602,7 @@ const interface_ = {
   },
 
   atualizarRecordes() {
-    document.querySelectorAll('[data-recorde]').forEach(e => { const f = fases.find(f => f.def.id === e.dataset.recorde), r = f && recordeDe(f.def); e.textContent = r ? formatarTempo(r.ms) : '—'; });
+    document.querySelectorAll('[data-recorde]').forEach(e => { const def = e.dataset.recorde === DEF_BACKROOMS.id ? DEF_BACKROOMS : fases.find(f => f.def.id === e.dataset.recorde)?.def, r = def && recordeDe(def); e.textContent = r ? formatarTempo(r.ms) : '—'; });
   },
 
   mostrar(nome) {
@@ -5769,7 +5816,7 @@ const ceu = {
     return a;
   },
   aplicar() {
-    const atual = this.atual(), marca = JSON.stringify(atual);
+    const atual = jogo.fase.backrooms ? AMBIENTE_BACKROOMS : this.atual(), marca = JSON.stringify(atual);
     if (marca === this.ultimo) { this.contarNuvens(); return; }
     this.ultimo = marca;
     const l = aplicarAmbiente(atual);
@@ -5863,6 +5910,7 @@ function usarFase(fase) {
   const { def } = jogo.fase = fase;
   jogo.mundo = fase.mundo ||= construirMundo(fase, def.propria ? sementeDe(def.id) : 100 + FASES.indexOf(def) * 37);
   cena.add(jogo.mundo.grupo);
+  backrooms.trocou(!!fase.backrooms);
   ceu.aplicar();
 }
 
@@ -5934,6 +5982,7 @@ function prepararCorrida(checkpoint = 0) {
 
 /* Zera a corrida inteira (tecla G). */
 function reiniciar() {
+  if (jogo.fase.backrooms) backrooms.novaPartida();
   Object.assign(jogo, { ticks: 0, tickPecas: 0, cronometro: false, pulos: 0, velMax: 0, checkpoint: 0, parciais: [], caiuAntes: false, semRecorde: jogo.teste });
   jogo.mundo.marcos.forEach(m => marcarCheckpoint(m, false));
   moverPecas(jogo.fase, 0);
@@ -5947,6 +5996,8 @@ function reiniciar() {
 
 function mostrarRecorde() { const r = recordeDe(jogo.fase.def); interface_.texto('hRecorde', r ? formatarTempo(r.ms) : '—'); }
 
+/* A pessoa pediu para voltar. No labirinto não há checkpoint: seria um jeito de fugir do monstro. */
+function pedirCheckpoint() { if (jogo.fase.backrooms) interface_.avisar('Aqui não há checkpoint. Corra!', true); else renascer(); }
 /* Volta ao último checkpoint (queda ou tecla R). O cronômetro não é tocado. */
 function renascer() {
   const p = jogo.fase.checkpoints[jogo.checkpoint];
@@ -5964,7 +6015,8 @@ function pausar() {
   if (jogo.estado !== 'jogando') return;
   jogo.estado = 'pausado'; jogo.tentativa++; jogo.pausadoEm = performance.now();
   soltarTudo();
-  som.soprarVento(0);
+  som.soprarVento(0); backrooms.calar();
+  $('pCheckpoint').hidden = !!jogo.fase.backrooms; $('pReiniciar').textContent = jogo.fase.backrooms ? 'Sortear outro labirinto' : 'Reiniciar a fase';
   $('pResumo').textContent = `${jogo.fase.def.nome}, ${formatarTempo(msDeTicks(jogo.ticks))}. O cronômetro está parado.`;
   interface_.mostrar('pausa');
   $('pContinuar').focus();
@@ -5975,7 +6027,7 @@ function irAoMenu() {
   jogo.estado = 'menu'; jogo.tentativa++;
   terceira.danca.parar();
   soltarTudo();
-  som.soprarVento(0);
+  som.soprarVento(0); backrooms.calar();
   if (document.pointerLockElement) document.exitPointerLock();
   jogo.mundo.marcos.forEach(m => marcarCheckpoint(m, false));
   moverPecas(jogo.fase, null);
@@ -5990,10 +6042,11 @@ function concluir() {
   soltarTudo();
   const id = chaveDoRecorde(jogo.fase.def), ms = msDeTicks(jogo.ticks), antes = recordeDe(jogo.fase.def), novo = !jogo.semRecorde && (!antes || ms < antes.ms);
   if (novo) { dados.recordes[id] = { ms, parciais: jogo.parciais.slice(), ...(jogo.fase.def.propria && { pista: assinar(jogo.fase.def) }) }; salvarDados(); }
-  som.soprarVento(0); som.vitoria(novo);
+  som.soprarVento(0); backrooms.calar(); som.vitoria(novo);
   canivete.manobra();
   efeitos.comemorar(novo ? 'recorde' : 'fim', 90);
 
+  $('fTitulo').textContent = jogo.fase.backrooms ? 'Você escapou!' : 'Fase concluída'; $('fDeNovo').textContent = 'Jogar de novo';
   $('fRecorde').hidden = !novo;
   $('fTempo').textContent = formatarTempo(ms);
   $('fVel').textContent = `${Math.round(jogo.velMax)} u/s`;
@@ -6003,7 +6056,7 @@ function concluir() {
   $('fDiferenca').hidden = !antes && !jogo.semRecorde;
   if (jogo.semRecorde) $('fDiferenca').textContent = jogo.teste ? 'Corrida de teste: não conta recorde.' : 'Com voo, gravidade alterada ou troca de bhop no meio, a corrida não conta recorde.';
   else if (antes) $('fDiferenca').textContent = `${segundos(Math.abs(ms - antes.ms))} ${novo ? 'mais rápido que antes' : 'acima do recorde'}`;
-  const ultima = jogo.teste || !!jogo.fase.def.propria || jogo.indice === FASES.length - 1;
+  const ultima = jogo.teste || !!jogo.fase.def.propria || !!jogo.fase.backrooms || jogo.indice === FASES.length - 1;
   $('fProxima').hidden = ultima;
   $('fDeNovo').classList.toggle('principal', ultima);
 
@@ -6017,7 +6070,7 @@ function concluir() {
 }
 
 function mostrarProgresso() {
-  interface_.texto('hCheck', `Checkpoint ${jogo.checkpoint}/${jogo.fase.checkpoints.length - 1}`);
+  interface_.texto('hCheck', jogo.fase.backrooms ? `Chaves ${backrooms.pegas}/${SALAS.CHAVES}` : `Checkpoint ${jogo.checkpoint}/${jogo.fase.checkpoints.length - 1}`);
 }
 
 /* O jogador está sobre a plataforma, pisando ou passando por cima dela? */
@@ -6044,7 +6097,7 @@ function passo(yaw) {
   if (valendo && (comando.frente || comando.lado || comando.pular)) jogo.cronometro = true;
 
   const velAntes = velHorizontal(j);
-  simularTick(jogo.fase.plataformas, j, comando);
+  simularTick(jogo.fase.perto?.(j.pos) || jogo.fase.plataformas, j, comando);
 
   if (j.degrau) visao.degrau += j.degrau;
   if (j.pousou) { som.pouso(j.impacto); movimento.impacto = Math.max(movimento.impacto, j.impacto); }
@@ -6071,6 +6124,7 @@ function passo(yaw) {
     if (j.chao.rampa) som.turbo();
   }
 
+  if (jogo.fase.backrooms) { backrooms.passo(j); return; }
   const { checkpoints, fim } = jogo.fase;
   for (let i = checkpoints.length - 1; i > jogo.checkpoint; i--) if (sobre(checkpoints[i], j.pos)) { alcancarCheckpoint(i); break; }
   if (sobre(fim, j.pos)) { concluir(); return; }
@@ -6098,6 +6152,7 @@ function voar(j, valendo, tem) {
   if (!valendo) return;
   if (comando.frente || comando.lado || comando.sobe) jogo.cronometro = true;
   if (jogo.cronometro) jogo.ticks++;
+  if (jogo.fase.backrooms) { backrooms.passo(j); return; }
   const { checkpoints } = jogo.fase;
   for (let i = checkpoints.length - 1; i > jogo.checkpoint; i--) if (sobre(checkpoints[i], j.pos)) { alcancarCheckpoint(i); break; }
 }
@@ -6159,7 +6214,7 @@ addEventListener('keydown', e => {
     if (rodaEmotes.tecla(e.code)) { e.preventDefault(); return; }
     entrada.teclas.add(e.code);
     if (e.code === 'Space') apertarPulo();
-    else if (e.code === 'KeyR') renascer();
+    else if (e.code === 'KeyR') pedirCheckpoint();
     else if (e.code === 'KeyG') reiniciar();
     else if (e.code === 'KeyF') canivete.manobra();
     else if (emoteDaTecla(e.code)) terceira.emote(emoteDaTecla(e.code));
@@ -6283,10 +6338,10 @@ function simular(dt) {
 
 function moverCameraNoMenu(dt) {
   visao.tempoMenu += poucoMovimento ? 0 : dt;
-  const { trilho, comprimento } = jogo.mundo;
+  const { trilho, comprimento, passeio: [alto, adiante] = [250, 1150] } = jogo.mundo;
   const u = 0.02 + 0.33 * (1 - Math.cos(visao.tempoMenu * 110 / comprimento * 3));
-  trilho.getPointAt(u, vCam); trilho.getPointAt(Math.min(1, u + 1150 / comprimento), vAlvo);
-  camera.position.set(vCam.x, vCam.y + 250, vCam.z);
+  trilho.getPointAt(u, vCam); trilho.getPointAt(Math.min(1, u + adiante / comprimento), vAlvo);
+  camera.position.set(vCam.x, vCam.y + alto, vCam.z);
   camera.lookAt(vAlvo.x, vAlvo.y + 40, vAlvo.z);
   const gaveta = interface_.atual === 'admin', painel = gaveta ? Math.min(470, innerWidth) : -Math.min(700, innerWidth);
   if (innerWidth > 900) camera.setViewOffset(innerWidth, innerHeight, painel / 2.4, 0, innerWidth, innerHeight);
@@ -6294,6 +6349,7 @@ function moverCameraNoMenu(dt) {
 }
 
 function moverCameraNoJogo(dt) {
+  if (backrooms.captura) { backrooms.olharParaEle(dt); return; }
   const j = jogo.jogador, t = limitar(jogo.acumulado / DT, 0, 1);
   visao.degrau *= Math.exp(-dt * 16); // degrau subido vira um deslize curto da câmera
   camera.position.set(misturar(jogo.anterior.x, j.pos.x, t), misturar(jogo.anterior.y, j.pos.y, t) + FISICA.OLHOS - visao.degrau, misturar(jogo.anterior.z, j.pos.z, t));
@@ -6360,6 +6416,7 @@ function quadro(agora) {
   const fov = 2 * Math.atan(Math.tan(fovNaTela(noMenu ? 84 : dados.config.fov + visao.chute) * PI / 360) / visao.zoom) * 180 / PI;
   if (virou || Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   camera.updateMatrixWorld();
+  if (jogo.fase.backrooms) backrooms.mover(dt, noMenu);
 
   if (estado === 'jogando') som.soprarVento(vel);
   const { marcos, nuvens } = jogo.mundo;
@@ -6452,7 +6509,7 @@ const toque = {
   agir(acao) {
     if (acao !== 'emotes') rodaEmotes.fechar();
     if (acao === 'pausar') pausar();
-    else if (acao === 'checkpoint') renascer();
+    else if (acao === 'checkpoint') pedirCheckpoint();
     else if (acao === 'faca') canivete.manobra();
     else if (acao === 'camera') terceira.alternar();
     else if (acao === 'emotes') rodaEmotes.alternar();
@@ -6780,7 +6837,7 @@ const terceira = {
     this.vestir();
   },
   /* As malhas só são refeitas quando alguém vai vê-las. */
-  vestir() { if (this.ligada()) { efeitos.fx.limpar(); this.boneco.vestir(dados.personagem); } },
+  vestir() { if (this.ligada()) { efeitos.fx.limpar(); this.boneco.vestir(dados.personagem); } backrooms.vestir(); },
 
   definir(ligada, anunciar = false) {
     dados.config.terceira = ligada; salvarDados();
@@ -6795,7 +6852,7 @@ const terceira = {
   /* Um emote mostra o personagem mesmo a quem joga em primeira pessoa. */
   ligada() { return dados.config.terceira || !!this.danca.nome; },
   /* A faca do canto da tela dá lugar à que vai na mão. */
-  semFacaNaTela: () => (terceira.ligada() || terceira.recuo > 0) && jogo.estado !== 'menu' && jogo.estado !== 'editor',
+  semFacaNaTela: () => !!backrooms.captura || (terceira.ligada() || terceira.recuo > 0) && jogo.estado !== 'menu' && jogo.estado !== 'editor',
 
   quieto() { const j = jogo.jogador; return !!j.chao && velHorizontal(j) < 40 && !comando.frente && !comando.lado && !ajustes.voando; },
   /* Danças, só parado no chão. O mortal também no meio da corrida, para quem joga em terceira pessoa e consegue vê-lo. */
@@ -7642,7 +7699,7 @@ const efeitos = {
     CHAO.uChao.value.set(e.chao.ligado && !noEditor ? TIPOS_DE_CHAO[e.chao.tipo] : 0, e.chao.forca / 100); CHAO.uRelogio.value = this.relogio % 1000;
     this.esperarParado(dt, e.parado, j);
 
-    const { mundo } = jogo, contornar = e.contorno.ligado && !noEditor;
+    const { mundo } = jogo, contornar = e.contorno.ligado && !noEditor && !jogo.fase.backrooms;
     if (contornar && mundo.contorno?.userData.esp !== e.contorno.espessura) {
       for (const m of mundo.contornos || []) { m.removeFromParent(); m.geometry.dispose(); }
       const fazer = (grupo, movel) => { const m = criarContorno(jogo.fase.plataformas, e.contorno.espessura, movel); grupo.add(m); return m; };
@@ -7653,7 +7710,7 @@ const efeitos = {
 
     const vel = noMenu ? 0 : velHorizontal(j), q = this.quadro ??= { camera, alturaPx: 0 };
     Object.assign(q, { x: olhos.x, y: olhos.y - FISICA.OLHOS, z: olhos.z, yaw: noMenu ? 0 : olhar.yaw, vel, vivo: !noMenu, boneco: boneco.raiz, alturaPx: tela.height, leve: toque.ativo, primeira: !terceira.ligada(), lado: dados.faca.lado === 'esquerda' ? -1 : 1, abertura: Math.tan(camera.fov * PI / 360) * camera.aspect });
-    if (noEditor) { e.clima.ligado ? this.fx.mover(0, q, { ...e, clima: { ligado: false } }) : this.fx.mover(0, q, e); } else this.fx.mover(d, q, e);
+    if (noEditor || jogo.fase.backrooms) { e.clima.ligado ? this.fx.mover(0, q, { ...e, clima: { ligado: false } }) : this.fx.mover(0, q, e); } else this.fx.mover(d, q, e);
     this.mascote.mover(d, q, dados.personagem);
     const { nome } = terceira.danca;
     if (nome !== this.emoteAntes) { this.emoteAntes = nome; if (nome) this.falar('emote'); }
@@ -7848,6 +7905,497 @@ const rodaEmotes = {
     camarim.fotografarEmote(this.fatias[this.nomes.indexOf(nome)].querySelector('canvas'), nome, this.tempo[nome], dt, nova || nome !== this.ultimo);
     this.ultimo = nome;
   }
+};
+
+/* ==========================================================================
+   28. BACKROOMS
+   Um labirinto de salas amarelas, sorteado a cada partida. Ache as chaves e a
+   saída antes que o monstro alcance você: é o seu personagem, deformado. Ele
+   dá bhop com o mesmo pulo e a mesma gravidade, só que na metade da velocidade.
+   ========================================================================== */
+const SALAS = Object.freeze({
+  LADO: 13, TAMANHO: 380,   // salas por lado e medida de cada uma
+  PAREDE: 28, TETO: 196, PILAR: 52,
+  CHAVES: 3, ALCANCE: 58    // distância em que a chave é pega e a porta se abre
+});
+const MONSTRO = Object.freeze({
+  RITMO: 0.5,               // 50% mais lento: a fração da velocidade que o mesmo embalo daria a você
+  EMBALO: [250, 640],       // correndo e no auge do bhop; metade disso é o que ele anda: de 125 a 320
+  AUGE_CLASSICO: 520,       // no bhop clássico, em que embalar é mais difícil, ele também embala menos
+  GANHO: 34,                // embalo a mais por pulo
+  CURVA: 300,               // embalo perdido por segundo nas viradas fechadas
+  GIRO: 6.5,                // rad/s
+  SONO: 4,                  // segundos de vantagem no começo
+  VISTA: 1700,              // até onde enxerga, se não houver parede no meio
+  FOLEGO: 6,                // segundos sem ver você até desistir da perseguição
+  BOTE: 40                  // distância em que ele pega
+});
+const AMBIENTE_BACKROOMS = { ...copiarAmbiente('tempestade'), topo: '#cdbf83', meio: '#4a4120', horizonte: '#1f1a0b', sol: '#1f1a0b', neblina: 124, nuvens: 0, estrelas: 0, luz: 92, luzes: ['#fff3c4', '#d9c887', '#4d431f'] };
+
+/* --- o labirinto --- */
+/* Distância, em salas, de cada sala até `de`, andando pelas passagens. */
+function distanciasDe(vizinhas, de) {
+  const d = new Int16Array(vizinhas.length).fill(-1), fila = [de];
+  d[de] = 0;
+  for (let k = 0; k < fila.length; k++) for (const v of vizinhas[fila[k]]) if (d[v] < 0) { d[v] = d[fila[k]] + 1; fila.push(v); }
+  return d;
+}
+function sortearLabirinto(sorte) {
+  const n = SALAS.LADO, total = n * n, leste = new Uint8Array(total).fill(1), sul = new Uint8Array(total).fill(1); // 1: há parede
+  const acaso = k => Math.floor(sorte() * k), sortear = lista => lista[acaso(lista.length)];
+  const paredes = i => { // as que não são a borda: [lista, posição, sala do outro lado]
+    const c = i % n, l = (i - c) / n;
+    return [c < n - 1 && [leste, i, i + 1], l < n - 1 && [sul, i, i + n], c > 0 && [leste, i - 1, i - 1], l > 0 && [sul, i - n, i - n]].filter(Boolean);
+  };
+  // Um caminho que passa por todas as salas: nada fica isolado.
+  const vista = new Uint8Array(total), pilha = [acaso(total)];
+  vista[pilha[0]] = 1;
+  while (pilha.length) {
+    const livres = paredes(pilha[pilha.length - 1]).filter(p => !vista[p[2]]);
+    if (!livres.length) { pilha.pop(); continue; }
+    const [lista, k, outra] = sortear(livres);
+    lista[k] = 0; vista[outra] = 1; pilha.push(outra);
+  }
+  // Salões abertos, fim dos becos sem saída e mais algumas passagens: sempre há por onde fugir.
+  for (let s = 0; s < 6; s++) {
+    const larg = 2 + acaso(2), fundo = 2 + acaso(2), c0 = acaso(n - larg + 1), l0 = acaso(n - fundo + 1);
+    for (let l = l0; l < l0 + fundo; l++) for (let c = c0; c < c0 + larg; c++) { if (c < c0 + larg - 1) leste[l * n + c] = 0; if (l < l0 + fundo - 1) sul[l * n + c] = 0; }
+  }
+  for (let i = 0; i < total; i++) {
+    const fechadas = paredes(i).filter(([lista, k]) => lista[k]);
+    if (paredes(i).length - fechadas.length < 2) { const [lista, k] = sortear(fechadas); lista[k] = 0; }
+  }
+  for (const lista of [leste, sul]) for (let i = 0; i < total; i++) if (lista[i] && sorte() < 0.16) lista[i] = 0;
+  const naBorda = (lista, i) => lista === leste ? i % n === n - 1 : i >= total - n;
+  for (const lista of [leste, sul]) for (let i = 0; i < total; i++) if (naBorda(lista, i)) lista[i] = 1;
+  const vizinhas = Array.from({ length: total }, (_, i) => paredes(i).filter(([lista, k]) => !lista[k]).map(p => p[2]));
+  return { n, total, leste, sul, vizinhas, sortear };
+}
+const centroDaSala = i => { const n = SALAS.LADO, c = i % n, l = (i - c) / n; return { x: (c - (n - 1) / 2) * SALAS.TAMANHO, z: (l - (n - 1) / 2) * SALAS.TAMANHO }; };
+const salaEm = pos => {
+  const n = SALAS.LADO, k = v => limitar(Math.floor(v / SALAS.TAMANHO + n / 2), 0, n - 1);
+  return k(pos.z) * n + k(pos.x);
+};
+
+/* Paredes emendadas em blocos longos e pilares onde quatro salas se encontram abertas. */
+function erguerMuros({ n, leste, sul }, sorte) {
+  const T = SALAS.TAMANHO, meio = n * T / 2, P = SALAS.PAREDE, muros = [];
+  const bloco = (x, z, larg, comp) => muros.push(new Plataforma({ tipo: 'normal', x, z, larg, comp, topo: SALAS.TETO, alt: SALAS.TETO, rumo: 0 }));
+  const emendar = (ha, fazer) => { for (let i = 0, de = -1; i <= n; i++) { const tem = i < n && ha(i); if (tem && de < 0) de = i; if (!tem && de >= 0) { fazer((de + i) / 2 * T - meio, (i - de) * T + P); de = -1; } } };
+  for (let k = 0; k <= n; k++) {
+    emendar(c => k === 0 || sul[(k - 1) * n + c], (x, larg) => bloco(x, k * T - meio, larg, P));
+    emendar(l => k === 0 || leste[l * n + k - 1], (z, comp) => bloco(k * T - meio, z, P, comp));
+  }
+  for (let l = 1; l < n; l++) for (let c = 1; c < n; c++) {
+    const i = (l - 1) * n + c - 1;
+    if (!leste[i] && !leste[i + n] && !sul[i] && !sul[i + 1] && sorte() < 0.7) bloco(c * T - meio, l * T - meio, SALAS.PILAR, SALAS.PILAR);
+  }
+  return muros;
+}
+
+/* Uma partida inteira: paredes, largada, chaves, saída e de onde o monstro parte. */
+function montarBackrooms(semente) {
+  const sorte = sorteador(semente), lab = sortearLabirinto(sorte), { n, total, vizinhas, sortear } = lab, T = SALAS.TAMANHO, lado = n * T + SALAS.PAREDE;
+  const muros = erguerMuros(lab, sorte), chapa = (topo, alt) => new Plataforma({ tipo: 'normal', x: 0, z: 0, larg: lado, comp: lado, topo, alt, rumo: 0 });
+  const piso = chapa(0, 60), teto = chapa(SALAS.TETO + 60, 60), salas = Array.from({ length: total }, (_, i) => i);
+  piso.alturaQueda = -1e9;
+
+  const canto = [sorte() < 0.5, sorte() < 0.5], perto = v => v < 3, largada = sortear(salas.filter(i => perto(canto[0] ? i % n : n - 1 - i % n) && perto(canto[1] ? Math.floor(i / n) : n - 1 - Math.floor(i / n))));
+  const daLargada = distanciasDe(vizinhas, largada), longe = lista => { const d = lista.map(i => daLargada[i]), corte = d.slice().sort((a, b) => b - a)[Math.floor(d.length * 0.25)]; return lista.filter((_, k) => d[k] >= corte); };
+  const porta = sortear(longe(salas.filter(i => i % n === 0 || i % n === n - 1 || i < n || i >= total - n)));
+  // Cada chave fica longe das outras, da largada e da porta: o caminho passa por quase tudo.
+  const marcadas = [daLargada, distanciasDe(vizinhas, porta)], chaves = [];
+  while (chaves.length < SALAS.CHAVES) {
+    const nota = i => Math.min(...marcadas.map(d => d[i])), ordem = salas.slice().sort((a, b) => nota(b) - nota(a)), c = ordem[Math.floor(sorte() * 9)];
+    chaves.push(c); marcadas.push(distanciasDe(vizinhas, c));
+  }
+  const monstroEm = sortear(longe(salas.filter(i => i !== porta)));
+
+  const o = centroDaSala(largada), vizinha = centroDaSala(sortear(vizinhas[largada])), rumo = Math.atan2(o.x - vizinha.x, o.z - vizinha.z);
+  const inicio = { tipo: 'inicio', ...o, topo: 0, rumo, comp: 2 * RECUO_SAIDA, larg: 200, rampa: 0, frente: { x: -Math.sin(rumo), z: -Math.cos(rumo) }, direita: { x: Math.cos(rumo), z: -Math.sin(rumo) }, alturaQueda: -1e9, dica: 'backrooms' };
+  const q = centroDaSala(porta), c = porta % n, l = Math.floor(porta / n), fora = sortear([c === 0 && [-1, 0], c === n - 1 && [1, 0], l === 0 && [0, -1], l === n - 1 && [0, 1]].filter(Boolean)), ate = T / 2 - SALAS.PAREDE / 2;
+  const saida = { sala: porta, x: q.x + fora[0] * ate, z: q.z + fora[1] * ate, yaw: Math.atan2(-fora[0], -fora[1]) };
+
+  // A colisão só confere o que está por perto.
+  const todos = [...muros, piso, teto], vizinhanca = salas.map(i => { const s = centroDaSala(i), a = T / 2 + 120; return todos.filter(b => b.min.x < s.x + a && b.max.x > s.x - a && b.min.z < s.z + a && b.max.z > s.z - a); });
+  return { def: DEF_BACKROOMS, backrooms: true, lab, muros, plataformas: todos, perto: pos => vizinhanca[salaEm(pos)], checkpoints: [inicio], moveis: [], perigos: [], largada, chaves, saida, monstroEm, mundo: null };
+}
+
+/* Mapa do cartão no menu: um pedaço de labirinto com a porta. */
+function desenharLabirinto() {
+  const { n, leste, sul } = sortearLabirinto(sorteador(41)), L = 7, C = 11;
+  let d = '';
+  for (let l = 0; l < L; l++) for (let c = 0; c < C; c++) { const i = l * n + c; if (leste[i] && c < C - 1) d += `M${c * 10 + 10} ${l * 10}v10`; if (sul[i] && l < L - 1) d += `M${c * 10} ${l * 10 + 10}h10`; }
+  return `<svg viewBox="-3 -3 ${C * 10 + 6} ${L * 10 + 6}" aria-hidden="true" class="m-backrooms"><path d="M0 0h${C * 10}v${L * 10}h-${C * 10}z"/><path d="${d}"/><circle cx="25" cy="45" r="3.4"/><circle class="m-olho" cx="82" cy="24" r="1.9"/><circle class="m-olho" cx="88" cy="24" r="1.9"/></svg>`;
+}
+
+/* --- o cenário --- */
+/* Papel de parede, carpete e forro saem de contas no próprio shader. Cada sala tem uma lâmpada; `uLuz`
+   guarda quanto cada uma ilumina, e a mistura entre salas vizinhas vem da própria textura. */
+const LAMPADAS = new THREE.DataTexture(new Uint8Array(SALAS.LADO ** 2 * 4).fill(255), SALAS.LADO, SALAS.LADO, THREE.RGBAFormat);
+LAMPADAS.magFilter = LAMPADAS.minFilter = THREE.LinearFilter; LAMPADAS.needsUpdate = true;
+const MATERIAL_BACKROOMS = new THREE.ShaderMaterial({
+  fog: false, uniforms: comCeu({ uLuz: { value: LAMPADAS }, uPorta: { value: new THREE.Vector3() }, uCorPorta: { value: new THREE.Vector3() } }),
+  vertexShader: `varying vec3 vP, vN;
+    void main() { vP = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `varying vec3 vP, vN; uniform sampler2D uLuz; uniform vec3 uPorta, uCorPorta;
+    ${CEU_GLSL}
+    const float N = ${SALAS.LADO.toFixed(1)}, T = ${SALAS.TAMANHO.toFixed(1)}, ALTO = ${SALAS.TETO.toFixed(1)};
+    float acaso(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(12.9898, 78.233))) * 43758.5453); }
+    float mancha(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(acaso(i), acaso(i + vec2(1.0, 0.0)), f.x), mix(acaso(i + vec2(0.0, 1.0)), acaso(i + vec2(1.0)), f.x), f.y); }
+    float linha(float v, float larg) { return 1.0 - smoothstep(larg * 0.5, larg, abs(fract(v + 0.5) - 0.5)); }
+    void main() {
+      vec3 raio = vP - cameraPosition; float dist = length(raio);
+      float nitido = 1.0 - smoothstep(420.0, 1300.0, dist); // de longe, o desenho miúdo viraria chuvisco
+      vec2 sala = vP.xz / T + N * 0.5, f = fract(sala + vN.xz * 0.06) - 0.5;
+      float luz = texture2D(uLuz, (sala + vN.xz * 0.28) / N).r, perto = exp(-dot(f, f) * 5.5);
+      vec3 c; float acesa = 0.0;
+      if (vN.y > 0.5) { // carpete úmido
+        float fio = acaso(floor(vP.xz * 1.7)) * 0.6 + mancha(vP.xz * 0.5) * 0.4, suja = mancha(vP.xz / 95.0) * 0.6 + mancha(vP.xz / 33.0) * 0.4;
+        c = vec3(0.60, 0.50, 0.27) * (0.88 + 0.2 * mix(0.5, fio, 1.0 - smoothstep(120.0, 420.0, dist))) * mix(1.0, 0.66, smoothstep(0.5, 0.72, suja));
+      } else if (vN.y < -0.5) { // forro de placas, com a lâmpada no meio da sala
+        vec2 placa = sala * 6.0;
+        float junta = max(linha(placa.x, 0.035), linha(placa.y, 0.035)) * mix(0.35, 1.0, nitido), furo = step(0.9, acaso(floor(vP.xz * 0.45)));
+        c = vec3(0.80, 0.75, 0.55) * (0.95 + 0.08 * acaso(floor(placa))) * (1.0 - 0.14 * furo * nitido) * (1.0 - 0.45 * junta) * mix(1.0, 0.7, smoothstep(0.62, 0.8, mancha(vP.xz / 60.0)));
+        vec2 g = fract(sala) - 0.5;
+        acesa = (1.0 - smoothstep(0.158, 0.166, abs(g.x))) * (1.0 - smoothstep(0.075, 0.083, abs(g.y)));
+        perto = 0.45 + 0.55 * perto;
+      } else { // papel de parede com listras e divisas
+        float u = abs(vN.x) > 0.5 ? vP.z : vP.x, faixa = fract(u / 46.0), listra = smoothstep(0.47, 0.5, faixa) - smoothstep(0.97, 1.0, faixa);
+        float divisa = linha((vP.y + abs(fract(u / 23.0) - 0.5) * 22.0) / 19.0, 0.10) * (1.0 - listra);
+        float escorre = mancha(vec2(u / 21.0, vP.y / 150.0)) * 0.55 + mancha(vec2(u / 70.0, vP.y / 90.0) + 7.0) * 0.45;
+        c = mix(vec3(0.80, 0.70, 0.36), vec3(0.74, 0.63, 0.30), listra) * (1.0 - 0.17 * divisa * nitido);
+        c *= mix(1.0, 0.72, smoothstep(0.54, 0.78, escorre)) * (abs(vN.x) > 0.5 ? 0.9 : 1.0);
+        float rodape = 1.0 - smoothstep(12.0, 12.8, vP.y);
+        c = mix(c, vec3(0.50, 0.42, 0.22) * (0.8 + 0.2 * smoothstep(9.0, 11.0, vP.y)), rodape);
+        c *= 0.68 + 0.32 * smoothstep(0.0, 60.0, vP.y) - 0.16 * smoothstep(ALTO - 34.0, ALTO, vP.y);
+        perto = 0.35 + 0.65 * perto;
+      }
+      float clarao = exp(-length(vP - uPorta) / 105.0);
+      c *= 0.17 + luz * (0.42 + 0.66 * perto) + uCorPorta * clarao;
+      c += uCorPorta * clarao * 0.10;
+      if (acesa > 0.0) { float v = texture2D(uLuz, (floor(sala) + 0.5) / N).r; c = mix(c, mix(vec3(0.16, 0.15, 0.11), vec3(1.0, 0.98, 0.86), smoothstep(0.03, 0.7, v)), acesa); }
+      gl_FragColor = vec4(mix(c, corDoCeu(raio / dist), neblina(dist)), 1.0);
+    }`
+});
+function criarSalas(muros) {
+  const pos = [], nor = [], meio = (SALAS.LADO * SALAS.TAMANHO + SALAS.PAREDE) / 2, H = SALAS.TETO;
+  const quad = (a, b, c, d, n) => { pos.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) nor.push(...n); };
+  for (const p of muros) {
+    const x0 = p.x - p.larg / 2, x1 = p.x + p.larg / 2, z0 = p.z - p.comp / 2, z1 = p.z + p.comp / 2;
+    quad([x0, 0, z1], [x1, 0, z1], [x1, H, z1], [x0, H, z1], [0, 0, 1]); quad([x1, 0, z0], [x0, 0, z0], [x0, H, z0], [x1, H, z0], [0, 0, -1]);
+    quad([x1, 0, z1], [x1, 0, z0], [x1, H, z0], [x1, H, z1], [1, 0, 0]); quad([x0, 0, z0], [x0, 0, z1], [x0, H, z1], [x0, H, z0], [-1, 0, 0]);
+  }
+  quad([-meio, 0, meio], [meio, 0, meio], [meio, 0, -meio], [-meio, 0, -meio], [0, 1, 0]);
+  quad([-meio, H, -meio], [meio, H, -meio], [meio, H, meio], [-meio, H, meio], [0, -1, 0]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return new THREE.Mesh(g, MATERIAL_BACKROOMS);
+}
+const caixaNaMalha = (m, x0, x1, y0, y1, z0, z1, tom) => {
+  const d = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+  for (const z of [z0, z1]) m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], tom, d);
+  for (const x of [x0, x1]) m.quad([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0], tom, d);
+  for (const y of [y0, y1]) m.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], tom, d);
+};
+function criarChave() {
+  const m = new Malha(), ouro = cor('#ffcf3d'), claro = cor('#fff0a8'), g = new THREE.Group();
+  for (let i = 0; i < 8; i++) { // argola
+    const p = (k, r, z) => [Math.cos(k * PI / 4) * r, 13 + Math.sin(k * PI / 4) * r, z], tom = i % 2 ? ouro : claro;
+    for (const z of [-1.8, 1.8]) m.quad(p(i, 5, z), p(i + 1, 5, z), p(i + 1, 9, z), p(i, 9, z), tom);
+    for (const r of [5, 9]) m.quad(p(i, r, -1.8), p(i + 1, r, -1.8), p(i + 1, r, 1.8), p(i, r, 1.8), ouro);
+  }
+  caixaNaMalha(m, -1.7, 1.7, -17, 5, -1.7, 1.7, ouro); caixaNaMalha(m, 1.7, 8, -17, -13.4, -1.6, 1.6, claro); caixaNaMalha(m, 1.7, 6.4, -10.6, -7.4, -1.6, 1.6, claro);
+  const corpo = m.criar(MATERIAL_ACESO), facho = criarFacho('#ffc93d', 24, SALAS.TETO);
+  corpo.position.y = 58; g.add(corpo, facho);
+  return { grupo: g, corpo };
+}
+/* Porta de metal com o letreiro em cima: vermelho trancada, verde aberta. */
+function criarPorta({ x, z, yaw }) {
+  const g = new THREE.Group(), m = new Malha(), a = cor('#5b616a'), b = cor('#3a3f47'), c = cor('#23262c'), barra = cor('#c9ced6');
+  caixaNaMalha(m, -46, 46, 0, 136, -2, 3, c); caixaNaMalha(m, -40, -1, 0, 130, 0, 6, a); caixaNaMalha(m, 1, 40, 0, 130, 0, 6, a);
+  for (const l of [-1, 1]) { caixaNaMalha(m, l * 20.5 - 9, l * 20.5 + 9, 84, 116, 5, 6.8, b); caixaNaMalha(m, l * 20.5 - 15, l * 20.5 + 15, 54, 59, 5, 10.5, barra); }
+  const tela = document.createElement('canvas'), p = tela.getContext('2d');
+  tela.width = 256; tela.height = 64;
+  p.fillStyle = '#0b0c0e'; p.fillRect(0, 0, 256, 64); p.strokeStyle = p.fillStyle = '#fff'; p.lineWidth = 5; p.strokeRect(6, 6, 244, 52);
+  p.font = '900 46px "Exo 2", system-ui, sans-serif'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillText('SAÍDA', 128, 34);
+  const letreiro = new THREE.Mesh(new THREE.PlaneGeometry(92, 23), comNeblina(new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tela) })));
+  letreiro.position.set(0, 156, 4.5);
+  g.add(m.criar(MATERIAL_BONECO), letreiro); g.position.set(x, 0, z); g.rotation.y = yaw;
+  return { grupo: g, letreiro };
+}
+function montarCenarioBackrooms(fase) {
+  const grupo = new THREE.Group(), chaves = fase.chaves.map(sala => { const c = criarChave(), o = centroDaSala(sala); c.grupo.position.set(o.x, 0, o.z); grupo.add(c.grupo); return { ...c, ...o, sala, pega: false }; });
+  const porta = criarPorta(fase.saida);
+  grupo.add(criarSalas(fase.muros), porta.grupo);
+  // No menu, a câmera passeia da largada até a porta.
+  const volta = distanciasDe(fase.lab.vizinhas, fase.saida.sala), caminho = [fase.largada];
+  while (volta[caminho[caminho.length - 1]] > 0) { const s = caminho[caminho.length - 1]; caminho.push(fase.lab.vizinhas[s].find(v => volta[v] < volta[s])); }
+  const trilho = new THREE.CatmullRomCurve3(caminho.map(s => { const o = centroDaSala(s); return new THREE.Vector3(o.x, 0, o.z); }), false, 'catmullrom', 0.35);
+  const nuvens = new THREE.Mesh(new THREE.BufferGeometry(), MATERIAL_NUVEM);
+  nuvens.userData.cortes = new Array(TOTAL_NUVENS + 1).fill(0);
+  return { grupo, pecas: [], marcos: [], conjunto: grupo, nuvens, trilho, comprimento: trilho.getLength(), passeio: [84, 300], chaves, porta };
+}
+
+/* --- o monstro --- */
+/* Mesmas roupas, partes do corpo e acessórios de quem joga, com as cores mortas. */
+function deformarPersonagem(p) {
+  const q = { ...p, mascote: 'nenhum' };
+  for (const c in q) if (COR_HEX.test(q[c])) q[c] = mesclarHex(mesclarHex(q[c], '#77714f', 0.3), '#0a0907', 0.42);
+  return q;
+}
+function criarMonstro() {
+  const boneco = criarBoneco(), { raiz, rig } = boneco, { quadril, tronco, cabeca, lados } = rig, sorte = sorteador(13);
+  // Membros esticados e desiguais, tronco fino e comprido, cabeça grande demais.
+  tronco.scale.set(0.84, 1.26, 0.86); cabeca.scale.set(1.5, 1.34, 1.42);
+  lados[0].braco.scale.set(0.84, 1.78, 0.84); lados[0].antebraco.scale.set(0.9, 1.12, 0.9);
+  lados[1].braco.scale.set(0.95, 1.3, 0.95); lados[1].antebraco.scale.set(1.25, 1.05, 1.25);
+  for (const d of lados) d.coxa.scale.set(0.82, 1.42, 0.82);
+
+  // O rosto por cima do seu: olhos acesos de tamanhos diferentes e uma boca que passa do queixo.
+  const rosto = new THREE.Group(), olhos = new Malha(), fundo = new Malha(), dentes = new Malha(), luz = new THREE.Color(1, 1, 0.92), preto = cor('#050304'), osso = cor('#cfc59a');
+  const disco = (m, x, y, rx, ry, z, tom) => { for (let i = 0; i < 9; i++) { const p = k => [x + Math.cos(k * PI2 / 9) * rx, y + Math.sin(k * PI2 / 9) * ry, z]; m.tri([x, y, z], p(i + 1), p(i), tom); } };
+  disco(fundo, -3.5, 9.6, 2.9, 3.3, -9.5, preto); disco(fundo, 3.7, 8.9, 2.3, 2.6, -9.5, preto);
+  disco(olhos, -3.4, 9.5, 1.05, 1.25, -9.7, luz); disco(olhos, 3.7, 9, 0.6, 0.7, -9.7, luz);
+  const boca = new THREE.Group(), dentro = new Malha();
+  disco(dentro, 0, -1.7, 4.8, 5.8, -9.55, preto); // cobre a boca de antes
+  for (let i = 0; i < 7; i++) {
+    const x = (i - 3) * 1.22, y = 5.8 * Math.sqrt(1 - (x / 4.8) ** 2) * 0.96;
+    for (const l of [1, -1]) dentes.tri([x - 0.54, -1.7 + l * y, -9.8], [x + 0.54, -1.7 + l * y, -9.8], [x + (sorte() - 0.5) * 0.5, -1.7 + l * (y - (l > 0 ? 1.6 : 1.3) - sorte() * 1.5), -9.9], osso);
+  }
+  const chapado = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }), sumido = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  boca.add(dentro.criar(sumido), dentes.criar(sumido)); rosto.add(fundo.criar(sumido), olhos.criar(chapado), boca); // os olhos não somem na neblina
+  cabeca.add(rosto);
+
+  let relogio = 0, tique = 0, torto = 0.34, fome = 0;
+  return {
+    raiz, cabeca, vestir: p => boneco.vestir(deformarPersonagem(p)),
+    /* `e`: o mesmo que `animar` do boneco recebe, mais `cacando` e `bote` (0 a 1). */
+    animar(dt, e) {
+      relogio += dt;
+      boneco.animar(dt, { desvio: 0, giro: 0, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita', emote: null, ...e });
+      quadril.position.y += 13.6;
+      if (!poucoMovimento && (tique -= dt) < 0) { tique = 0.25 + Math.random() * 1.6; torto = Math.random() < 0.3 ? -0.75 : 0.2 + Math.random() * 0.45; } // a cabeça estala para um lado
+      fome += ((e.cacando ? 1 : 0) - fome) * (1 - Math.exp(-dt * 6));
+      cabeca.rotation.z += misturar(torto, torto * 0.35, e.bote || 0) + (poucoMovimento ? 0 : Math.sin(relogio * 23) * 0.025 * (1 + 2 * fome));
+      cabeca.rotation.x += 0.12 * fome; tronco.rotation.x -= 0.16 + 0.1 * Math.sin(relogio * 1.3); tronco.rotation.z += 0.09;
+      const treme = poucoMovimento ? 0 : Math.sin(relogio * 17) * 0.07;
+      lados.forEach((d, i) => { // caçando, estende os braços para você
+        d.braco.rotation.x = misturar(d.braco.rotation.x * 0.5, 1.25 + (i ? 0.25 : 0) + treme * (i ? 1 : -1), fome); d.braco.rotation.z = misturar(d.braco.rotation.z, d.l * 0.2, fome);
+        d.antebraco.rotation.x = misturar(d.antebraco.rotation.x, 0.42 - i * 0.2, fome);
+      });
+      boca.scale.y = 0.5 + 0.55 * fome + 0.5 * (e.bote || 0) + Math.sin(relogio * 9) * 0.06 * fome; boca.position.y = (1 - boca.scale.y) * 1;
+    }
+  };
+}
+
+/* --- a partida --- */
+const backrooms = {
+  fase: null, monstro: null, captura: null, ticks: 0, pegas: 0, sala: -1, distancias: null, avisou: 0, passoDaRonda: 0, bate: 0, perigo: 0,
+  brilho: new Float32Array(SALAS.LADO ** 2), lampadas: [],
+
+  montar() {
+    const m = this.monstro = { ...criarMonstro(), pos: { x: 0, y: 0, z: 0 }, antes: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 } };
+    m.raiz.visible = false; cena.add(m.raiz);
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button" id="mBackrooms" class="jogar" disabled>${desenharLabirinto()}<span><strong>${DEF_BACKROOMS.nome}</strong><small>${DEF_BACKROOMS.nivel}. ${DEF_BACKROOMS.resumo}</small></span><span class="marca">Recorde<b data-recorde="${DEF_BACKROOMS.id}"></b></span></button>`;
+    $('fases').append(li);
+    const prever = () => { if (jogo.estado === 'menu' && !jogo.fase.backrooms) { if (this.fase) usarFase(this.fase); else this.sortear(); visao.tempoMenu = 0; } };
+    $('mBackrooms').addEventListener('click', () => this.jogar());
+    for (const quando of ['pointerenter', 'focus']) $('mBackrooms').addEventListener(quando, prever);
+    interface_.atualizarRecordes();
+  },
+  jogar() {
+    jogo.teste = false; jogo.indice = -1;
+    if (!this.fase) this.sortear(); else if (jogo.fase !== this.fase) usarFase(this.fase);
+    prepararCorrida();
+  },
+
+  /* Outra partida, outro labirinto; o que a prévia do menu mostrou ainda não foi jogado, então vale. */
+  novaPartida() { if (this.ticks) this.sortear(); else this.vestir(); },
+  vestir() { if (jogo.fase.backrooms) this.monstro.vestir(dados.personagem); },
+  /* Entrou ou saiu do labirinto. */
+  trocou(dentro) {
+    document.documentElement.classList.toggle('backrooms', dentro);
+    agua.visible = !dentro;
+    if (!dentro) { this.captura = null; if (this.monstro) this.monstro.raiz.visible = false; }
+  },
+
+  /* Sorteia outro labirinto e põe tudo no lugar. Chamado a cada partida. */
+  sortear(semente = Math.floor(Math.random() * 2 ** 31)) {
+    const velha = this.fase, fase = this.fase = montarBackrooms(semente), m = this.monstro, sorte = sorteador(semente + 5);
+    fase.mundo = montarCenarioBackrooms(fase);
+    usarFase(fase);
+    if (velha) { velha.mundo.porta.letreiro.material.map.dispose(); velha.mundo.porta.letreiro.material.dispose(); descartarMundo(velha.mundo); }
+    this.lampadas = Array.from(this.brilho, (_, i) => { const r = sorte(); return { forca: i === fase.largada ? 1 : r < 0.13 ? 0.05 : 0.82 + sorte() * 0.18, falha: r > 0.86 && i !== fase.largada, fase: sorte() * 90 }; });
+    this.lampadas.forEach((l, i) => { this.brilho[i] = l.forca; });
+    Object.assign(this, { captura: null, ticks: 0, pegas: 0, sala: -1, avisou: -1e9, bate: 0, perigo: 0 });
+    Object.assign(m.pos, centroDaSala(fase.monstroEm), { y: FISICA.FOLGA }); Object.assign(m.antes, m.pos); Object.assign(m.vel, { x: 0, y: 0, z: 0 });
+    Object.assign(m, { modo: 'sono', embalo: MONSTRO.EMBALO[0], yaw: sorte() * PI2, noChao: true, alvo: null, destino: -1, mapa: null, perdeu: 0, apressado: false, impacto: 0 });
+    m.vestir(dados.personagem);
+    MATERIAL_BACKROOMS.uniforms.uPorta.value.set(fase.saida.x, 150, fase.saida.z);
+    this.pintarPorta();
+  },
+  pintarPorta() {
+    const aberta = this.pegas === SALAS.CHAVES;
+    this.fase.mundo.porta.letreiro.material.color.copy(cor(aberta ? '#4dff88' : '#ff4438'));
+    MATERIAL_BACKROOMS.uniforms.uCorPorta.value.set(...(aberta ? [0.12, 0.95, 0.42] : [0.62, 0.02, 0.02]));
+  },
+  faltam() { return SALAS.CHAVES - this.pegas; },
+
+  /* Um tick, depois do jogador. */
+  passo(j) {
+    const { fase } = this, { mundo } = fase, limite = SALAS.LADO * SALAS.TAMANHO / 2 - 30, { voando } = ajustes;
+    this.ticks++;
+    if (!voando && (Math.abs(j.pos.x) > limite || Math.abs(j.pos.z) > limite || j.pos.y < -20 || j.pos.y > SALAS.TETO)) { Object.assign(j.pos, centroDaSala(salaEm(j.pos)), { y: 2 }); Object.assign(j.vel, { x: 0, y: 0, z: 0 }); } // pousou o voo fora do labirinto
+    const sala = salaEm(j.pos);
+    if (sala !== this.sala) { this.sala = sala; this.distancias = distanciasDe(fase.lab.vizinhas, sala); }
+    if (this.ticks === FISICA.TICKS * 9) interface_.dica(null);
+
+    for (const c of mundo.chaves) if (!c.pega && Math.hypot(c.x - j.pos.x, c.z - j.pos.z) < SALAS.ALCANCE && j.pos.y < 110) this.pegarChave(c);
+    const { saida } = fase;
+    if (!voando && Math.hypot(saida.x - j.pos.x, saida.z - j.pos.z) < SALAS.ALCANCE) {
+      if (!this.faltam()) { concluir(); return; }
+      if (this.ticks - this.avisou > FISICA.TICKS * 2.5) { this.avisou = this.ticks; som.trancada(); interface_.avisar(`Trancada: ${this.faltam() === 1 ? 'falta 1 chave' : `faltam ${this.faltam()} chaves`}`, true); }
+    }
+    if (jogo.cronometro) this.moverMonstro(j);
+  },
+  pegarChave(c) {
+    c.pega = true; c.grupo.visible = false; this.pegas++;
+    som.checkpoint(); efeitos.comemorar('check', 40);
+    const m = this.monstro;
+    if (this.faltam()) interface_.avisar(`Chave ${this.pegas} de ${SALAS.CHAVES}. Ele ouviu!`); else { som.destrancar(); interface_.avisar('A saída abriu! Corra!'); }
+    if (m.modo !== 'cacada') Object.assign(m, { modo: 'ronda', destino: c.sala, mapa: distanciasDe(this.fase.lab.vizinhas, c.sala), apressado: true }); // vem ver o que foi
+    this.pintarPorta(); mostrarProgresso();
+  },
+
+  /* Oito vezes por segundo: vê você? para onde ir? */
+  pensar(j) {
+    const m = this.monstro, { lab, muros } = this.fase, aqui = salaEm(m.pos), daqui = { x: m.pos.x, y: 60, z: m.pos.z }, voce = { x: j.pos.x, y: 60, z: j.pos.z };
+    const perto = Math.hypot(voce.x - daqui.x, voce.z - daqui.z), salas = this.distancias[aqui], ve = !ajustes.voando && perto < MONSTRO.VISTA && caminhoLivre(muros, daqui, voce, 4) === 1;
+    if (m.modo === 'sono') { if (this.ticks < MONSTRO.SONO * FISICA.TICKS) return; m.modo = 'ronda'; }
+    if (m.modo === 'ronda' && (ve || (salas <= 1 && !ajustes.voando))) { Object.assign(m, { modo: 'cacada', perdeu: 0 }); this.longe(1400, () => som.grito()); }
+    else if (m.modo === 'cacada') {
+      if (!ajustes.voando && (ve || salas <= 2)) m.perdeu = 0;
+      else if ((m.perdeu += 1 / 8) > MONSTRO.FOLEGO) Object.assign(m, { modo: 'ronda', destino: -1, apressado: false });
+    }
+    if (m.modo === 'ronda' && (m.destino < 0 || aqui === m.destino)) { // ronda sempre por perto de você
+      const perto = this.distancias.reduce((l, d, i) => { if (d >= 2 && d <= 5 && i !== aqui) l.push(i); return l; }, []);
+      m.destino = lab.sortear(perto); m.mapa = distanciasDe(lab.vizinhas, m.destino); m.apressado = salas > 6;
+    }
+    const livre = o => caminhoLivre(muros, daqui, { x: o.x, y: 60, z: o.z }, 21) === 1;
+    if (m.modo === 'cacada' && (salas === 0 || ve) && (salas === 0 || livre(voce))) { m.alvo = voce; return; }
+    // Vai reto até a sala mais adiante do caminho que dê para alcançar sem encostar em uma quina.
+    const mapa = m.modo === 'cacada' ? this.distancias : m.mapa;
+    let s = aqui; m.alvo = centroDaSala(aqui);
+    for (let k = 0; k < 6 && mapa[s] > 0; k++) {
+      s = lab.vizinhas[s].find(v => mapa[v] < mapa[s]);
+      const o = centroDaSala(s);
+      if (!livre(o)) break;
+      m.alvo = o;
+    }
+  },
+  moverMonstro(j) {
+    const m = this.monstro, { RITMO, EMBALO, GANHO, CURVA, GIRO, BOTE } = MONSTRO, { pos, vel } = m;
+    Object.assign(m.antes, pos);
+    if (this.ticks % 16 === 0) this.pensar(j);
+    if (!m.alvo || m.modo === 'sono') return;
+    if (m.modo === 'cacada' && this.distancias[salaEm(pos)] === 0) m.alvo = j.pos;
+    const pula = m.modo === 'cacada' || m.apressado, dx = m.alvo.x - pos.x, dz = m.alvo.z - pos.z, quer = Math.atan2(-dx, -dz), falta = Math.atan2(Math.sin(quer - m.yaw), Math.cos(quer - m.yaw)), torto = Math.abs(falta);
+    m.yaw += limitar(falta, -GIRO * DT, GIRO * DT);
+    if (!pula) m.embalo = Math.max(EMBALO[0], m.embalo - 200 * DT); else if (torto > 0.7) m.embalo = Math.max(EMBALO[0], m.embalo - CURVA * DT);
+    // Aqui entram os 50%: o embalo cresce como o seu, e ele anda metade.
+    const v = Math.hypot(dx, dz) < 6 ? 0 : RITMO * m.embalo * (torto > 1.2 ? 0.45 : 1), sobe = vel.y;
+    vel.x = -Math.sin(m.yaw) * v; vel.z = -Math.cos(m.yaw) * v; vel.y = 0;
+    const blocos = this.fase.perto(pos);
+    deslizar(blocos, pos, vel); pos.y = m.antes.y; desencravar(blocos, pos);
+
+    vel.y = sobe;
+    if (m.noChao && pula) { m.noChao = false; vel.y = FISICA.PULO; this.longe(1500, () => som.puloDoMonstro()); }
+    if (!m.noChao) {
+      pos.y += (vel.y - FISICA.GRAVIDADE * DT / 2) * DT; vel.y -= FISICA.GRAVIDADE * DT;
+      if (pos.y <= FISICA.FOLGA) { m.impacto = -vel.y; pos.y = FISICA.FOLGA; vel.y = 0; m.noChao = true; m.embalo = Math.min(bhopFacil() ? EMBALO[1] : MONSTRO.AUGE_CLASSICO, m.embalo + GANHO); }
+    } else if ((this.passoDaRonda += DT) > 0.47) { this.passoDaRonda = 0; if (v) this.longe(1100, () => som.passoDoMonstro()); }
+
+    if (!ajustes.voando && Math.hypot(pos.x - j.pos.x, pos.z - j.pos.z) < BOTE && Math.abs(pos.y - j.pos.y) < 66) this.capturar(j);
+  },
+  /* Toca um som do lugar onde o monstro está. */
+  longe(alcance, tocar) {
+    const { pos } = this.monstro, dx = pos.x - camera.position.x, dz = pos.z - camera.position.z, d = Math.hypot(dx, dz), a = Math.atan2(-dx, -dz) - olhar.yaw;
+    som.deLado(Math.max(0, 1 - d / alcance) ** 1.5, -Math.sin(a) * Math.min(1, d / 120) * 0.85, tocar);
+  },
+
+  capturar(j) {
+    jogo.estado = 'fim'; jogo.tentativa++; jogo.ritmo = 0;
+    $('hud').hidden = true;
+    soltarTudo(); terceira.danca.parar(); this.calar(); som.susto(); efeitos.falar('queda');
+    const m = this.monstro, yaw = Math.atan2(j.pos.x - m.pos.x, j.pos.z - m.pos.z);
+    this.captura = { t: 0, x: j.pos.x, y: Math.min(j.pos.y + FISICA.OLHOS, SALAS.TETO - 46), z: j.pos.z, yaw, de: olhar.yaw, pitch: olhar.pitch, dist: Math.max(60, Math.hypot(m.pos.x - j.pos.x, m.pos.z - j.pos.z)) };
+    $('fTitulo').textContent = 'Ele pegou você'; $('fRecorde').hidden = $('fProxima').hidden = $('fDiferenca').hidden = true;
+    $('fTempo').textContent = formatarTempo(msDeTicks(jogo.ticks)); $('fVel').textContent = `${Math.round(jogo.velMax)} u/s`; $('fPulos').textContent = jogo.pulos;
+    $('fRotulo').textContent = 'Chaves'; $('fComparacao').textContent = `${this.pegas} de ${SALAS.CHAVES}`;
+    $('fDeNovo').textContent = 'Tentar de novo'; $('fDeNovo').classList.add('principal');
+    const vez = jogo.tentativa;
+    setTimeout(() => {
+      if (jogo.estado !== 'fim' || jogo.tentativa !== vez) return;
+      if (document.pointerLockElement) document.exitPointerLock();
+      interface_.mostrar('fim'); $('fDeNovo').focus();
+    }, 1500);
+  },
+  /* A câmera vira para ele, que chega com o rosto na altura dos seus olhos. */
+  olharParaEle(dt) {
+    const c = this.captura, m = this.monstro, k = suave(0, 0.2, c.t), treme = poucoMovimento ? 0 : 1.6 * Math.exp(-c.t * 1.5), vira = Math.atan2(Math.sin(c.yaw - c.de), Math.cos(c.yaw - c.de)), d = misturar(c.dist, 46, suave(0.05, 0.42, c.t));
+    c.t += dt;
+    camera.position.set(c.x + Math.sin(c.t * 61) * treme, c.y + Math.sin(c.t * 73) * treme, c.z + Math.sin(c.t * 67) * treme);
+    camera.rotation.set(misturar(c.pitch, 0, k), c.de + vira * k, Math.sin(c.t * 47) * treme * 0.012);
+    m.raiz.visible = true; terceira.boneco.raiz.visible = false; terceira.recuo = 0;
+    m.animar(dt, { vel: 0, velY: 0, noChao: true, cacando: true, bote: suave(0.05, 0.4, c.t) });
+    m.raiz.rotation.y = c.yaw + PI; m.raiz.position.set(c.x - Math.sin(c.yaw) * d, 0, c.z - Math.cos(c.yaw) * d);
+    m.raiz.updateMatrixWorld(true); m.cabeca.getWorldPosition(vAlvo);
+    m.raiz.position.y = c.y - vAlvo.y - 7; m.raiz.position.x += (c.x - Math.sin(c.yaw) * d - vAlvo.x) * k; m.raiz.position.z += (c.z - Math.cos(c.yaw) * d - vAlvo.z) * k; // o rosto no centro da tela
+  },
+
+  /* A cada quadro: lâmpadas, chaves, monstro, sons e avisos na tela. */
+  mover(dt, noMenu) {
+    const m = this.monstro, { fase } = this, { estado } = jogo, pausado = estado === 'pausado', relogio = efeitos.relogio, t = limitar(jogo.acumulado / DT, 0, 1);
+    for (const c of fase.mundo.chaves) if (!c.pega) { c.corpo.rotation.y += pausado ? 0 : dt * 1.8; c.corpo.position.y = 58 + Math.sin(relogio * 2 + c.sala) * 4; }
+    m.raiz.visible = !noMenu;
+    if (!this.captura) {
+      if (!noMenu) {
+        m.raiz.position.set(misturar(m.antes.x, m.pos.x, t), misturar(m.antes.y, m.pos.y, t), misturar(m.antes.z, m.pos.z, t)); m.raiz.rotation.y = m.yaw;
+        if (!pausado) m.animar(dt, { vel: Math.hypot(m.vel.x, m.vel.z), velY: m.vel.y, noChao: m.noChao, impacto: m.impacto, cacando: m.modo === 'cacada' });
+        m.impacto = 0;
+      }
+    }
+    // Lâmpadas: algumas falham devagar, e todas enfraquecem perto dele.
+    const dadosDaLuz = LAMPADAS.image.data;
+    this.lampadas.forEach((l, i) => {
+      const o = centroDaSala(i), falha = l.falha && !poucoMovimento ? 0.35 + 0.65 * suave(-0.5, 0.1, Math.sin(relogio * 2.3 + l.fase) + 0.6 * Math.sin(relogio * 5.1 + l.fase * 2)) : 1;
+      const escuro = noMenu ? 1 : 0.16 + 0.84 * suave(120, 560, Math.hypot(o.x - m.pos.x, o.z - m.pos.z));
+      this.brilho[i] += (l.forca * falha * escuro - this.brilho[i]) * (1 - Math.exp(-dt * 7));
+      dadosDaLuz[i * 4] = Math.round(this.brilho[i] * 255);
+    });
+    LAMPADAS.needsUpdate = true;
+    if (noMenu) return;
+
+    const perto = Math.hypot(m.pos.x - jogo.jogador.pos.x, m.pos.z - jogo.jogador.pos.z), acordado = estado === 'jogando' && m.modo !== 'sono';
+    this.perigo = acordado ? 1 - suave(160, m.modo === 'cacada' ? 1100 : 620, perto) : 0;
+    const veu = estado === 'fim' ? 0 : Math.round(this.perigo * 20) / 20;
+    if (veu !== this.veu) { this.veu = veu; $('perigo').style.opacity = veu * 0.9; }
+    if (estado !== 'jogando') return;
+    som.ambienteBackrooms(1); som.rosnar(this.perigo);
+    if (this.perigo > 0.05 && (this.bate -= dt) < 0) { som.coracao(this.perigo); this.bate = misturar(1.05, 0.42, this.perigo); }
+    this.apontar();
+  },
+  /* Seta para a chave mais próxima ou, com todas, para a saída. */
+  apontar() {
+    if (!this.distancias) return;
+    const falta = this.fase.mundo.chaves.filter(c => !c.pega).sort((a, b) => this.distancias[a.sala] - this.distancias[b.sala])[0], alvo = falta || this.fase.saida, n = this.distancias[alvo.sala], { pos } = jogo.jogador;
+    const a = olhar.yaw - Math.atan2(pos.x - alvo.x, pos.z - alvo.z);
+    interface_.texto('hBussolaTexto', `${falta ? 'Chave' : 'Saída'} ${n ? `a ${n} ${n === 1 ? 'sala' : 'salas'}` : 'nesta sala'}`);
+    $('hSeta').style.transform = `rotate(${a.toFixed(2)}rad)`;
+  },
+  calar() { som.ambienteBackrooms(0); som.rosnar(0); }
 };
 
 /* ==========================================================================
@@ -8111,6 +8659,7 @@ terceira.mostrar();
 efeitos.montar();
 editor.montar();
 admin.montar();
+backrooms.montar();
 canivete.definirModo('vitrine');
 requestAnimationFrame(quadro);
 interface_.liberar();
