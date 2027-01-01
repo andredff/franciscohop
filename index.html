@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FranciscoHop</title>
-<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com física clássica de Quake/Source e air strafe. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem três fases, editor para criar e compartilhar as suas, personagem com elmos, asas, mascotes e emotes, efeitos visuais, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
+<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com bhop fácil ou a física clássica de Quake/Source. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem quatro fases, uma com rampas turbo e peças que se movem, editor para criar as suas, personagem com elmos, asas, mascotes e emotes, efeitos visuais, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3640">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,7 +94,8 @@ h1 i b { display: inline-block; font-weight: inherit; transform: translateY(var(
 .jogar::after { content: ""; width: 34px; height: 38px; background: var(--principal); clip-path: polygon(12% 0, 100% 50%, 0 100%); transition: transform .12s; }
 .jogar:hover::after, .jogar:focus-visible::after { transform: translateX(6px); background: var(--principal-sobre); }
 .jogar svg { width: 104px; height: 62px; display: block; }
-.m-inicio { fill: var(--tinta); stroke: var(--tinta); } .m-check { fill: var(--agua); stroke: var(--agua); } .m-fim { fill: var(--ouro); stroke: var(--ouro); } .m-normal { fill: var(--mapa); stroke: var(--mapa); }
+.m-inicio { fill: var(--tinta); stroke: var(--tinta); } .m-check { fill: var(--agua); stroke: var(--agua); } .m-fim { fill: var(--ouro); stroke: var(--ouro); } .m-normal { fill: var(--mapa); stroke: var(--mapa); } .m-rampa { fill: var(--coral); stroke: var(--coral); } .m-movel { fill-opacity: .55; } .m-perigo { stroke: #ff2d3f; stroke-width: 3; }
+.facil .so-classico { display: none; } .explica { margin: 6px 0 0; font-size: 14px; opacity: .8; }
 .jogar strong { display: block; font: var(--titulo); font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .12em; }
 .jogar small { display: block; font-size: 14px; color: var(--suave); margin-top: 3px; }
 .jogar .marca { text-align: right; font-size: 13px; color: var(--suave); }
@@ -256,12 +257,12 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 26px; background: var
 /* --- editor: painel à esquerda, pista ao vivo à direita --- */
 #editor { pointer-events: none; overflow: hidden; }
 #editor > * { pointer-events: auto; }
-.ed-painel { position: absolute; inset: 0 auto 0 0; width: min(430px, 100%); overflow: auto; display: grid; }
+.ed-painel { position: absolute; inset: 0 auto 0 0; width: min(430px, 100%); overflow: auto; }
 .ed-painel > .facetas { padding: 18px 52px 24px 24px; display: grid; gap: 16px; align-content: start; min-height: 100%; }
 #eNome { font: var(--titulo); font-size: 24px; padding: 7px 12px; }
 #ePecas { display: flex; flex-wrap: wrap; gap: 4px; }
 #ePecas button { padding: 0; width: 36px; height: 36px; min-height: 0; clip-path: none; font-size: 15px; background: #b9503a; color: #fff; }
-#ePecas button.check { background: #0c7f70; } #ePecas button.fim { background: var(--ouro); color: var(--ouro-tinta); } #ePecas button.inicio { background: var(--tinta); color: var(--noite); }
+#ePecas button.check { background: #0c7f70; } #ePecas button.rampa { background: #c2410c; } #ePecas button.fim { background: var(--ouro); color: var(--ouro-tinta); } #ePecas button.inicio { background: var(--tinta); color: var(--noite); }
 #ePecas button:hover { filter: brightness(1.15); }
 #ePecas button[aria-pressed=true] { outline: 3px solid var(--tinta); outline-offset: 2px; }
 #ePecas button.problema { box-shadow: inset 0 -5px 0 #ff2d3f; }
@@ -304,6 +305,7 @@ dialog .janela { width: 100%; }
 #aviso.queda { color: var(--tinta); }
 #modoAdmin { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); background: var(--ouro); color: var(--ouro-tinta); font-weight: 700; font-size: 15px; padding: 5px 18px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); white-space: nowrap; }
 #clarao { position: absolute; inset: 0; background: #ffd9a8; opacity: 0; }
+#clarao.morte { background: #ff2a35; }
 #clarao.mostra { animation: clarao .3s ease-out; }
 @keyframes clarao { from { opacity: .8; } to { opacity: 0; } }
 
@@ -644,6 +646,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 <section id="config" class="tela centro" aria-labelledby="cTitulo" hidden>
   <div class="facetas janela">
     <h2 id="cTitulo">Configurações</h2>
+    <div class="toda"><div id="cBhop"></div><p id="oBhop" class="explica"></p></div>
     <div class="campo so-toque"><label for="cToque">Sensibilidade do toque</label><output id="oToque" for="cToque"></output>
       <input id="cToque" type="range" min="0.5" max="10" step="0.1"></div>
     <div class="campo so-teclado"><label for="cSensibilidade">Sensibilidade do mouse</label><output id="oSensibilidade" for="cSensibilidade"></output>
@@ -658,7 +661,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <input id="cDistancia" type="range" min="110" max="260" step="5"></div>
     <label class="campo chave"><span>Pulo automático<small class="so-teclado">Segurar espaço emenda os pulos</small><small class="so-toque">Segurar o botão emenda os pulos</small></span>
       <input id="cAutoPulo" type="checkbox" role="switch"></label>
-    <label class="campo chave so-toque"><span>Strafe automático<small>No ar, virar a câmera já ganha velocidade</small></span>
+    <label class="campo chave so-toque so-classico"><span>Strafe automático<small>No ar, virar a câmera já ganha velocidade</small></span>
       <input id="cStrafeAuto" type="checkbox" role="switch"></label>
     <button id="cCores" type="button">Cores da interface</button>
     <button id="cVoltar" type="button" class="principal">Voltar</button>
@@ -729,6 +732,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <p id="eSalto"></p>
       <div id="eTipo"></div>
       <div id="eMedidas" class="duas"></div>
+      <div id="eEspecial" class="duas"></div>
       <div><label for="eDica">Dica ao pisar nesta peça (opcional)</label><input id="eDica" type="text" maxlength="120" autocomplete="off"></div>
     </div>
     <p id="eProblemas"></p>
@@ -841,6 +845,25 @@ const FISICA = Object.freeze({
 });
 const DT = 1 / FISICA.TICKS;
 
+/* Bhop fácil, o padrão. Gravidade, pulo e colisão são os mesmos; no ar, a velocidade
+   segue a câmera e os erros são perdoados. O "Clássico" das configurações ignora tudo isto. */
+const FACIL = Object.freeze({
+  VEL_DESEJADA_AR: 66,      // no clássico, 30: cada volta do mouse rende mais que o dobro
+  AR_RAPIDO: [450, 1000],   // entre estas velocidades o ganho volta aos poucos ao do clássico
+  GIRO_MINIMO: 0.15,        // rad/s de mouse a partir de que o strafe entra sozinho
+  CURVA: 3.4,               // rad/s com que a velocidade se vira para onde a câmera olha
+  CENTRAR: 0.5,             // o mesmo, mas já quase alinhada: devagar, para tremer o mouse não render
+  VEL_RETO: 330, ACEL_RETO: 170, // só com W, no ar, embala até aqui
+  FREIO_AR: 5,              // S no ar freia sem parar de uma vez
+  BUFFER_PULO: 14,          // ticks (110 ms) em que um toque de pulo adiantado continua valendo
+  PERDAO_ATRITO: 10,        // ticks no chão, depois do pouso, sem perder velocidade
+  PERDAO_BORDA: 12,         // ticks depois de sair da borda em que ainda dá para pular
+  DEGRAU_AR: 34             // desnível perdoado ao cair um pouco antes da plataforma
+});
+
+/* Rampa turbo: desliza sem atrito, leva até a velocidade dela e lança no fim. */
+const RAMPA = Object.freeze({ VEL: 720, ACEL: 2600, LADO: 130 });
+
 /* Ajustes do painel de admin. Com qualquer um fora do normal, a corrida não vale recorde. */
 const ajustes = { gravidade: 1, voando: false, velocidadeVoo: 1200, atravessar: true };
 
@@ -854,7 +877,15 @@ class Plataforma {
   /* x, z: centro · topo: altura da superfície · comp, larg, alt: dimensões · rumo: radianos */
   constructor(dados) {
     Object.assign(this, dados);
-    const { x, z, topo, comp, larg, alt, rumo } = this;
+    this.rampa ||= 0;                                // quanto sobe do começo ao fim
+    this.inclina = this.rampa / this.comp;
+    this.base = this.antes = { x: this.x, z: this.z, topo: this.topo, rumo: this.rumo };
+    this.assentar();
+  }
+
+  /* Recalcula direções, limites e planos a partir de x, z, topo e rumo. */
+  assentar() {
+    const { x, z, topo, comp, larg, alt, rumo, rampa, inclina } = this;
     this.frente = { x: -Math.sin(rumo), z: -Math.cos(rumo) };
     this.direita = { x: Math.cos(rumo), z: -Math.sin(rumo) };
 
@@ -862,7 +893,7 @@ class Plataforma {
     const extX = Math.abs(this.frente.x) * comp / 2 + Math.abs(this.direita.x) * larg / 2;
     const extZ = Math.abs(this.frente.z) * comp / 2 + Math.abs(this.direita.z) * larg / 2;
     this.min = { x: x - extX - meia, y: topo - alt - FISICA.ALTURA, z: z - extZ - meia };
-    this.max = { x: x + extX + meia, y: topo, z: z + extZ + meia };
+    this.max = { x: x + extX + meia, y: topo + rampa, z: z + extZ + meia };
 
     // Lista achatada [nx, ny, nz, d]: um ponto está dentro quando n·p < d em todos os planos.
     const planos = [0, 1, 0, this.max.y, 0, -1, 0, -this.min.y];
@@ -873,7 +904,34 @@ class Plataforma {
     lado(this.direita, larg / 2); lado(oposto(this.direita), larg / 2);
     // Chanfros alinhados aos eixos: sem eles, as quinas de blocos girados ficariam infladas demais.
     planos.push(1, 0, 0, this.max.x, -1, 0, 0, -this.min.x, 0, 0, 1, this.max.z, 0, 0, -1, -this.min.z);
+    if (rampa) { // o topo inclinado; a quina mais baixa do corpo é a que encosta
+      const n = Math.hypot(1, inclina), nx = -this.frente.x * inclina / n, nz = -this.frente.z * inclina / n, ny = 1 / n;
+      planos.push(nx, ny, nz, nx * x + ny * (topo + rampa / 2) + nz * z + meia * (Math.abs(nx) + Math.abs(nz)));
+    }
     this.planos = new Float64Array(planos);
+  }
+
+  /* Altura da superfície na coordenada local `a`. */
+  alturaEm(a) { return this.topo + this.inclina * Math.min(this.comp, Math.max(0, a + this.comp / 2)); }
+
+  /* Onde a peça está no instante `t` (segundos). null: no meio do percurso. */
+  poseEm(t) {
+    const { base: b, move } = this;
+    if (!move || t === null) return b;
+    const volta = t / this.ciclo + this.indice * 0.37, vai = Math.sin(volta * 2 * Math.PI) * (this.curso || 0);
+    if (move === 'lado') return { x: b.x + Math.cos(b.rumo) * vai, z: b.z - Math.sin(b.rumo) * vai, topo: b.topo, rumo: b.rumo };
+    if (move === 'alto') return { x: b.x, z: b.z, topo: b.topo + vai, rumo: b.rumo };
+    return { x: b.x, z: b.z, topo: b.topo, rumo: b.rumo + (move === 'giraE' ? 2 : -2) * Math.PI * (volta % 1) };
+  }
+  colocar(t) {
+    this.antes = t === null ? this.base : this.poseEm(t - DT);
+    Object.assign(this, this.poseEm(t));
+    this.assentar();
+  }
+  /* Leva um ponto junto com a peça, do tick anterior para este. */
+  levar(pos) {
+    const { antes: q } = this, g = this.rumo - q.rumo, c = Math.cos(g), s = Math.sin(g), dx = pos.x - q.x, dz = pos.z - q.z;
+    pos.x = this.x + dx * c + dz * s; pos.z = this.z - dx * s + dz * c; pos.y += this.topo - q.topo;
   }
 
   /* Coordenadas locais de um ponto: a = ao longo do rumo, l = para a direita. */
@@ -945,6 +1003,8 @@ const novoJogador = () => ({
   pos: { x: 0, y: 0, z: 0 },   // centro da base (pés)
   vel: { x: 0, y: 0, z: 0 },
   chao: null,                  // plataforma sob os pés, ou null no ar
+  yawAntes: null, giro: 0,     // giro da câmera, suavizado: aciona o strafe do bhop fácil
+  solo: 0, ar: 99,             // ticks desde que pousou e desde que saiu da borda sem pular
   embalo: true,                // parado ou quase: precisa correr antes de emendar pulos
   pulou: false, pousou: false, // eventos do último tick, para som e animação
   impacto: 0, degrau: 0
@@ -1017,7 +1077,7 @@ function deslizar(blocos, pos, vel) {
 
 /* Desliza e, se bater numa parede baixa, tenta subir o degrau. No ar isso só vale
    caindo (regra do Quake 3): perdoa a quina da plataforma sem ajudar quem está subindo. */
-function mover(blocos, j) {
+function mover(blocos, j, alturaDoDegrau = FISICA.DEGRAU) {
   const { pos, vel } = j;
   const p0 = { ...pos }, v0 = { ...vel };
   const contatos = deslizar(blocos, pos, vel);
@@ -1025,7 +1085,7 @@ function mover(blocos, j) {
 
   const p1 = { ...pos }, v1 = { ...vel };
   Object.assign(pos, p0); Object.assign(vel, v0);
-  ate.x = pos.x; ate.y = pos.y + FISICA.DEGRAU + FISICA.FOLGA; ate.z = pos.z;
+  ate.x = pos.x; ate.y = pos.y + alturaDoDegrau + FISICA.FOLGA; ate.z = pos.z;
   tracar(blocos, pos, ate, trDegrau);
   pos.y += (ate.y - pos.y) * trDegrau.fracao;
   const subiu = pos.y - p0.y;
@@ -1041,23 +1101,68 @@ function mover(blocos, j) {
   } else { Object.assign(pos, p1); Object.assign(vel, v1); }
 }
 
+/* Sobre uma peça que anda ou gira, `vel` é medida em relação a ela. Na troca de chão a
+   velocidade da peça é descontada ou devolvida: pular dela não cria nem perde embalo. */
+const trPeca = { x: 0, y: 0, z: 0 };
+function trocarChao(j, novo) {
+  for (const [p, sinal] of [[j.chao, 1], [novo, -1]]) if (p?.move) {
+    Object.assign(trPeca, j.pos); p.levar(trPeca);
+    j.vel.x += sinal * (trPeca.x - j.pos.x) / DT; j.vel.z += sinal * (trPeca.z - j.pos.z) / DT;
+  }
+  j.chao = novo;
+}
+
 /* Descobre se há chão até 2 u abaixo dos pés e encosta nele. */
 function detectarChao(blocos, j) {
-  const antes = j.chao;
-  j.chao = null;
-  if (j.vel.y > FISICA.SUBIDA_LIVRE) return;
+  const antes = j.chao, subindo = j.vel.y > FISICA.SUBIDA_LIVRE;
+  if (subindo && (j.pulou || j.vel.y > velHorizontal(j))) { if (antes) trocarChao(j, null); return; }
   ate.x = j.pos.x; ate.y = j.pos.y - FISICA.ALCANCE_CHAO; ate.z = j.pos.z;
   tracar(blocos, j.pos, ate, trChao);
-  if (!trChao.bloco || trChao.ny < FISICA.NORMAL_CHAO) return;
+  if (!trChao.bloco || trChao.ny < FISICA.NORMAL_CHAO || (subindo && !trChao.bloco.rampa)) { if (antes) trocarChao(j, null); return; } // subindo depressa, só a rampa segura
   j.pos.y += (ate.y - j.pos.y) * trChao.fracao;
-  j.chao = trChao.bloco;
+  if (trChao.bloco !== antes) trocarChao(j, trChao.bloco);
   j.pousou = !antes;
 }
 
-/* Um tick de simulação. cmd = { frente, lado: -1..1, yaw: radianos, pular: bool } */
+/* Um tick sobre a rampa turbo. O pulo só volta depois do lançamento. */
+function subirRampa(blocos, j, r, dx, dz) {
+  const { pos, vel } = j, f = r.frente, d = r.direita;
+  let frente = vel.x * f.x + vel.z * f.z, lado = vel.x * d.x + vel.z * d.z;
+  if (frente < RAMPA.VEL) frente = Math.min(RAMPA.VEL, frente + RAMPA.ACEL * DT);
+  lado += ((dx * d.x + dz * d.z) * RAMPA.LADO - lado) * (1 - Math.exp(-DT * 7));
+  vel.x = f.x * frente + d.x * lado; vel.z = f.z * frente + d.z * lado; vel.y = frente * r.inclina + 2; // um fio acima da superfície: rente a ela, o arredondamento travaria o deslize
+  deslizar(blocos, pos, vel);
+}
+
+/* Bhop fácil, no ar. Virar o mouse já aperta o A ou o D certo; com W, a velocidade se vira
+   para onde a câmera olha e ganha um pouco de embalo. Nada disso cria velocidade parado. */
+function planar(vel, cmd, giro) {
+  const fx = -Math.sin(cmd.yaw), fz = -Math.cos(cmd.yaw), virando = cmd.frente >= 0 && Math.abs(giro) > FACIL.GIRO_MINIMO;
+  const firme = Math.abs(cmd.lado) > Math.abs(cmd.frente) * 0.75; // no analógico, só um empurrão claro para o lado conta
+  const lado = (firme && cmd.lado) || (virando ? -Math.sign(giro) : 0), v = Math.hypot(vel.x, vel.z);
+  if (cmd.frente < 0) acelerar(vel, -fx, -fz, FISICA.VEL_DESEJADA_AR, FISICA.VEL_CHAO, FACIL.FREIO_AR);
+  // Quanto a velocidade já pende para o lado do strafe: só gira o que ficou para trás da câmera.
+  const torta = vel.x * -fz + vel.z * fx, pende = lado ? torta * Math.sign(lado) : -1, pressa = Math.abs(torta) > FACIL.VEL_DESEJADA_AR + 3 ? FACIL.CURVA : FACIL.CENTRAR;
+  if ((cmd.frente > 0 || (virando && !firme)) && v > 30 && pende < 0) {
+    const falta = Math.atan2(vel.x * fz - vel.z * fx, vel.x * fx + vel.z * fz), g = Math.max(-pressa * DT, Math.min(pressa * DT, falta)), c = Math.cos(g), s = Math.sin(g), x = vel.x;
+    vel.x = x * c - vel.z * s; vel.z = x * s + vel.z * c;
+  }
+  if (cmd.frente > 0) acelerar(vel, fx, fz, FACIL.VEL_RETO, FACIL.VEL_RETO, FACIL.ACEL_RETO / FACIL.VEL_RETO);
+  if (!lado) return;
+  const [lento, rapido] = FACIL.AR_RAPIDO, k = Math.min(1, Math.max(0, (v - lento) / (rapido - lento)));
+  acelerar(vel, -fz * Math.sign(lado), fx * Math.sign(lado), FACIL.VEL_DESEJADA_AR + (FISICA.VEL_DESEJADA_AR - FACIL.VEL_DESEJADA_AR) * k, FISICA.VEL_CHAO, FISICA.ACEL_AR);
+}
+
+/* Um tick de simulação. cmd = { frente, lado: -1..1, yaw: radianos, pular, facil: bool } */
 function simularTick(blocos, j, cmd) {
   j.pulou = j.pousou = false; j.impacto = j.degrau = 0;
-  const { pos, vel } = j;
+  const { pos, vel } = j, { facil } = cmd;
+  const passo = j.yawAntes === null ? 0 : cmd.yaw - j.yawAntes;
+  j.yawAntes = cmd.yaw;
+  j.giro += ((Math.abs(passo) < 0.3 ? passo / DT : 0) - j.giro) * 0.2; // salto grande: renasceu
+  // Peças em movimento: leva quem está em cima e empurra quem está no caminho.
+  if (j.chao?.move) j.chao.levar(pos);
+  desencravar(blocos, pos);
 
   // Direção desejada: teclas giradas pela câmera (yaw 0 olha para -Z).
   const sen = Math.sin(cmd.yaw), cos = Math.cos(cmd.yaw);
@@ -1068,23 +1173,28 @@ function simularTick(blocos, j, cmd) {
   if (m > 0) { dx /= m; dz /= m; }
 
   // O pulo vem antes do atrito: quem pula no tick em que aterrissa não perde velocidade.
-  if (j.chao && cmd.pular) { vel.y = FISICA.PULO; j.chao = null; j.pulou = true; }
+  const rampa = j.chao?.rampa ? j.chao : null;
+  if (cmd.pular && !rampa && (j.chao || (facil && j.ar < FACIL.PERDAO_BORDA))) { trocarChao(j, null); vel.y = FISICA.PULO; j.pulou = true; j.ar = 99; }
+  const noChao = !!j.chao;
 
-  if (j.chao) {
+  if (rampa) subirRampa(blocos, j, rampa, dx, dz);
+  else if (noChao) {
     vel.y = 0;
-    aplicarAtrito(vel);
+    if (!facil || j.solo >= FACIL.PERDAO_ATRITO) aplicarAtrito(vel);
     acelerar(vel, dx, dz, FISICA.VEL_CHAO, desejada, FISICA.ACEL_CHAO);
     mover(blocos, j);
   } else {
     vel.y -= FISICA.GRAVIDADE * ajustes.gravidade * DT / 2;
-    acelerar(vel, dx, dz, FISICA.VEL_DESEJADA_AR, desejada, FISICA.ACEL_AR);
+    if (facil) planar(vel, cmd, j.giro); else acelerar(vel, dx, dz, FISICA.VEL_DESEJADA_AR, desejada, FISICA.ACEL_AR);
     const queda = vel.y;
-    mover(blocos, j);
+    mover(blocos, j, facil ? FACIL.DEGRAU_AR : undefined);
     j.impacto = Math.max(0, -queda);
   }
 
   desencravar(blocos, pos);
   detectarChao(blocos, j);
+  j.solo = j.chao ? (j.pousou ? 0 : j.solo + 1) : 0;
+  j.ar = j.chao || rampa || j.pulou ? 99 : noChao ? 0 : j.ar + 1;
   if (j.chao) vel.y = 0;
   else { vel.y -= FISICA.GRAVIDADE * ajustes.gravidade * DT / 2; }
   if (!j.pousou) j.impacto = 0;
@@ -1117,6 +1227,36 @@ function querPular(j, cmd, segurando, toque) {
   else if (j.chao && vel < FISICA.VEL_MIN_ATRITO) j.embalo = true;
   if (segurando && j.embalo && cmd.frente > 0 && j.chao) return false;
   return segurando || toque;
+}
+
+/* --- partes que matam --- */
+/* Cada perigo é uma ou mais hastes deitadas: segmento, raio e faixa de altura. Encostou, morreu.
+   Medidas em coordenadas da peça (a = à frente, l = à direita, y acima do topo). */
+const PERIGOS = { espinhos: 'Espinhos', barra: 'Barra que gira', serra: 'Serra que anda' };
+const CORPO_PERIGO = 11; // meia largura do corpo para os perigos: menor que a da colisão, perdoa raspão
+
+function hastesDoPerigo(p, t) {
+  const volta = t / p.ritmo + p.indice * 0.29, L = p.larg / 2;
+  if (p.perigo === 'espinhos') return (p.comp >= 620 ? [-p.comp / 4, p.comp / 4] : [0]).map(a => ({ a1: a, l1: -L, a2: a, l2: L, raio: 15, baixo: -4, alto: 24 }));
+  if (p.perigo === 'barra') {
+    const r = Math.min(p.comp, p.larg) / 2 - 10, g = volta * 2 * Math.PI * (p.indice % 2 ? -1 : 1), a = Math.cos(g) * r, l = Math.sin(g) * r;
+    return [{ a1: -a, l1: -l, a2: a, l2: l, raio: 7, baixo: 12, alto: 28, giro: g, meia: r }];
+  }
+  return (p.comp >= 520 ? [-p.comp / 5, p.comp / 5] : [0]).map((a, i) => {
+    const l = Math.sin((volta + i / 2) * 2 * Math.PI) * (L - 36);
+    return { a1: a, l1: l - 30, a2: a, l2: l + 30, raio: 5, baixo: -4, alto: 38, centro: l };
+  });
+}
+/* O jogador, com os pés em `pos`, encosta no perigo da peça no instante `t`? */
+function tocaPerigo(p, pos, t) {
+  const y = pos.y - p.topo;
+  if (y > 60 || y < -90 || Math.hypot(pos.x - p.x, pos.z - p.z) > (p.comp + p.larg) / 2 + 40) return false;
+  const { a, l } = p.local(pos.x, pos.z);
+  return hastesDoPerigo(p, t).some(h => {
+    if (y > h.alto || y + FISICA.ALTURA < h.baixo) return false;
+    const da = h.a2 - h.a1, dl = h.l2 - h.l1, k = Math.max(0, Math.min(1, ((a - h.a1) * da + (l - h.l1) * dl) / (da * da + dl * dl)));
+    return Math.hypot(a - h.a1 - da * k, l - h.l1 - dl * k) < h.raio + CORPO_PERIGO;
+  });
 }
 
 /* ==========================================================================
@@ -1190,6 +1330,43 @@ const FASES = [
       { giro: 10, sobe: -150, vao: 310, comp: 280, larg: 220 },
       { tipo: 'fim', vao: 190, comp: 480, larg: 300 }
     ]
+  },
+  {
+    id: 'engrenagens', nome: 'Engrenagens', nivel: 'Desafio', ceu: 'neon',
+    resumo: 'Rampas turbo, peças que se movem e partes que matam',
+    cores: ['#3f6fd9', '#7d4fd0', '#1f93b0'], // nada de vermelho: aqui, vermelho mata
+    padrao: { comp: 340, larg: 280, vao: 125, giro: 0, sobe: 0, alt: 36 },
+    passos: [
+      { tipo: 'inicio', comp: 600, larg: 320, dica: 'Aqui as peças se movem. Tudo o que é vermelho mata' },
+      { vao: 110, comp: 380 },
+      { comp: 480, larg: 300, vao: 115, perigo: 'espinhos', dica: 'Espinhos: passe por cima pulando' },
+      { move: 'lado', curso: 80, ciclo: 5.5, comp: 360, larg: 300, dica: 'Esta peça vai e volta. Ela leva você junto' },
+      { giro: 12, move: 'lado', curso: 105, ciclo: 5, comp: 360, larg: 290, vao: 130 },
+      { tipo: 'check', giro: 10, comp: 540, larg: 270 },
+      // giram
+      { giro: -16, move: 'giraE', ciclo: 11, comp: 340, larg: 340, vao: 130, dica: 'Esta peça gira: mire no meio' },
+      { giro: -20, perigo: 'barra', ritmo: 5.6, comp: 460, larg: 460, vao: 140, dica: 'Pule a barra vermelha quando ela passar' },
+      { giro: -20, move: 'giraD', ciclo: 9, comp: 360, larg: 260, vao: 140 },
+      { giro: -12, perigo: 'barra', ritmo: 4.2, comp: 480, larg: 480, vao: 140 },
+      { tipo: 'check', comp: 540, larg: 270 },
+      // rampa turbo e trecho rápido
+      { tipo: 'rampa', vao: 90, comp: 440, larg: 250, rampa: 110, dica: 'Rampa turbo: só deslize. Ela acelera e lança você' },
+      { vao: 470, sobe: -140, comp: 940, larg: 360 },
+      { vao: 230, comp: 720, larg: 330 }, { giro: 12, vao: 250, comp: 680, larg: 330 },
+      { tipo: 'check', giro: 10, vao: 200, comp: 660, larg: 300 },
+      // serras e elevadores
+      { giro: 22, perigo: 'serra', ritmo: 3.6, comp: 460, larg: 320, dica: 'A serra vai de um lado ao outro: espere passar ou pule por cima' },
+      { giro: 24, move: 'alto', curso: 24, ciclo: 4, vao: 115 },
+      { giro: 22, move: 'alto', curso: 26, ciclo: 3.4, vao: 115 },
+      { giro: 14, perigo: 'serra', ritmo: 3, comp: 640, larg: 320, vao: 120 },
+      { tipo: 'check', comp: 540, larg: 270 },
+      // tudo junto
+      { giro: -22, move: 'lado', curso: 95, ciclo: 4.4, comp: 340, larg: 290 },
+      { giro: -26, move: 'giraE', ciclo: 8, comp: 340, larg: 340, vao: 130 },
+      { giro: -20, perigo: 'barra', ritmo: 3.8, comp: 480, larg: 460, vao: 135 },
+      { tipo: 'rampa', giro: -8, vao: 110, comp: 460, larg: 250, rampa: 150, dica: 'Última rampa: aponte para a chegada' },
+      { tipo: 'fim', vao: 540, sobe: -190, comp: 860, larg: 440 }
+    ]
   }
 ];
 
@@ -1207,6 +1384,7 @@ function montarFase(def) {
     const fx = -Math.sin(rumo), fz = -Math.cos(rumo);
     const avanco = (indice ? p.vao : 0) + p.comp / 2;
     const plataforma = new Plataforma({ ...p, indice, rumo, topo, x: x + fx * avanco, z: z + fz * avanco });
+    topo += plataforma.rampa; // a próxima peça parte do alto da rampa
     x = plataforma.x + fx * p.comp / 2;
     z = plataforma.z + fz * p.comp / 2;
     if (p.tipo === 'inicio' || p.tipo === 'check') { plataforma.ordem = checkpoints.length; checkpoints.push(plataforma); }
@@ -1214,10 +1392,12 @@ function montarFase(def) {
   });
   // Altura de queda por trecho: a mais baixa entre as próximas plataformas, com folga.
   plataformas.forEach((p, i) => {
-    p.alturaQueda = Math.min(...plataformas.slice(Math.max(0, i - 1), i + 5).map(q => q.topo)) - LIMITE_QUEDA;
+    p.alturaQueda = Math.min(...plataformas.slice(Math.max(0, i - 1), i + 5).map(q => q.topo - (q.move === 'alto' ? q.curso : 0))) - LIMITE_QUEDA;
   });
-  return { def, plataformas, checkpoints, fim: plataformas[plataformas.length - 1] };
+  return { def, plataformas, checkpoints, fim: plataformas[plataformas.length - 1], moveis: plataformas.filter(p => p.move), perigos: plataformas.filter(p => p.perigo) };
 }
+/* Põe as peças que se movem onde elas estão no instante `t`; null devolve todas ao meio do percurso. */
+function moverPecas(fase, t) { for (const p of fase.moveis) p.colocar(t); }
 
 /* Ponto e direção de nascimento numa plataforma de início ou checkpoint. */
 function pontoDeSaida(p) {
@@ -1237,7 +1417,22 @@ function posicionar(j, p) {
 const LIMITES_PECA = { vao: [40, 600], giro: [-90, 90], sobe: [-300, 54], comp: [60, 1200], larg: [60, 700], alt: [16, 80] }; // [mínimo, máximo]
 const PECA_PADRAO = { tipo: 'normal', comp: 270, larg: 230, vao: 140, giro: 0, sobe: 0, alt: 36, dica: '' };
 // Largada e checkpoint precisam de espaço para renascer e correr; a chegada, de espaço para o pórtico.
-const MINIMOS_TIPO = { inicio: { comp: 220, larg: 100 }, check: { comp: 220, larg: 80 }, fim: { comp: 200, larg: 160 } };
+const MINIMOS_TIPO = { inicio: { comp: 220, larg: 100 }, rampa: { comp: 200, larg: 100 }, check: { comp: 220, larg: 80 }, fim: { comp: 200, larg: 160 } };
+/* Peças especiais: movimento, perigo e rampa. Só entram na peça quando são usadas. */
+const MOVIMENTOS = { lado: 'Vai e volta', alto: 'Sobe e desce', giraE: 'Gira à esquerda', giraD: 'Gira à direita' };
+const LIMITES_ESPECIAIS = { curso: [10, 160, 80], ciclo: [2, 16, 5], ritmo: [1.5, 10, 4], rampa: [20, 240, 110] }; // [mínimo, máximo, padrão]
+function copiarEspeciais(para, de) {
+  const medida = (c, maximo = Infinity) => { const [min, max, padrao] = LIMITES_ESPECIAIS[c]; para[c] = Math.min(max, maximo, Math.max(min, Number.isFinite(de[c]) ? de[c] : padrao)); };
+  for (const c of ['move', 'perigo', ...Object.keys(LIMITES_ESPECIAIS)]) if (para !== de) delete para[c];
+  const { move, perigo } = de;
+  if (para.tipo === 'rampa') medida('rampa', para.comp * 0.6);
+  if (para.tipo !== 'normal') return para;
+  if (Object.hasOwn(MOVIMENTOS, String(move))) { para.move = move; medida('ciclo'); if (move === 'lado') medida('curso'); else if (move === 'alto') medida('curso', 50); }
+  if (Object.hasOwn(PERIGOS, String(perigo))) { para.perigo = perigo; if (perigo !== 'espinhos') medida('ritmo'); }
+  return para;
+}
+const especiaisDe = p => { const e = copiarEspeciais({ tipo: p.tipo, comp: p.comp }, p); delete e.tipo; delete e.comp; return Object.keys(e).length ? [e] : []; };
+
 const MAX_PECAS = 80, MAX_NOME = 28, MAX_DICA = 120, MAX_FASES = 40;
 const TOPO_MIN = -720, TOPO_MAX = 2600; // abaixo do mínimo, a peça e a queda encostam na água
 
@@ -1247,11 +1442,11 @@ const texto = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007
 function validarFase(bruta) {
   if (!bruta || typeof bruta !== 'object' || !Array.isArray(bruta.passos) || bruta.passos.length < 2) return null;
   const passos = bruta.passos.slice(0, MAX_PECAS).map((p, i, todas) => {
-    const limpa = { tipo: i === 0 ? 'inicio' : i === todas.length - 1 ? 'fim' : p?.tipo === 'check' ? 'check' : 'normal' };
+    const limpa = { tipo: i === 0 ? 'inicio' : i === todas.length - 1 ? 'fim' : p?.tipo === 'check' || p?.tipo === 'rampa' ? p.tipo : 'normal' };
     for (const [c, [min, max]] of Object.entries(LIMITES_PECA)) limpa[c] = Number.isFinite(p?.[c]) ? Math.min(max, Math.max(min, p[c])) : PECA_PADRAO[c];
     for (const [c, min] of Object.entries(MINIMOS_TIPO[limpa.tipo] || {})) limpa[c] = Math.max(limpa[c], min);
     limpa.dica = texto(p?.dica, MAX_DICA);
-    return limpa;
+    return copiarEspeciais(limpa, p || {});
   });
   const cores = [0, 1, 2].map(i => /^#[0-9a-f]{6}$/i.test(bruta.cores?.[i]) ? bruta.cores[i].toLowerCase() : ['#e2476f', '#7a4fd0', '#ee5f3c'][i]);
   return {
@@ -1270,20 +1465,20 @@ function novaFase() {
 }
 /* Cópia editável de qualquer fase: preenche os valores padrão e troca as dicas por texto. */
 function copiarFase(def, nome) {
-  return validarFase({ nome, cores: def.cores, ceu: def.ceu, passos: def.passos.map(p => ({ ...PECA_PADRAO, ...def.padrao, ...p, dica: DICAS[p.dica] ? DICAS[p.dica](true) : p.dica || '' })) });
+  return validarFase({ nome, cores: def.cores, ceu: def.ceu, passos: def.passos.map(p => ({ ...PECA_PADRAO, ...def.padrao, ...p, dica: dicaPronta(p.dica, true) || '' })) });
 }
 
 /* Impressão digital da pista: um recorde só vale enquanto as peças forem as mesmas. */
 function assinar(def) {
   let h = 2166136261;
-  for (const c of JSON.stringify(def.passos.map(p => [p.tipo, p.comp, p.larg, p.vao, p.giro, p.sobe, p.alt]))) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  for (const c of JSON.stringify(def.passos.map(p => [p.tipo, p.comp, p.larg, p.vao, p.giro, p.sobe, p.alt, ...especiaisDe(p)]))) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return (h >>> 0).toString(36);
 }
 const sementeDe = id => { let h = 7; for (const c of id) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h >>> 0; };
 
 /* Código de fase: texto curto para mandar a outra pessoa. */
 function codificarFase({ nome, cores, ceu, passos }) {
-  const bytes = new TextEncoder().encode(JSON.stringify({ n: nome, c: cores, u: ceu, p: passos.map(p => [p.tipo === 'check' ? 1 : 0, p.vao, p.giro, p.sobe, p.comp, p.larg, p.alt, ...(p.dica ? [p.dica] : [])]) }));
+  const bytes = new TextEncoder().encode(JSON.stringify({ n: nome, c: cores, u: ceu, p: passos.map(p => { const e = especiaisDe(p); return [{ check: 1, rampa: 2 }[p.tipo] || 0, p.vao, p.giro, p.sobe, p.comp, p.larg, p.alt, ...(p.dica || e.length ? [p.dica || ''] : []), ...e]; }) }));
   return 'FHOP1.' + btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 }
 function decodificarFase(codigo) {
@@ -1292,28 +1487,33 @@ function decodificarFase(codigo) {
     if (!m) return null;
     const bytes = Uint8Array.from(atob(m[1].replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
     const { n, c, u, p } = JSON.parse(new TextDecoder().decode(bytes));
-    return validarFase({ nome: n, cores: c, ceu: u, passos: p.map(([k, vao, giro, sobe, comp, larg, alt, dica]) => ({ tipo: k ? 'check' : 'normal', vao, giro, sobe, comp, larg, alt, dica })) });
+    return validarFase({ nome: n, cores: c, ceu: u, passos: p.map(([k, vao, giro, sobe, comp, larg, alt, dica, e]) => ({ ...e, tipo: ['normal', 'check', 'rampa'][k] || 'normal', vao, giro, sobe, comp, larg, alt, dica })) });
   } catch { return null; }
 }
 
+/* Impulso para cima ao sair de uma peça: o do pulo ou o do lançamento da rampa. */
+const impulsoDe = p => p?.rampa ? RAMPA.VEL * p.inclina : FISICA.PULO;
+const tempoDeVoo = (impulso, sobe) => (impulso + Math.sqrt(Math.max(0, impulso ** 2 - 2 * FISICA.GRAVIDADE * sobe))) / FISICA.GRAVIDADE;
 /* Velocidade horizontal que um salto pede: distância livre dividida pelo tempo no ar. */
-function velocidadeDoSalto(vao, sobe) {
-  const tempo = (FISICA.PULO + Math.sqrt(Math.max(0, FISICA.PULO ** 2 - 2 * FISICA.GRAVIDADE * sobe))) / FISICA.GRAVIDADE;
+function velocidadeDoSalto(vao, sobe, de) {
+  const tempo = tempoDeVoo(impulsoDe(de), sobe);
   return Math.max(0, vao - FISICA.LARGURA) / tempo; // o corpo ainda se apoia 16 u além de cada borda
 }
 
 /* Problemas que travariam a pista: peça dentro de outra, teto baixo demais ou água. */
 function conferirFase(fase) {
   const P = fase.plataformas, avisos = [];
+  // Espaço que a peça ocupa contando o movimento: quem gira ocupa um círculo.
+  const medidas = new Map(P.map(p => { const gira = p.move?.startsWith('gira'), d = Math.hypot(p.comp, p.larg), c = p.move === 'alto' ? p.curso : 0; return [p, { giro: gira && d / 2, comp: p.comp, larg: p.larg + (p.move === 'lado' ? 2 * p.curso : 0), teto: p.topo + p.rampa + c, piso: p.topo - p.alt - c }]; }));
   const separados = (p, q) => [p.frente, p.direita, q.frente, q.direita].some(e => {
-    const meia = r => (Math.abs(r.frente.x * e.x + r.frente.z * e.z) * r.comp + Math.abs(r.direita.x * e.x + r.direita.z * e.z) * r.larg) / 2;
+    const meia = r => medidas.get(r).giro || (Math.abs(r.frente.x * e.x + r.frente.z * e.z) * medidas.get(r).comp + Math.abs(r.direita.x * e.x + r.direita.z * e.z) * medidas.get(r).larg) / 2;
     return Math.abs((q.x - p.x) * e.x + (q.z - p.z) * e.z) >= meia(p) + meia(q) + 8;
   });
   for (let i = 0; i < P.length; i++) {
     if (P[i].topo < TOPO_MIN) avisos.push({ i, texto: `Peça ${i + 1} está baixa demais, quase na água` });
     if (P[i].topo > TOPO_MAX) avisos.push({ i, texto: `Peça ${i + 1} está alta demais, acima das nuvens` });
     for (let k = 0; k < i; k++) {
-      const [baixa, alta] = P[k].topo < P[i].topo ? [P[k], P[i]] : [P[i], P[k]], folga = alta.topo - alta.alt - baixa.topo;
+      const [baixa, alta] = P[k].topo < P[i].topo ? [P[k], P[i]] : [P[i], P[k]], folga = medidas.get(alta).piso - medidas.get(baixa).teto;
       if (folga < 135 && !separados(P[k], P[i])) avisos.push({ i, texto: folga < 0 ? `Peça ${i + 1} está encostada na peça ${k + 1}` : `Peças ${k + 1} e ${i + 1}: falta altura para passar entre elas` });
     }
   }
@@ -1906,6 +2106,8 @@ const montarCombinacao = receita => Object.fromEntries(DE_COMBINACAO.map(n => [n
 const CHAVE = 'franciscohop.v1';
 const LIMITES = { sensibilidade: [0.1, 10, 2], toque: [0.5, 10, 4], fov: [70, 120, 90], volume: [0, 100, 70], distancia: [110, 260, 170] }; // [mínimo, máximo, padrão]
 
+const SUFIXO_FACIL = ':facil'; // recordes do bhop fácil ficam separados dos do clássico
+
 const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 const misturar = (a, b, t) => a + (b - a) * t;
 const suave = (a, b, v) => { const t = limitar((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -1915,7 +2117,7 @@ function lerDados() {
   let salvo = {};
   try { salvo = JSON.parse(localStorage.getItem(CHAVE)) || {}; }
   catch { /* sem armazenamento ou conteúdo corrompido: começa do zero */ }
-  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true };
+  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true, bhop: salvo.config?.bhop === 'classico' ? 'classico' : 'facil' };
   for (const [nome, [min, max, padrao]] of Object.entries(LIMITES)) {
     const v = salvo.config?.[nome];
     config[nome] = typeof v === 'number' && Number.isFinite(v) ? limitar(v, min, max) : padrao;
@@ -1926,7 +2128,7 @@ function lerDados() {
     if (def && !minhas.some(f => f.id === def.id)) minhas.push(def);
   }
   const recordes = {};
-  for (const { id } of [...FASES, ...minhas]) {
+  for (const id of [...FASES, ...minhas].flatMap(f => [f.id, f.id + SUFIXO_FACIL])) {
     const r = salvo.recordes?.[id];
     if (r && Number.isFinite(r.ms) && r.ms > 0) {
       recordes[id] = { ms: r.ms, parciais: Array.isArray(r.parciais) ? r.parciais.map(v => Number.isFinite(v) ? v : null) : [] };
@@ -1936,9 +2138,11 @@ function lerDados() {
   return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), interface: validarInterface(salvo.interface), efeitos: validarEfeitos(salvo.efeitos), ambiente: validarAmbiente(salvo.ambiente) };
 }
 
+const bhopFacil = () => dados.config.bhop !== 'classico';
+const chaveDoRecorde = def => def.id + (bhopFacil() ? SUFIXO_FACIL : '');
 /* Recorde que ainda vale: numa fase criada, mudar as peças invalida o tempo antigo. */
 function recordeDe(def) {
-  const r = dados.recordes[def.id];
+  const r = dados.recordes[chaveDoRecorde(def)];
   return r && (!def.propria || r.pista === assinar(def)) ? r : undefined;
 }
 
@@ -2040,6 +2244,8 @@ const som = {
     if (prato[i] === 'x') this.sopro(9000, 7600, 0.035, 0.06, 1.6, atraso);
     for (const [n, f] of baixo) if (n === i) { this.tom(f, f * 0.99, 0.27, 0.2, 'triangle', atraso); this.tom(f * 2, f * 1.98, 0.16, 0.05, 'square', atraso); }
   },
+  morte() { this.tom(780, 70, 0.34, 0.2, 'sawtooth'); this.sopro(3800, 300, 0.3, 0.26, 1.2); },
+  turbo() { this.tom(190, 900, 0.5, 0.15, 'sawtooth'); this.tom(380, 1500, 0.45, 0.07, 'triangle'); this.sopro(500, 4200, 0.6, 0.24, 0.8); },
   golpe() { this.sopro(700, 3000, 0.16, 0.2, 1.4); },
   clique() { this.tom(620, 880, 0.06, 0.09, 'triangle'); },
 
@@ -2272,14 +2478,15 @@ function plantarCoqueiro(m, sorte, x, y, z, h) {
 
 /* --- plataformas --- */
 /* Converte coordenadas locais (a = à frente, l = à direita) em ponto do mundo. */
+const NA_ORIGEM = { x: 0, z: 0, topo: 0, rumo: 0, frente: { x: 0, z: -1 }, direita: { x: 1, z: 0 } }; // peça no centro do próprio grupo
 const pontoEm = (p, a, l, y) => [p.x + p.frente.x * a + p.direita.x * l, y, p.z + p.frente.z * a + p.direita.z * l];
 
 function desenharPlataforma(m, enfeite, sorte, fase, p) {
   const { def, plataformas } = fase;
-  const tom = cor({ inicio: CORES.inicio, check: CORES.check, fim: CORES.fim }[p.tipo] || def.cores[p.indice % def.cores.length]);
-  const lado = tom.clone().multiplyScalar(0.62), borda = cor(CORES.borda);
+  const tom = cor({ inicio: CORES.inicio, check: CORES.check, fim: CORES.fim, rampa: '#1d2740' }[p.tipo] || def.cores[p.indice % def.cores.length]);
+  const lado = tom.clone().multiplyScalar(0.62), borda = cor(p.move ? (p.move.startsWith('gira') ? '#35e3c8' : '#ffcb4a') : p.rampa ? '#ff8a3c' : CORES.borda);
   const A = p.comp / 2, L = p.larg / 2, y0 = p.topo, y1 = p.topo - p.alt, centro = [p.x, (y0 + y1) / 2, p.z];
-  const canto = (a, l, y) => pontoEm(p, a, l, y);
+  const canto = (a, l, y) => pontoEm(p, a, l, y > y1 ? y + p.inclina * (a + A) : y);
 
   // Topo: moldura clara, para a borda ser legível de longe, e miolo colorido.
   const e = Math.min(11, p.larg * 0.075), quina = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
@@ -2298,6 +2505,8 @@ function desenharPlataforma(m, enfeite, sorte, fase, p) {
     }
   } else m.quad(canto(A - e, L - e, y0), canto(A - e, e - L, y0), canto(e - A, e - L, y0), canto(e - A, L - e, y0), tom, centro);
   m.quad(canto(A, L, y1), canto(A, -L, y1), canto(-A, -L, y1), canto(-A, L, y1), lado, centro);
+
+  if (p.move) { maquinaria(m, enfeite, sorte, p, tom); return; }
 
   // Rocha pendurada. Encurta quando há pista logo abaixo (o caracol da fase 3).
   let fundo = limitar(Math.min(p.larg, p.comp) * 0.62, 70, 210);
@@ -2336,7 +2545,7 @@ function desenharPlataforma(m, enfeite, sorte, fase, p) {
 
   // Setas apontando para a próxima plataforma.
   const prox = plataformas[p.indice + 1];
-  if (!prox) return;
+  if (!prox || p.rampa) return; // a rampa tem setas próprias, que correm
   const base = limitar(p.larg * 0.16, 17, 34), a0 = A - e - base * 2.6, tomSeta = tom.clone().lerp(cor('#ffffff'), p.tipo === 'inicio' ? 0 : 0.42);
   if (p.tipo === 'inicio') tomSeta.copy(cor(def.cores[0]));
   const alvo = p.local(prox.x, prox.z), ang = Math.atan2(alvo.l, alvo.a - Math.max(0, a0)), c = Math.cos(ang), s = Math.sin(ang);
@@ -2346,6 +2555,123 @@ function desenharPlataforma(m, enfeite, sorte, fase, p) {
     const r = -k * base * 1.05, esp = base * 0.52;
     enfeite.quad(g(r + base, 0), g(r, base), g(r - esp, base), g(r + base - esp, 0), tomSeta, noPiso);
     enfeite.quad(g(r + base, 0), g(r, -base), g(r - esp, -base), g(r + base - esp, 0), tomSeta, noPiso);
+  }
+}
+
+/* --- peças especiais --- */
+const METAL = cor('#4a566b'), METAL_ESCURO = cor('#262f40');
+
+/* Embaixo de uma peça que se move, em vez de rocha, máquina: engrenagem em quem gira,
+   trilho em quem vai e volta, êmbolo em quem sobe e desce. */
+function maquinaria(m, enfeite, sorte, p, tom) {
+  const y1 = p.topo - p.alt, A = p.comp / 2, L = p.larg / 2, em = (a, l, y) => pontoEm(p, a, l, y);
+  const caixa = (a1, a2, l1, l2, alto, baixo, t) => {
+    const c = [[a1, l1], [a1, l2], [a2, l2], [a2, l1]], dentro = em((a1 + a2) / 2, (l1 + l2) / 2, (alto + baixo) / 2);
+    c.forEach(([xa, xl], i) => { const [ya, yl] = c[(i + 1) % 4]; m.quad(em(xa, xl, alto), em(ya, yl, alto), em(ya, yl, baixo), em(xa, xl, baixo), variar(t, sorte, 0.06), dentro); });
+    m.quad(...c.map(([a, l]) => em(a, l, baixo)), t, dentro);
+  };
+  if (p.move.startsWith('gira')) {
+    const r = Math.min(A, L) * 0.78, dentes = 12, alto = y1 - 10, baixo = y1 - 32, centro = em(0, 0, (alto + baixo) / 2), no = (raio, g, y) => em(Math.cos(g) * raio, Math.sin(g) * raio, y);
+    prisma(m, sorte, em(0, 0, y1), em(0, 0, y1 - 190), 20, 12, 8, METAL_ESCURO);
+    for (let i = 0; i < dentes; i++) {
+      const passo = PI2 / dentes, g = [0, 0.18, 0.42, 0.6, 1].map(f => (i + f) * passo), raios = [[r, r * 1.2], [r * 1.2, r * 1.2], [r * 1.2, r], [r, r]], t = i % 2 ? METAL : METAL_ESCURO;
+      raios.forEach(([ra, rb], k) => {
+        m.quad(no(ra, g[k], alto), no(rb, g[k + 1], alto), no(rb, g[k + 1], baixo), no(ra, g[k], baixo), variar(t, sorte, 0.08), centro);
+        for (const y of [alto, baixo]) m.tri(no(ra, g[k], y), no(rb, g[k + 1], y), em(0, 0, y), variar(METAL, sorte, 0.05), centro);
+      });
+    }
+    // Três setas em arco no piso mostram para que lado ela gira.
+    const s = p.move === 'giraE' ? -1 : 1, R = Math.min(A, L) * 0.5, noPiso = em(0, 0, p.topo - 50), claro = tom.clone().lerp(cor('#ffffff'), 0.5), piso = (raio, g) => em(Math.cos(g) * raio, Math.sin(g) * raio, p.topo + 0.4);
+    for (let k = 0; k < 3; k++) {
+      const g0 = k * PI2 / 3, n = 7;
+      for (let i = 0; i < n; i++) enfeite.quad(piso(R - 7, g0 + s * i * 0.2), piso(R + 7, g0 + s * i * 0.2), piso(R + 7, g0 + s * (i + 1) * 0.2), piso(R - 7, g0 + s * (i + 1) * 0.2), claro, noPiso);
+      enfeite.tri(piso(R - 20, g0 + s * n * 0.2), piso(R + 20, g0 + s * n * 0.2), piso(R, g0 + s * (n * 0.2 + 34 / R)), claro, noPiso);
+    }
+  } else if (p.move === 'lado') {
+    for (const s of [-1, 1]) caixa(s * A * 0.5 - 15, s * A * 0.5 + 15, -L * 0.45, L * 0.45, y1, y1 - 40, METAL);
+  } else caixa(-A * 0.35, A * 0.35, -L * 0.35, L * 0.35, y1, y1 - 20, METAL);
+}
+/* A parte parada da máquina: o trilho e o êmbolo ficam no mundo. */
+function trilhoDaPeca(m, sorte, p) {
+  const y = p.topo - p.alt;
+  if (p.move === 'lado') for (const s of [-1, 1]) {
+    const fim = p.larg / 2 + p.curso - 20, a = s * p.comp / 4;
+    prisma(m, sorte, pontoEm(p, a, -fim, y - 27), pontoEm(p, a, fim, y - 27), 7, 7, 6, METAL_ESCURO);
+    for (const l of [-fim, fim]) prisma(m, sorte, pontoEm(p, a, l, y - 8), pontoEm(p, a, l, y - 150), 13, 4, 6, METAL);
+  }
+  if (p.move === 'alto') { prisma(m, sorte, pontoEm(p, 0, 0, y - p.curso - 8), pontoEm(p, 0, 0, y - 430), 15, 15, 8, METAL); prisma(m, sorte, pontoEm(p, 0, 0, y - p.curso - 60), pontoEm(p, 0, 0, NIVEL_AGUA - 40), 30, 42, 8, METAL_ESCURO); }
+}
+
+/* Vermelho aceso: o mesmo em tudo o que mata, e em mais nada nas fases do jogo. */
+const MATERIAL_PERIGO = comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(0.75, 0.02, 0.04), emissiveIntensity: 0.6 }));
+const VERMELHO = cor('#ff2a35'), VERMELHO_ESCURO = cor('#5a0d18'), PONTA = cor('#ffd9d2');
+
+/* Malhas do perigo de uma peça, em coordenadas do grupo dela. `andar` recebe as hastes do instante. */
+function criarPerigo(p, grupo, chapa) {
+  const sorte = sorteador(p.indice + 5), q = { ...NA_ORIGEM }, em = (a, l, y) => pontoEm(q, a, l, y), m = new Malha(), hastes = hastesDoPerigo(p, 0), L = p.larg / 2;
+  if (p.perigo === 'espinhos') {
+    for (const { a1: a } of hastes) {
+      const n = Math.round(p.larg / 21), passo = (p.larg - 8) / n;
+      chapa.quad(em(a - 20, -L, 0.5), em(a + 20, -L, 0.5), em(a + 20, L, 0.5), em(a - 20, L, 0.5), METAL_ESCURO, [0, -50, 0]);
+      for (let i = 0; i < n; i++) for (const d of [-9, 9]) {
+        const l = -L + 4 + (i + (d > 0 ? 0.25 : 0.75)) * passo, r = 8.5, alto = 25 + sorte() * 4, dentro = em(a + d, l, 4), base = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => em(a + d + x, l + y, 0.4)), meio = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => em(a + d + x * 0.4, l + y * 0.4, alto * 0.6));
+        base.forEach((b, k) => { const w = (k + 1) % 4; m.quad(b, base[w], meio[w], meio[k], variar(k % 2 ? VERMELHO : VERMELHO_ESCURO.clone().lerp(VERMELHO, 0.5), sorte, 0.08), dentro); m.tri(meio[k], meio[w], em(a + d, l, alto), PONTA, dentro); });
+      }
+    }
+    grupo.add(m.criar(MATERIAL_PERIGO));
+    return () => {};
+  }
+  if (p.perigo === 'barra') {
+    const { meia } = hastes[0], n = 2 * Math.max(3, Math.round(meia / 34));
+    prisma(chapa, sorte, em(0, 0, 0), em(0, 0, 36), 17, 12, 8, METAL);
+    for (let i = 0; i < n; i++) { const a = misturar(-meia, meia, i / n), b = misturar(-meia, meia, (i + 1) / n); prisma(m, sorte, em(a, 0, 20), em(b, 0, 20), 7.5, 7.5, 6, i % 2 ? VERMELHO : VERMELHO_ESCURO.clone().lerp(VERMELHO, 0.35)); }
+    for (const s of [-1, 1]) prisma(m, sorte, em(s * (meia - 9), 0, 20), em(s * (meia + 1), 0, 20), 11, 9, 6, PONTA);
+    const malha = m.criar(MATERIAL_PERIGO);
+    grupo.add(malha);
+    return ([h]) => { malha.rotation.y = -h.giro; };
+  }
+  // Serra: metade do disco fica para fora de uma fenda no piso.
+  const dentes = 14, R = 34, disco = new Malha();
+  for (let i = 0; i < dentes; i++) {
+    const passo = PI2 / dentes, no = (r, g, z) => [Math.cos(g) * r, Math.sin(g) * r, z], g = i * passo;
+    for (const z of [3, -3]) { disco.tri(no(0, 0, z), no(R, g, z), no(R, g + passo, z), i % 2 ? VERMELHO : VERMELHO_ESCURO.clone().lerp(VERMELHO, 0.55), [0, 0, 0]); disco.tri(no(R, g, z), no(R, g + passo, z), no(R + 9, g + passo * 0.95, z * 0.3), PONTA, [0, 0, 0]); }
+    disco.quad(no(R, g, 3), no(R + 9, g + passo * 0.95, 0.9), no(R + 9, g + passo * 0.95, -0.9), no(R, g, -3), PONTA, [0, 0, 0]);
+  }
+  const serras = hastes.map(({ a1: a }) => {
+    chapa.quad(em(a - 7, -L + 8, 0.5), em(a + 7, -L + 8, 0.5), em(a + 7, L - 8, 0.5), em(a - 7, L - 8, 0.5), cor('#0b0f18'), [0, -50, 0]);
+    const s = disco.criar(MATERIAL_PERIGO); s.position.z = -a; grupo.add(s); return s;
+  });
+  return hs => serras.forEach((s, i) => { s.position.x = hs[i].centro; s.rotation.z = -hs[i].centro / 11; });
+}
+
+/* Setas que correm rampa acima. */
+const MATERIAL_TURBO = new THREE.ShaderMaterial({
+  fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide,
+  uniforms: comCeu({ uTempo: { value: 0 } }),
+  vertexShader: 'attribute vec3 onde; varying vec3 vOnde, vRaio; void main() { vOnde = onde; vec4 mv = modelViewMatrix * vec4(position, 1.0); vRaio = (vec4(mv.xyz, 0.0) * viewMatrix).xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: `uniform float uTempo; varying vec3 vOnde, vRaio; ${CEU_GLSL}
+    void main() {
+      float s = fract((vOnde.y - abs(vOnde.x) * 0.55) / 74.0 - uTempo * 2.4), seta = step(0.52, s) * step(abs(vOnde.x), vOnde.z * 0.74);
+      vec3 c = mix(vec3(0.085, 0.11, 0.2), mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.86, 0.32), (s - 0.52) * 2.0), seta);
+      float d = length(vRaio);
+      gl_FragColor = vec4(mix(c, corDoCeu(vRaio / d), neblina(d)), 1.0);
+    }`
+});
+function criarSetasTurbo(p) {
+  const g = new THREE.BufferGeometry(), A = p.comp / 2 - 12, L = p.larg / 2 - 12, pos = [], onde = [];
+  for (const [a, l] of [[-A, -L], [A, -L], [A, L], [-A, -L], [A, L], [-A, L]]) { pos.push(...pontoEm(p, a, l, p.alturaEm(a) + 0.5)); onde.push(l, a + A, L); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('onde', new THREE.Float32BufferAttribute(onde, 3));
+  return new THREE.Mesh(g, MATERIAL_TURBO);
+}
+
+/* Põe as malhas das peças especiais onde elas estão no instante `t`. A física tem a própria conta. */
+function moverMalhas(mundo, t) {
+  MATERIAL_TURBO.uniforms.uTempo.value = t % 1000;
+  MATERIAL_PERIGO.emissiveIntensity = 0.6 + 0.16 * Math.sin(t * 5);
+  for (const { p, grupo, andar } of mundo.pecas) {
+    const { x, z, topo, rumo } = p.poseEm(t);
+    grupo.position.set(x, topo, z); grupo.rotation.y = rumo;
+    if (andar) andar(hastesDoPerigo(p, t));
   }
 }
 
@@ -2401,7 +2727,7 @@ MATERIAL_MUNDO.onBeforeCompile = shader => {
   ligarNeblina(shader);
   Object.assign(shader.uniforms, CHAO);
   shader.vertexShader = 'varying vec4 vChao;\n' + shader.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
-    vChao = vec4((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * normal).y);`);
+    vChao = vec4(transformed, normalize(mat3(modelMatrix) * normal).y);`);
   shader.fragmentShader = `uniform vec2 uChao; uniform float uRelogio; varying vec4 vChao;
     float acaso(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(12.9898, 78.233))) * 43758.5453); }
     float mancha(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(acaso(i), acaso(i + vec2(1.0, 0.0)), f.x), mix(acaso(i + vec2(0.0, 1.0)), acaso(i + vec2(1.0)), f.x), f.y); }
@@ -2496,7 +2822,18 @@ function construirMundo(fase, semente, paisagemPronta = null) {
   const sorte = sorteador(semente), grupo = new THREE.Group(), P = fase.plataformas;
 
   const pista = new Malha(), enfeite = new Malha();
-  P.forEach(p => desenharPlataforma(pista, enfeite, sorte, fase, p));
+  const pecas = [];
+  P.forEach(p => {
+    if (!p.move && !p.perigo) { desenharPlataforma(pista, enfeite, sorte, fase, p); if (p.rampa) grupo.add(criarSetasTurbo(p)); return; }
+    const g = new THREE.Group(), corpo = new Malha(), chapa = new Malha(), peca = { p, grupo: g };
+    if (p.move) { // malha própria, desenhada no lugar e trazida para o centro do grupo
+      const marcas = new Malha();
+      desenharPlataforma(corpo, marcas, sorte, fase, p); trilhoDaPeca(pista, sorte, p);
+      for (const [malha, material] of [[corpo, MATERIAL_MUNDO], [marcas, MATERIAL_ENFEITE]]) if (malha.posicoes.length) { const o = malha.criar(material); o.geometry.translate(-p.x, -p.topo, -p.z).rotateY(-p.rumo); g.add(o); }
+    } else desenharPlataforma(pista, enfeite, sorte, fase, p);
+    if (p.perigo) { peca.andar = criarPerigo(p, g, chapa); if (chapa.posicoes.length) g.add(chapa.criar(MATERIAL_ENFEITE)); }
+    grupo.add(g); pecas.push(peca);
+  });
   grupo.add(criarPortico(fase.fim, pista), pista.criar(MATERIAL_MUNDO), enfeite.criar(MATERIAL_ENFEITE));
 
   const { conjunto, nuvens } = paisagemPronta || construirPaisagem(P, fase.def.propria ? sorteador(semente + 1) : sorte, !!fase.def.propria);
@@ -2517,7 +2854,7 @@ function construirMundo(fase, semente, paisagemPronta = null) {
 
   // Trilho por onde a câmera passeia no menu.
   const trilho = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p.x, p.topo, p.z)), false, 'catmullrom', 0.5);
-  return { grupo, marcos, conjunto, nuvens, trilho, comprimento: trilho.getLength() };
+  return { grupo, pecas, marcos, conjunto, nuvens, trilho, comprimento: trilho.getLength() };
 }
 
 /* Devolve a memória de vídeo das malhas de um cenário que saiu de uso. */
@@ -4291,7 +4628,7 @@ const paleta = e => {
 };
 const TAMANHO_DO_PONTO = 'uAlt * 0.5 * projectionMatrix[1][1] / max(-mv.z, 1.0)'; // pixels por unidade, naquela distância
 
-/* As bordas de cima de todas as plataformas em uma malha só. `k`: posição na pista, de 0 a 1. */
+/* As bordas de cima de todas as plataformas paradas em uma malha só, ou as de uma que se move (`movel`). `k`: posição na pista, de 0 a 1. */
 const MATERIAL_CONTORNO = new THREE.ShaderMaterial({
   fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6,
   uniforms: comCeu({ uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uArco: { value: 0 }, uTempo: { value: 0 } }),
@@ -4307,15 +4644,18 @@ const MATERIAL_CONTORNO = new THREE.ShaderMaterial({
       gl_FragColor = vec4(mix(c, corDoCeu(vRaio / d), neblina(d) * 0.85), 1.0);
     }`
 });
-function criarContorno(plataformas, esp) {
+function criarContorno(plataformas, esp, movel = null) {
   const pontos = [], ks = [], n = Math.max(1, plataformas.length - 1);
+  const canto = (p, a, l, y) => pontoEm(p, a, l, y + (p.inclina || 0) * (a + p.comp / 2));
   const quadro = (k, ...q) => { for (const i of [0, 1, 2, 0, 2, 3]) { pontos.push(...q[i]); ks.push(k); } };
   plataformas.forEach((p, i) => {
+    if (movel ? p !== movel : p.move) return;
+    if (movel) p = { ...NA_ORIGEM, comp: p.comp, larg: p.larg };
     const A = p.comp / 2, L = p.larg / 2, e = Math.min(esp, L * 0.5, A * 0.5), y = p.topo + 0.5, quina = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
     quina.forEach(([a1, l1], q) => {
       const [a2, l2] = quina[(q + 1) % 4], f = 0.5;
-      quadro(i / n, pontoEm(p, a1 * A, l1 * L, y), pontoEm(p, a2 * A, l2 * L, y), pontoEm(p, a2 * (A - e), l2 * (L - e), y), pontoEm(p, a1 * (A - e), l1 * (L - e), y));
-      quadro(i / n, pontoEm(p, a1 * (A + f), l1 * (L + f), y), pontoEm(p, a2 * (A + f), l2 * (L + f), y), pontoEm(p, a2 * (A + f), l2 * (L + f), y - e), pontoEm(p, a1 * (A + f), l1 * (L + f), y - e));
+      quadro(i / n, canto(p, a1 * A, l1 * L, y), canto(p, a2 * A, l2 * L, y), canto(p, a2 * (A - e), l2 * (L - e), y), canto(p, a1 * (A - e), l1 * (L - e), y));
+      quadro(i / n, canto(p, a1 * (A + f), l1 * (L + f), y), canto(p, a2 * (A + f), l2 * (L + f), y), canto(p, a2 * (A + f), l2 * (L + f), y - e), canto(p, a1 * (A + f), l1 * (L + f), y - e));
     });
   });
   const g = new THREE.BufferGeometry();
@@ -4843,6 +5183,29 @@ const DICAS_TOQUE = {
   final: () => 'Último vão: chegue embalado'
 };
 
+/* No bhop fácil a curva se faz só com a câmera: muda o que as dicas ensinam. */
+const DICAS_FACIL = {
+  emendar: auto => auto ? 'Continue segurando W e ESPAÇO: os pulos se emendam e a velocidade fica' : 'Pule de novo ao pousar: a velocidade fica',
+  soltarW: () => 'Vem curva: segure W e vire o mouse. Você vai para onde olha',
+  esquerda: () => 'No ar, vire o mouse para a esquerda sem parar: cada curva dá velocidade',
+  direita: () => 'Agora o contrário: vire o mouse para a direita, sem soltar o W',
+  alternar: () => 'Na reta, balance a câmera: um pulo para a esquerda, outro para a direita',
+  velocidade: () => 'O número embaixo é a sua velocidade. Curvas longas fazem ele subir'
+};
+const DICAS_TOQUE_FACIL = {
+  emendar: auto => auto ? 'Continue segurando PULAR: os pulos se emendam e a velocidade fica' : 'Toque de novo ao pousar: a velocidade fica',
+  soltarW: () => 'Vem curva: deslize o dedo para virar. Você vai para onde olha',
+  esquerda: () => 'Sem soltar o PULAR, deslize o dedo para a esquerda: cada curva dá velocidade',
+  direita: () => 'Agora o contrário: deslize o dedo para a direita'
+};
+/* Texto de uma dica: as das fases do jogo mudam com o modo e os controles; as criadas já são o texto. */
+function dicaPronta(chave, noEditor = false) {
+  const { autoPulo, strafeAuto } = dados.config, noToque = toque.ativo && !noEditor;
+  const lista = { ...(noToque ? DICAS_TOQUE : DICAS), ...(bhopFacil() && (noToque ? DICAS_TOQUE_FACIL : DICAS_FACIL)) };
+  if (!chave || !Object.hasOwn(lista, chave)) return chave;
+  return lista[chave](noEditor || (chave === 'esquerda' || chave === 'direita' ? strafeAuto : autoPulo));
+}
+
 /* Fundo dos painéis: uma malha de triângulos em tons vizinhos, com contorno irregular. */
 function facetar(elemento, contorno, semente) {
   const sorte = sorteador(semente), linhas = contorno.length - 1, colunas = 3, pontos = [];
@@ -4867,7 +5230,7 @@ function facetar(elemento, contorno, semente) {
 /* Miniatura fiel da pista, vista de cima, com a largada à esquerda. */
 function desenharMapa(fase, atual = -1) {
   const cantos = p => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, l]) => pontoEm(p, a * p.comp / 2, l * p.larg / 2, 0)).map(([x, , z]) => [-z, x]);
-  const formas = fase.plataformas.map((p, i) => ({ c: cantos(p), tipo: p.tipo, i }));
+  const formas = fase.plataformas.map((p, i) => ({ c: cantos(p), tipo: `${p.tipo}${p.perigo ? ' m-perigo' : ''}${p.move ? ' m-movel' : ''}`, i }));
   const xs = formas.flatMap(f => f.c.map(q => q[0])), ys = formas.flatMap(f => f.c.map(q => q[1])), folga = 160;
   const x = Math.min(...xs) - folga, y = Math.min(...ys) - folga;
   return `<svg viewBox="${x.toFixed(0)} ${y.toFixed(0)} ${(Math.max(...xs) + folga - x).toFixed(0)} ${(Math.max(...ys) + folga - y).toFixed(0)}" aria-hidden="true">${
@@ -4950,8 +5313,7 @@ const interface_ = {
   dica(chave) {
     const e = $('dica');
     e.hidden = !chave;
-    const { autoPulo, strafeAuto } = dados.config, lista = toque.ativo ? DICAS_TOQUE : DICAS;
-    if (chave) e.textContent = Object.hasOwn(lista, chave) ? lista[chave](chave === 'esquerda' || chave === 'direita' ? strafeAuto : autoPulo) : chave; // nas fases criadas, a dica é o próprio texto
+    if (chave) e.textContent = dicaPronta(chave);
   },
 
   /* Liga os controles de configuração; `aoMudar` aplica o valor na hora. */
@@ -4966,6 +5328,9 @@ const interface_ = {
       pintar();
       campo.addEventListener('input', () => { dados.config[nome] = Number(campo.value); pintar(); aoMudar(nome); salvarDados(); });
     }
+    const bhop = montarCampos($('cBhop'), [{ tipo: 'opcoes', nome: 'bhop', rotulo: 'Bhop', opcoes: { facil: 'Fácil', classico: 'Clássico' } }], (nome, valor) => { dados.config.bhop = valor; explicar(); aoMudar('bhop'); salvarDados(); });
+    const explicar = () => { $('oBhop').textContent = bhopFacil() ? 'Segure W e o pulo e vire a câmera: você ganha velocidade e vai para onde olha.' : 'Como no Quake: no ar, A ou D junto com o mouse. Mais difícil, com recordes separados.'; document.documentElement.classList.toggle('facil', bhopFacil()); };
+    bhop(dados.config); explicar();
     for (const nome of ['autoPulo', 'strafeAuto', 'terceira']) {
       const chave = $('c' + nome[0].toUpperCase() + nome.slice(1));
       chave.checked = dados.config[nome];
@@ -5044,6 +5409,7 @@ const jogo = {
   jogador: novoJogador(), anterior: { x: 0, y: 0, z: 0 },
   acumulado: 0, yawSim: 0, ritmo: 1,     // ritmo < 1 só na câmera lenta da chegada
   esperandoMouse: false, tentativa: 0,
+  tickPecas: 0,                          // relógio das peças que se movem; recomeça com a corrida
   ticks: 0, cronometro: false,           // o tempo é contado em ticks: pausar não o afeta
   pulos: 0, velMax: 0, velUltimoPulo: null,
   checkpoint: 0, parciais: [], plataforma: null, caiuAntes: false, pausadoEm: 0,
@@ -5137,7 +5503,7 @@ addEventListener('orientationchange', () => setTimeout(redimensionar, 300)); // 
 /* Põe em cena a fase de número `indice`; o cenário é montado na primeira vez. */
 function trocarMundo(indice) { jogo.indice = indice; usarFase(fases[indice]); }
 function usarFase(fase) {
-  if (jogo.mundo) cena.remove(jogo.mundo.grupo);
+  if (jogo.mundo) { cena.remove(jogo.mundo.grupo); moverPecas(jogo.fase, null); }
   const { def } = jogo.fase = fase;
   jogo.mundo = fase.mundo ||= construirMundo(fase, def.propria ? sementeDe(def.id) : 100 + FASES.indexOf(def) * 37);
   cena.add(jogo.mundo.grupo);
@@ -5212,16 +5578,18 @@ function prepararCorrida(checkpoint = 0) {
 
 /* Zera a corrida inteira (tecla T). */
 function reiniciar() {
-  Object.assign(jogo, { ticks: 0, cronometro: false, pulos: 0, velMax: 0, checkpoint: 0, parciais: [], caiuAntes: false, semRecorde: jogo.teste });
+  Object.assign(jogo, { ticks: 0, tickPecas: 0, cronometro: false, pulos: 0, velMax: 0, checkpoint: 0, parciais: [], caiuAntes: false, semRecorde: jogo.teste });
   jogo.mundo.marcos.forEach(m => marcarCheckpoint(m, false));
-  const recorde = recordeDe(jogo.fase.def);
+  moverPecas(jogo.fase, 0);
   interface_.texto('hFase', jogo.fase.def.nome);
-  interface_.texto('hRecorde', recorde ? formatarTempo(recorde.ms) : '—');
+  mostrarRecorde();
   mostrarProgresso();
   renascer();
   efeitos.recomecou();
   canivete.tocar('sacar');
 }
+
+function mostrarRecorde() { const r = recordeDe(jogo.fase.def); interface_.texto('hRecorde', r ? formatarTempo(r.ms) : '—'); }
 
 /* Volta ao último checkpoint (queda ou tecla R). O cronômetro não é tocado. */
 function renascer() {
@@ -5254,6 +5622,7 @@ function irAoMenu() {
   som.soprarVento(0);
   if (document.pointerLockElement) document.exitPointerLock();
   jogo.mundo.marcos.forEach(m => marcarCheckpoint(m, false));
+  moverPecas(jogo.fase, null);
   if (jogo.teste) { jogo.teste = false; editor.voltar(); return; }
   canivete.definirModo('vitrine');
   interface_.atualizarRecordes();
@@ -5263,7 +5632,7 @@ function irAoMenu() {
 function concluir() {
   jogo.estado = 'fim'; jogo.tentativa++;
   soltarTudo();
-  const { id } = jogo.fase.def, ms = msDeTicks(jogo.ticks), antes = recordeDe(jogo.fase.def), novo = !jogo.semRecorde && (!antes || ms < antes.ms);
+  const id = chaveDoRecorde(jogo.fase.def), ms = msDeTicks(jogo.ticks), antes = recordeDe(jogo.fase.def), novo = !jogo.semRecorde && (!antes || ms < antes.ms);
   if (novo) { dados.recordes[id] = { ms, parciais: jogo.parciais.slice(), ...(jogo.fase.def.propria && { pista: assinar(jogo.fase.def) }) }; salvarDados(); }
   som.soprarVento(0); som.vitoria(novo);
   canivete.manobra();
@@ -5276,7 +5645,7 @@ function concluir() {
   $('fRotulo').textContent = novo ? 'Recorde anterior' : 'Recorde';
   $('fComparacao').textContent = antes ? formatarTempo(antes.ms) : '—';
   $('fDiferenca').hidden = !antes && !jogo.semRecorde;
-  if (jogo.semRecorde) $('fDiferenca').textContent = jogo.teste ? 'Corrida de teste: não conta recorde.' : 'Com voo ou gravidade alterada, a corrida não conta recorde.';
+  if (jogo.semRecorde) $('fDiferenca').textContent = jogo.teste ? 'Corrida de teste: não conta recorde.' : 'Com voo, gravidade alterada ou troca de bhop no meio, a corrida não conta recorde.';
   else if (antes) $('fDiferenca').textContent = `${segundos(Math.abs(ms - antes.ms))} ${novo ? 'mais rápido que antes' : 'acima do recorde'}`;
   const ultima = jogo.teste || !!jogo.fase.def.propria || jogo.indice === FASES.length - 1;
   $('fProxima').hidden = ultima;
@@ -5306,7 +5675,8 @@ function sobre(p, pos) {
 function passo(yaw) {
   const j = jogo.jogador, valendo = jogo.estado === 'jogando', tem = c => entrada.teclas.has(c);
   Object.assign(jogo.anterior, j.pos);
-  comando.yaw = yaw;
+  moverPecas(jogo.fase, ++jogo.tickPecas * DT);
+  comando.yaw = yaw; comando.facil = bhopFacil();
   comando.frente = valendo ? tem('KeyW') - tem('KeyS') : 0;
   comando.lado = valendo ? tem('KeyD') - tem('KeyA') : 0;
   if (toque.ativo && valendo) toque.comandar(comando, j, yaw);
@@ -5329,6 +5699,8 @@ function passo(yaw) {
   jogo.velMax = Math.max(jogo.velMax, vel);
   efeitos.passou(j, velAntes, vel);
 
+  if (jogo.fase.perigos.some(p => tocaPerigo(p, j.pos, jogo.tickPecas * DT))) { voltarAoCheckpoint(true); return; }
+
   if (j.pulou) {
     entrada.bufferPulo = 0;
     jogo.pulos++;
@@ -5340,19 +5712,24 @@ function passo(yaw) {
   if (j.chao && j.chao !== jogo.plataforma) {
     jogo.plataforma = j.chao;
     if (j.chao.dica) interface_.dica(j.chao.dica);
+    if (j.chao.rampa) som.turbo();
   }
 
   const { checkpoints, fim } = jogo.fase;
   for (let i = checkpoints.length - 1; i > jogo.checkpoint; i--) if (sobre(checkpoints[i], j.pos)) { alcancarCheckpoint(i); break; }
   if (sobre(fim, j.pos)) { concluir(); return; }
 
-  if (j.pos.y < jogo.plataforma.alturaQueda) {
-    som.queda();
-    interface_.animar('clarao');
-    efeitos.falar('queda');
-    if (!jogo.caiuAntes) { jogo.caiuAntes = true; interface_.avisar('De volta ao checkpoint. O tempo continua!', true); }
-    renascer();
-  }
+  if (j.pos.y < jogo.plataforma.alturaQueda) voltarAoCheckpoint(false);
+}
+/* Caiu ou encostou numa parte que mata. */
+function voltarAoCheckpoint(morreu) {
+  som[morreu ? 'morte' : 'queda']();
+  $('clarao').classList.toggle('morte', morreu);
+  interface_.animar('clarao');
+  efeitos.falar('queda');
+  if (morreu || !jogo.caiuAntes) interface_.avisar(`${morreu ? 'Vermelho mata! ' : ''}De volta ao checkpoint. O tempo continua!`, true);
+  jogo.caiuAntes = true;
+  renascer();
 }
 
 /* Tick de voo do admin: passeia pela fase; checkpoints contam, chegada e queda não. */
@@ -5403,11 +5780,12 @@ function soltarTudo() {
   entrada.teclas.clear(); entrada.bufferPulo = 0; entrada.puloRetido = false; entrada.dx = entrada.dy = 0;
 }
 
-function apertarPulo() { entrada.teclas.add('Space'); entrada.bufferPulo = FISICA.BUFFER_PULO; }
+const bufferDePulo = () => (bhopFacil() ? FACIL : FISICA).BUFFER_PULO;
+function apertarPulo() { entrada.teclas.add('Space'); entrada.bufferPulo = bufferDePulo(); }
 /* Toque curto na arrancada: o pulo que esperava o embalo sai ao soltar. */
 function soltarPulo() {
   entrada.teclas.delete('Space');
-  if (entrada.puloRetido) { entrada.puloRetido = false; entrada.bufferPulo = FISICA.BUFFER_PULO; }
+  if (entrada.puloRetido) { entrada.puloRetido = false; entrada.bufferPulo = bufferDePulo(); }
 }
 
 /* Está digitando num campo de texto? Aí as teclas são letras, não comandos. */
@@ -5449,7 +5827,7 @@ addEventListener('wheel', e => {
   if (jogo.estado !== 'jogando') return;
   e.preventDefault();
   if (visao.mirando) { visao.zoomAlvo = limitar(visao.zoomAlvo * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 1.5, 10); return; } // com Z apertado, a roda ajusta o zoom
-  if (e.deltaY) entrada.bufferPulo = FISICA.BUFFER_PULO;
+  if (e.deltaY) entrada.bufferPulo = bufferDePulo();
 }, { passive: false });
 addEventListener('mousemove', e => {
   if (jogo.estado !== 'jogando' || !(document.pointerLockElement === tela || entrada.mouseLivre)) return;
@@ -5504,7 +5882,7 @@ ao('fDeNovo', () => { reiniciar(); entrarEmJogo(); });
 ao('fMenu', irAoMenu);
 
 /* --- laço principal --- */
-const visao = { degrau: 0, chute: 0, tempoMenu: 0, mirando: false, zoom: 1, zoomAlvo: 1 };
+const visao = { degrau: 0, chute: 0, tempoMenu: 0, tempoPecas: 0, mirando: false, zoom: 1, zoomAlvo: 1 };
 const movimento = { giroX: 0, giroY: 0, vel: 0, velY: 0, lado: 0, noChao: false, impacto: 0 };
 const vCam = new THREE.Vector3(), vAlvo = new THREE.Vector3();
 let ultimo = performance.now();
@@ -5577,13 +5955,14 @@ function desenharNoCanto(destino, w, h, desenhar) {
 function projetarSombra(pos) {
   let topo = -Infinity;
   for (const p of jogo.fase.plataformas) {
-    if (p.topo > pos.y + 2 || p.topo < topo) continue;
-    const { a, l } = p.local(pos.x, pos.z);
-    if (Math.abs(a) < p.comp / 2 && Math.abs(l) < p.larg / 2) topo = p.topo;
+    if (p.topo > pos.y + 2 || p.topo + p.rampa < topo) continue;
+    const { a, l } = p.local(pos.x, pos.z), alto = p.alturaEm(a);
+    if (alto > pos.y + 12 || alto < topo) continue; // na rampa, o meio do corpo fica um pouco abaixo da superfície
+    if (Math.abs(a) < p.comp / 2 && Math.abs(l) < p.larg / 2) topo = alto;
   }
   sombra.visible = topo > -Infinity;
   if (!sombra.visible) return;
-  const altura = pos.y - topo;
+  const altura = Math.max(0, pos.y - topo);
   sombra.position.set(pos.x, topo + 0.6, pos.z);
   sombra.scale.setScalar(1 + altura / 260);
   sombra.material.opacity = 0.46 / (1 + altura / 120);
@@ -5621,6 +6000,8 @@ function quadro(agora) {
 
   if (estado === 'jogando') som.soprarVento(vel);
   const { marcos, nuvens } = jogo.mundo;
+  if (noMenu && !poucoMovimento) visao.tempoPecas += dt;
+  moverMalhas(jogo.mundo, noMenu ? visao.tempoPecas : (jogo.tickPecas - 1 + limitar(jogo.acumulado / DT, 0, 1)) * DT);
   agua.material.uniforms.uTempo.value = agora / 1000;
   agua.position.x = Math.round(camera.position.x / TAM_CELULA_AGUA) * TAM_CELULA_AGUA;
   agua.position.z = Math.round(camera.position.z / TAM_CELULA_AGUA) * TAM_CELULA_AGUA;
@@ -5637,7 +6018,7 @@ function quadro(agora) {
   if (noMenu) sombra.visible = false; else projetarSombra(j.pos);
 
   if (!noMenu) {
-    interface_.texto('hVel', String(Math.round(vel)));
+    if (!(j.chao?.move && j.solo < 4)) interface_.texto('hVel', String(Math.round(vel))); // no instante do pouso a velocidade é relativa à peça: o número piscaria
     interface_.texto('hTempo', formatarTempo(msDeTicks(jogo.ticks)));
     interface_.texto('hPulos', String(jogo.pulos));
   }
@@ -5790,7 +6171,7 @@ const toque = {
     const passo = this.yawAntes === null ? 0 : yaw - this.yawAntes;
     this.yawAntes = yaw;
     this.giro += ((Math.abs(passo) < 0.3 ? passo / DT : 0) - this.giro) * 0.2; // salto grande: renasceu
-    if (dados.config.strafeAuto && !j.chao && !ajustes.voando && !(teclado && !andando) && Math.abs(this.giro) > TOQUE.GIRO_MINIMO) {
+    if (dados.config.strafeAuto && !cmd.facil && !j.chao && !ajustes.voando && !(teclado && !andando) && Math.abs(this.giro) > TOQUE.GIRO_MINIMO) {
       cmd.frente = 0; cmd.lado = this.giro > 0 ? -1 : 1;
     }
   }
@@ -6371,10 +6752,18 @@ const editor = {
   montar() {
     const l = LIMITES_PECA, faixa = (nome, rotulo, mostra, passo = 2) => ({ tipo: 'faixa', nome, rotulo, min: l[nome][0], max: l[nome][1], passo, mostra });
     const medida = (nome, valor, terminou) => this.mexer(() => { this.peca()[nome] = valor; }, terminou);
-    this.pintarTipo = montarCampos($('eTipo'), [{ tipo: 'opcoes', nome: 'tipo', rotulo: 'Tipo', opcoes: { normal: 'Plataforma', check: 'Checkpoint' } }], medida);
+    this.pintarTipo = montarCampos($('eTipo'), [{ tipo: 'opcoes', nome: 'tipo', rotulo: 'Tipo', opcoes: { normal: 'Plataforma', check: 'Checkpoint', rampa: 'Rampa turbo' } }], medida);
     this.pintarMedidas = montarCampos($('eMedidas'), [
       faixa('vao', 'Distância', unidades), faixa('giro', 'Curva', v => v ? `${Math.abs(v)}° ${v > 0 ? 'à esquerda' : 'à direita'}` : 'reta', 1),
       faixa('sobe', 'Altura', v => comSinal(v, ' u')), faixa('alt', 'Espessura', unidades), faixa('comp', 'Comprimento', unidades), faixa('larg', 'Largura', unidades)
+    ], medida);
+    const especial = (nome, rotulo, mostra, passo) => ({ tipo: 'faixa', nome, rotulo, min: LIMITES_ESPECIAIS[nome][0], max: LIMITES_ESPECIAIS[nome][1], passo, mostra }), tempo = v => `${v.toFixed(1).replace('.', ',')} s`;
+    this.pintarEspecial = montarCampos($('eEspecial'), [
+      especial('rampa', 'Subida da rampa', unidades, 5),
+      { tipo: 'opcoes', nome: 'move', rotulo: 'Movimento', opcoes: { nenhum: 'Parada', ...MOVIMENTOS }, toda: true },
+      especial('curso', 'Quanto anda', unidades, 2), especial('ciclo', 'Tempo de cada volta', tempo, 0.1),
+      { tipo: 'opcoes', nome: 'perigo', rotulo: 'Parte que mata', opcoes: { nenhum: 'Nenhuma', ...PERIGOS }, toda: true },
+      especial('ritmo', 'Tempo do perigo', tempo, 0.1)
     ], medida);
     this.pintarCores = montarCampos($('eCores'), [0, 1, 2].map(i => ({ tipo: 'cor', nome: String(i), rotulo: `Cor ${i + 1}` })),
       (i, valor, terminou) => this.mexer(() => { this.def.cores[i] = valor; }, terminou));
@@ -6457,7 +6846,7 @@ const editor = {
     if (fases[i].mundo) descartarMundo(fases[i].mundo);
     fases.splice(i, 1);
     dados.fases = dados.fases.filter(d => d.id !== id);
-    delete dados.recordes[id];
+    delete dados.recordes[id]; delete dados.recordes[id + SUFIXO_FACIL];
     salvarDados(); this.listar(); $('nNova').focus();
   },
 
@@ -6505,6 +6894,7 @@ const editor = {
     this.antes ||= this.foto();
     acao();
     for (const p of this.def.passos) for (const [c, min] of Object.entries(MINIMOS_TIPO[p.tipo] || {})) p[c] = Math.max(p[c], min);
+    copiarEspeciais(this.peca(), { ...this.peca() }); // a peça guarda só as medidas especiais que usa
     if (refazPista) this.sujo = true;
     if (terminou) {
       if (this.antes !== this.foto()) { this.passado.push(this.antes); if (this.passado.length > 200) this.passado.shift(); this.futuro = []; }
@@ -6531,8 +6921,8 @@ const editor = {
     this.mexer(() => {
       const { passos } = this.def, ultima = passos.length - 1, onde = Math.min(this.sel + 1, ultima);
       const modelo = tipo ? passos.slice(0, onde).reverse().find(p => p.tipo === 'normal') || PECA_PADRAO : passos[this.sel];
-      const nova = { ...PECA_PADRAO, ...modelo, dica: '', tipo: tipo || (modelo.tipo === 'check' ? 'check' : 'normal') };
-      if (tipo) { nova.giro = 0; nova.sobe = 0; }
+      const nova = { ...PECA_PADRAO, ...modelo, dica: '', tipo: tipo || (modelo.tipo === 'check' || modelo.tipo === 'rampa' ? modelo.tipo : 'normal') };
+      if (tipo) { nova.giro = 0; nova.sobe = 0; copiarEspeciais(nova, {}); }
       if (tipo === 'check') nova.comp = Math.max(nova.comp, 420);
       passos.splice(onde, 0, nova);
       this.sel = onde;
@@ -6586,7 +6976,7 @@ const editor = {
   pintar() {
     const { passos, cores, ceu: ceuDaFase, nome } = this.def, p = this.peca(), ultima = passos.length - 1, meio = this.sel > 0 && this.sel < ultima;
     const avisos = conferirFase(jogo.fase), comProblema = new Set(avisos.map(a => a.i));
-    const nomes = { inicio: 'largada', check: 'checkpoint', fim: 'chegada', normal: 'plataforma' };
+    const nomes = { inicio: 'largada', check: 'checkpoint', fim: 'chegada', normal: 'plataforma', rampa: 'rampa turbo' };
     const caixa = $('ePecas');
     while (caixa.children.length > passos.length) caixa.lastChild.remove();
     while (caixa.children.length < passos.length) { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = caixa.children.length; b.textContent = caixa.children.length + 1; caixa.append(b); }
@@ -6601,6 +6991,11 @@ const editor = {
     $('ePecaNome').textContent = `Peça ${this.sel + 1}: ${nomes[p.tipo]}`;
     this.pintarTipo(p); this.pintarMedidas(p); this.pintarCores(cores);
     $('eTipo').hidden = !meio;
+    const usa = copiarEspeciais({ tipo: p.tipo, comp: p.comp }, p), normal = p.tipo === 'normal';
+    this.pintarEspecial({ ...usa, move: usa.move || 'nenhum', perigo: usa.perigo || 'nenhum' });
+    $('eEspecial').hidden = !normal && p.tipo !== 'rampa';
+    for (const c of ['move', 'perigo']) this.pintarEspecial.linha(c).hidden = !normal;
+    for (const c of Object.keys(LIMITES_ESPECIAIS)) this.pintarEspecial.linha(c).hidden = !(c in usa);
     for (const c of ['vao', 'giro', 'sobe']) this.pintarMedidas.linha(c).hidden = this.sel === 0;
     $('eCeu').value = ceuDaFase;
     $('eProblemas').textContent = avisos.slice(0, 3).map(a => a.texto).join('. ') + (avisos.length > 3 ? `. E mais ${avisos.length - 3}.` : avisos.length ? '.' : '');
@@ -6611,22 +7006,23 @@ const editor = {
     this.marcar();
   },
   descreverSalto() {
-    const p = this.peca(), v = Math.round(velocidadeDoSalto(p.vao, p.sobe));
+    const p = this.peca(), de = jogo.fase.plataformas[this.sel - 1], v = Math.round(velocidadeDoSalto(p.vao, p.sobe, de));
+    if (de.rampa) return v <= RAMPA.VEL ? { cor: '#35e3c8', frase: `A rampa lança a ${RAMPA.VEL} u/s: chega aqui com folga de ${Math.round((RAMPA.VEL - v) / RAMPA.VEL * 100)}%.` } : { cor: '#ff4d5a', frase: `Longe demais para a rampa: pede ${v} u/s e ela lança a ${RAMPA.VEL}. Aproxime, abaixe esta peça ou aumente a subida da rampa.` };
     const [cor, dica] = v <= 240 ? ['#35e3c8', 'dá só correndo'] : v <= 340 ? ['#ffcb4a', 'pede embalo'] : v <= 520 ? ['#ff9a4a', 'pede bastante air strafe'] : ['#ff4d5a', 'só com muita velocidade acumulada'];
     return { cor, frase: `Para chegar aqui: cerca de ${v} u/s no salto, ${dica}.` };
   },
   marcar() {
     const p = jogo.fase.plataformas[this.sel], de = jogo.fase.plataformas[this.sel - 1], visivel = jogo.estado === 'editor';
     this.contorno.visible = visivel; this.arco.visible = visivel && !!de;
-    this.contorno.position.set(p.x, p.topo - p.alt / 2, p.z); this.contorno.rotation.y = p.rumo; this.contorno.scale.set(p.larg + 3, p.alt + 3, p.comp + 3);
+    this.contorno.position.set(p.x, p.topo + (p.rampa - p.alt) / 2, p.z); this.contorno.rotation.y = p.rumo; this.contorno.scale.set(p.larg + 3, p.alt + p.rampa + 3, p.comp + 3);
     $('eSalto').hidden = !de;
     if (!de) return;
     const { cor: tom, frase } = this.descreverSalto();
     $('eSalto').textContent = frase; $('eSalto').style.setProperty('--nivel', tom);
     this.arco.material.color.set(tom);
-    const a = pontoEm(de, de.comp / 2, 0, de.topo), b = pontoEm(p, -p.comp / 2, 0, p.topo), pos = this.arco.geometry.attributes.position;
-    const tempo = (FISICA.PULO + Math.sqrt(Math.max(0, FISICA.PULO ** 2 - 2 * FISICA.GRAVIDADE * p.sobe))) / FISICA.GRAVIDADE;
-    for (let i = 0; i < pos.count; i++) { const f = i / (pos.count - 1), t = f * tempo; pos.setXYZ(i, misturar(a[0], b[0], f), a[1] + FISICA.PULO * t - FISICA.GRAVIDADE * t * t / 2 + 4, misturar(a[2], b[2], f)); }
+    const a = pontoEm(de, de.comp / 2, 0, de.topo + de.rampa), impulso = impulsoDe(de), b = pontoEm(p, -p.comp / 2, 0, p.topo), pos = this.arco.geometry.attributes.position;
+    const tempo = tempoDeVoo(impulso, p.sobe);
+    for (let i = 0; i < pos.count; i++) { const f = i / (pos.count - 1), t = f * tempo; pos.setXYZ(i, misturar(a[0], b[0], f), a[1] + impulso * t - FISICA.GRAVIDADE * t * t / 2 + 4, misturar(a[2], b[2], f)); }
     pos.needsUpdate = true;
   },
 
@@ -6657,7 +7053,7 @@ const editor = {
     jogo.fase.plataformas.forEach((p, i) => {
       const { a, l } = p.local(o.x, o.z), da = d.x * p.frente.x + d.z * p.frente.z, dl = d.x * p.direita.x + d.z * p.direita.z;
       let entra = 0, sai = Infinity;
-      for (const [s, v, min, max] of [[a, da, -p.comp / 2, p.comp / 2], [l, dl, -p.larg / 2, p.larg / 2], [o.y, d.y, p.topo - p.alt - 40, p.topo]]) {
+      for (const [s, v, min, max] of [[a, da, -p.comp / 2, p.comp / 2], [l, dl, -p.larg / 2, p.larg / 2], [o.y, d.y, p.topo - p.alt - 40, p.topo + p.rampa]]) {
         const t1 = (min - s) / (v || 1e-9), t2 = (max - s) / (v || 1e-9);
         entra = Math.max(entra, Math.min(t1, t2)); sai = Math.min(sai, Math.max(t1, t2));
       }
@@ -6822,9 +7218,9 @@ const efeitos = {
   chaoSob(pos) {
     let topo = -Infinity;
     for (const p of jogo.fase.plataformas) {
-      if (p.topo > pos.y + 14 || p.topo < topo) continue;
-      const { a, l } = p.local(pos.x, pos.z);
-      if (Math.abs(a) <= p.comp / 2 + 16 && Math.abs(l) <= p.larg / 2 + 16) topo = p.topo;
+      const { a, l } = p.local(pos.x, pos.z), alto = p.alturaEm(a);
+      if (alto > pos.y + 14 || alto < topo) continue;
+      if (Math.abs(a) <= p.comp / 2 + 16 && Math.abs(l) <= p.larg / 2 + 16) topo = alto;
     }
     return topo > pos.y - 90 ? topo : pos.y;
   },
@@ -6859,10 +7255,11 @@ const efeitos = {
 
     const { mundo } = jogo, contornar = e.contorno.ligado && !noEditor;
     if (contornar && mundo.contorno?.userData.esp !== e.contorno.espessura) {
-      if (mundo.contorno) { mundo.grupo.remove(mundo.contorno); mundo.contorno.geometry.dispose(); }
-      mundo.grupo.add(mundo.contorno = criarContorno(jogo.fase.plataformas, e.contorno.espessura));
+      for (const m of mundo.contornos || []) { m.removeFromParent(); m.geometry.dispose(); }
+      const fazer = (grupo, movel) => { const m = criarContorno(jogo.fase.plataformas, e.contorno.espessura, movel); grupo.add(m); return m; };
+      mundo.contornos = [mundo.contorno = fazer(mundo.grupo), ...mundo.pecas.filter(q => q.p.move).map(q => fazer(q.grupo, q.p))];
     }
-    if (mundo.contorno) mundo.contorno.visible = contornar;
+    for (const m of mundo.contornos || []) m.visible = contornar;
     if (contornar) pintarContorno(e.contorno, this.relogio);
 
     const vel = noMenu ? 0 : velHorizontal(j), q = this.quadro ??= { camera, alturaPx: 0 };
@@ -7207,6 +7604,7 @@ interface_.montar(fases, iniciarFase, i => { if (jogo.estado === 'menu' && fases
 interface_.ligarConfig(nome => {
   if (nome === 'volume') { som.iniciar(); som.volume(dados.config.volume); }
   else if (nome === 'terceira') terceira.definir(dados.config.terceira);
+  else if (nome === 'bhop') { if (jogo.cronometro) jogo.semRecorde = true; mostrarRecorde(); interface_.atualizarRecordes(); }
 });
 aparencia.montar();
 toque.montar();
