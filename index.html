@@ -220,7 +220,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .janela .coluna { display: grid; gap: 10px; }
 .campo { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
 .campo output { font: var(--titulo); font-size: 19px; font-variant-numeric: tabular-nums; }
-.campo input[type=range] { grid-column: 1 / -1; }
+.campo input[type=range], .campo > :is(select, small, #cOutra) { grid-column: 1 / -1; } .campo > small { font-size: 14px; color: var(--suave); } .campo > #oOutra { color: var(--alerta); }
+#cOutra { display: flex; align-items: center; gap: 10px; } #cOutra input { flex: 1; max-width: 120px; text-align: center; font-variant-numeric: tabular-nums; } #cOutra b { font: var(--titulo); font-size: 19px; }
 input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 30px; margin: 0; background: none; cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 8px; background: linear-gradient(90deg, var(--coral) var(--p, 50%), var(--noite) var(--p, 50%)); }
 input[type=range]::-moz-range-track { height: 8px; background: linear-gradient(90deg, var(--coral) var(--p, 50%), var(--noite) var(--p, 50%)); }
@@ -441,7 +442,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque #hud .q-medidores { top: 134px; width: 156px; padding-block: 5px; } .toque #hud .q-medidores canvas { height: 34px; }
   .toque #pausa .coluna { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .toque #fim .coluna { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .toque #fim button { padding-inline: 8px; }
-  .toque #config .janela { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; } .toque #config h2, .toque #config #cVoltar { grid-column: 1 / -1; }
+  .toque #config .janela { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; } .toque #config h2, .toque #config #cVoltar { grid-column: 1 / -1; } .toque #config .campo { align-content: start; }
   .toque .tela.centro { padding: calc(8px + var(--mt)) calc(8px + var(--md)) calc(8px + var(--mb)) calc(8px + var(--me)); }
   .toque #fTempo { font-size: 46px; }
   .toque .ed-painel { inset: 0 auto 0 0; height: auto; width: min(360px, 46%); } .toque .ed-painel > .facetas { padding: calc(10px + var(--mt)) 34px calc(16px + var(--mb)) calc(14px + var(--me)); gap: 12px; }
@@ -454,6 +455,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .gaveta > .facetas { padding: calc(12px + var(--mt)) calc(18px + var(--md)) calc(18px + var(--mb)) 44px; gap: 12px; } .toque .gaveta h2 { font-size: 26px; }
 }
 @media (orientation: landscape) and (max-height: 345px) { .toque #hud .q-medidores canvas { display: none; } .toque #hud .q-medidores { font-size: 13px; } }
+@media (max-height: 590px) { .com-roda .placa.meio { visibility: hidden; } }
 @media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer, #tEmote { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } }
 @media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer, #tEmote { right: calc(222px + var(--md)); } }
 @media (prefers-reduced-motion: reduce) { #clarao.mostra { animation: none; } }
@@ -665,6 +667,12 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <input id="cSensibilidade" type="range" min="0.1" max="10" step="0.1"></div>
     <div class="campo"><label for="cFov">Campo de visão</label><output id="oFov" for="cFov"></output>
       <input id="cFov" type="range" min="70" max="120" step="1"></div>
+    <div class="campo"><label for="cResolucao">Resolução</label>
+      <select id="cResolucao" aria-describedby="oResolucao"></select>
+      <div id="cOutra" role="group" aria-label="Largura e altura" hidden><input id="cLargura" type="text" inputmode="numeric" maxlength="11" autocomplete="off" aria-label="Largura"><b aria-hidden="true">x</b><input id="cAltura" type="text" inputmode="numeric" maxlength="11" autocomplete="off" aria-label="Altura"><button type="button" id="cUsar" class="menor">Usar</button></div>
+      <small id="oOutra" role="alert" hidden></small><small id="oResolucao"></small></div>
+    <div class="campo"><label for="cFps">Máximo de FPS</label><output id="oFps" for="cFps"></output>
+      <input id="cFps" type="range" min="0" max="1" step="1" aria-describedby="oFpsTela"><small id="oFpsTela"></small></div>
     <div class="campo"><label for="cVolume">Volume</label><output id="oVolume" for="cVolume"></output>
       <input id="cVolume" type="range" min="0" max="100" step="5"></div>
     <label class="campo chave"><span>Terceira pessoa<small class="so-teclado">F3 liga e desliga durante o jogo</small><small class="so-toque">O botão da câmera liga e desliga durante o jogo</small></span>
@@ -2069,9 +2077,6 @@ const EFEITOS = {
   } },
   zoom: { grupo: 'xTela', nome: 'Zoom', resumo: 'Segure Z para ver de perto; a roda do mouse ajusta', soTeclado: true, campos: {
     forca: { tipo: 'faixa', rotulo: 'Aproxima', min: 1.5, max: 8, passo: 0.5, padrao: 3, mostra: v => `${v.toFixed(1).replace('.', ',')}×` }
-  } },
-  esticada: { grupo: 'xTela', nome: 'Tela esticada', resumo: 'Alarga a imagem do jogo, como em um monitor antigo', campos: {
-    proporcao: { tipo: 'opcoes', rotulo: 'Proporção', opcoes: { '4:3': '4:3', '5:4': '5:4', '1:1': '1:1' }, padrao: '4:3' }
   } }
 };
 /* Cada clima chega com a própria cor; depois dá para mudar. */
@@ -2119,6 +2124,23 @@ const montarCombinacao = receita => Object.fromEntries(DE_COMBINACAO.map(n => [n
    ========================================================================== */
 const CHAVE = 'franciscohop.v1';
 const LIMITES = { sensibilidade: [0.1, 10, 2], toque: [0.5, 10, 4], fov: [70, 120, 90], volume: [0, 100, 70], distancia: [110, 260, 170] }; // [mínimo, máximo, padrão]
+const LIMITES_DE_FPS = [30, 40, 50, 60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 300, 360, 0]; // 0 = infinito
+/* Resoluções prontas, por proporção. Guardada como texto, "1440x1080"; vazia = automática. */
+const RESOLUCOES = {
+  '4:3': ['800x600', '1024x768', '1280x960', '1440x1080', '1600x1200'], '5:4': ['1280x1024'],
+  '16:10': ['1280x800', '1440x900', '1680x1050', '1920x1200'], '16:9': ['1280x720', '1366x768', '1600x900', '1920x1080', '2560x1440']
+};
+const MENOR_RESOLUCAO = [320, 240], MAIOR_RESOLUCAO = [3840, 2160];
+const lerResolucao = texto => {
+  const par = /^\s*(\d{3,4})\s*[x×*]\s*(\d{3,4})\s*$/i.exec(texto)?.slice(1).map(Number);
+  return par?.every((n, i) => n >= MENOR_RESOLUCAO[i] && n <= MAIOR_RESOLUCAO[i]) ? par : null;
+};
+/* A opção já foi a "Tela esticada" dos Efeitos, só com a proporção: quem usava continua com a imagem igual. */
+const resolucaoSalva = salvo => {
+  if (salvo.config?.resolucao !== undefined) return lerResolucao(salvo.config.resolucao)?.join('x') || '';
+  const antes = salvo.efeitos?.esticada;
+  return antes?.ligado === true ? { '5:4': '1280x1024', '1:1': '1080x1080' }[antes.proporcao] || '1440x1080' : '';
+};
 
 const SUFIXO_FACIL = ':facil'; // recordes do bhop fácil ficam separados dos do clássico
 
@@ -2131,7 +2153,7 @@ function lerDados() {
   let salvo = {};
   try { salvo = JSON.parse(localStorage.getItem(CHAVE)) || {}; }
   catch { /* sem armazenamento ou conteúdo corrompido: começa do zero */ }
-  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true, bhop: salvo.config?.bhop === 'classico' ? 'classico' : 'facil' };
+  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true, bhop: salvo.config?.bhop === 'classico' ? 'classico' : 'facil', fps: LIMITES_DE_FPS.includes(salvo.config?.fps) ? salvo.config.fps : 0, resolucao: resolucaoSalva(salvo) };
   for (const [nome, [min, max, padrao]] of Object.entries(LIMITES)) {
     const v = salvo.config?.[nome];
     config[nome] = typeof v === 'number' && Number.isFinite(v) ? limitar(v, min, max) : padrao;
@@ -5564,7 +5586,42 @@ const interface_ = {
     if (chave) e.textContent = dicaPronta(chave);
   },
 
+  /* Resolução: uma lista no formato 1440x1080 e, em "Digitar outra", dois campos para qualquer número. */
+  ligarResolucao(aoMudar) {
+    const lista = $('cResolucao'), larg = $('cLargura'), alt = $('cAltura'), prontas = Object.values(RESOLUCOES).flat();
+    const dpr = devicePixelRatio || 1, lados = [screen.width, screen.height].map(n => Math.round(n * dpr)), minha = [Math.max(...lados), Math.min(...lados)].join('x'), opcao = r => `<option value="${r}">${r}${r === minha ? ' (a da sua tela)' : ''}</option>`;
+    lista.innerHTML = `<option value="">Automática</option>${prontas.includes(minha) || !lerResolucao(minha) ? '' : opcao(minha)}${Object.entries(RESOLUCOES).map(([p, rs]) => `<optgroup label="${p}">${rs.map(opcao).join('')}</optgroup>`).join('')}<option value="outra">Digitar outra…</option>`;
+    const naLista = r => [...lista.options].some(o => o.value === r);
+    const preencher = ([w, h]) => { larg.value = w; alt.value = h; };
+    const mostrar = aberta => { $('cOutra').hidden = !aberta; $('oOutra').hidden = true; };
+    const guardar = r => { if (r === dados.config.resolucao) return; dados.config.resolucao = r; aoMudar('resolucao'); salvarDados(); };
+    const usar = () => {
+      const par = lerResolucao(`${larg.value}x${alt.value}`);
+      $('oOutra').hidden = !!par;
+      if (par) { preencher(par); guardar(par.join('x')); }
+    };
+    lista.addEventListener('change', () => {
+      const outra = lista.value === 'outra';
+      mostrar(outra);
+      if (!outra) { guardar(lista.value); return; }
+      preencher(lerResolucao(dados.config.resolucao) || [1440, 1080]);
+      if (!toque.ativo) { larg.focus(); larg.select(); }
+    });
+    for (const campo of [larg, alt]) {
+      campo.addEventListener('input', () => { const par = lerResolucao(campo.value); if (par) preencher(par); }); // colou "1440x1080" em um campo só
+      campo.addEventListener('keydown', e => { if (e.key === 'Enter') usar(); });
+    }
+    $('cOutra').addEventListener('focusout', e => { if (!$('cOutra').contains(e.relatedTarget)) usar(); });
+    $('cUsar').addEventListener('click', () => { som.iniciar(); som.clique(); usar(); });
+    $('oOutra').textContent = `Use números de ${MENOR_RESOLUCAO.join('x')} até ${MAIOR_RESOLUCAO.join('x')}.`;
+    const atual = dados.config.resolucao;
+    lista.value = naLista(atual) ? atual : 'outra';
+    mostrar(!naLista(atual)); if (!naLista(atual)) preencher(lerResolucao(atual));
+  },
+
   /* Liga os controles de configuração; `aoMudar` aplica o valor na hora. */
+  explicarFps(hz) { this.texto('oFpsTela', hz ? `A sua tela mostra cerca de ${hz} por segundo. O navegador não passa disso, nem no infinito.` : 'O navegador não passa do que a sua tela mostra, nem no infinito.'); },
+
   ligarConfig(aoMudar) {
     const mostra = {
       sensibilidade: v => v.toFixed(1).replace('.', ','), toque: v => v.toFixed(1).replace('.', ','), fov: v => `${v}°`, volume: v => `${v}%`, distancia: v => porcento(v / LIMITES.distancia[2] * 100)
@@ -5576,6 +5633,15 @@ const interface_ = {
       pintar();
       campo.addEventListener('input', () => { dados.config[nome] = Number(campo.value); pintar(); aoMudar(nome); salvarDados(); });
     }
+    const campoFps = $('cFps'), pintarFps = () => {
+      const { fps } = dados.config;
+      $('oFps').textContent = fps ? `${fps} FPS` : 'Infinito';
+      campoFps.setAttribute('aria-valuetext', $('oFps').textContent); campoFps.style.setProperty('--p', `${campoFps.value / campoFps.max * 100}%`);
+    };
+    campoFps.max = LIMITES_DE_FPS.length - 1; campoFps.value = LIMITES_DE_FPS.indexOf(dados.config.fps);
+    pintarFps(); this.explicarFps(null);
+    campoFps.addEventListener('input', () => { dados.config.fps = LIMITES_DE_FPS[campoFps.value]; pintarFps(); aoMudar('fps'); salvarDados(); });
+    this.ligarResolucao(aoMudar);
     const bhop = montarCampos($('cBhop'), [{ tipo: 'opcoes', nome: 'bhop', rotulo: 'Bhop', opcoes: { facil: 'Fácil', classico: 'Clássico' } }], (nome, valor) => { dados.config.bhop = valor; explicar(); aoMudar('bhop'); salvarDados(); });
     const explicar = () => { $('oBhop').textContent = bhopFacil() ? 'Segure W e o pulo e vire a câmera: você ganha velocidade e vai para onde olha.' : 'Como no Quake: no ar, A ou D junto com o mouse. Mais difícil, com recordes separados.'; document.documentElement.classList.toggle('facil', bhopFacil()); };
     bhop(dados.config); explicar();
@@ -5725,11 +5791,51 @@ const ceu = {
 /* Resolução adaptável: se a placa de vídeo não sustenta o ritmo, desenha menos pixels.
    Desiste se reduzir não ajudar (monitor lento ou economia de energia, por exemplo), e
    volta a tentar se o ritmo piorar depois, como num celular que esquentou. */
+/* Máximo de quadros por segundo. O navegador chama o desenho a cada atualização da tela; para
+   ficar abaixo disso, alguns chamados passam em branco. A física não muda: é sempre a 128 ticks. */
+const ritmo = {
+  marca: 0, chamada: 0, intervalos: [],
+  limite: () => toque.ativo && (jogo.estado === 'menu' || jogo.estado === 'pausado') ? Math.min(30, dados.config.fps || 30) : dados.config.fps, // no celular, menu e pausa poupam bateria
+  deixar(agora, limite) {
+    if (!limite) { this.marca = agora; return true; }
+    const passo = 1000 / limite, falta = this.marca + passo - agora, folga = Math.min(1.2, passo * 0.2);
+    if (falta > folga) return false;
+    this.marca = falta < -passo ? agora : this.marca + passo;
+    // Quase na hora certa: acerta um pouco o relógio, ou 60 em uma tela de 60,05 perderia um quadro de vez em quando.
+    if (Math.abs(agora - this.marca) < folga) this.marca += (agora - this.marca) * 0.05;
+    return true;
+  },
+  /* Taxa da tela, pelos intervalos entre os chamados. Devolve null enquanto não dá para saber. */
+  observar(agora) { this.intervalos.push(agora - this.chamada); this.chamada = agora; if (this.intervalos.length > 90) this.intervalos.shift(); },
+  tela() {
+    if (this.intervalos.length < 60) return null;
+    const meio = [...this.intervalos].sort((a, b) => a - b).slice(18, 54), hz = 1000 / (meio.reduce((a, b) => a + b) / meio.length); // sem os engasgos
+    if (!(hz > 55)) return null;
+    return [60, 75, 90, 100, 120, 144, 165, 180, 240, 300, 360, 480].find(n => Math.abs(hz / n - 1) < 0.045) || Math.round(hz);
+  }
+};
+
 const resolucao = {
   escala: 1, soma: 0, quadros: 0, mediaAntes: 0, travada: 0, // `travada`: ritmo em que desistiu
-  aplicar() { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5) * this.escala); renderer.setSize(innerWidth, innerHeight, false); },
+  par: null,                             // [largura, altura] escolhidas nas configurações; null = automática
+  aplicar() {
+    const par = this.par = lerResolucao(dados.config.resolucao), [w, h] = !par ? [innerWidth, innerHeight] : innerWidth < innerHeight ? [Math.min(...par), Math.max(...par)] : par;
+    renderer.setPixelRatio(par ? 1 : Math.min(devicePixelRatio || 1, 1.5) * this.escala); renderer.setSize(w, h, false);
+  },
+  /* Quanto a imagem alarga ou estreita: como se o monitor inteiro passasse para essa resolução. Assim o
+     esticado é o mesmo na janela e em tela cheia. Em pé não estica: a pista ficaria estreita demais. */
+  deformar() { return !this.par || innerWidth <= innerHeight ? 1 : this.par[0] / this.par[1] / (Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height)); },
+  explicar() {
+    const { par } = this, d = this.deformar();
+    if (!par) return `A da sua janela, agora em ${tela.width}x${tela.height}. Diminui sozinha se o jogo ficar lento.`;
+    if (innerWidth <= innerHeight) return `Com a tela em pé, a imagem fica em ${tela.width}x${tela.height} e não estica.`;
+    if (Math.abs(d - 1) < 0.02) return 'É a proporção da sua tela: a imagem não estica.';
+    return d < 1 ? `Estica para os lados: tudo fica ${porcento((1 / d - 1) * 100)} mais largo.` : `Estica para cima: tudo fica ${porcento((d - 1) * 100)} mais alto.`;
+  },
+  /* Mudou o máximo de FPS: o que foi medido antes não vale mais. */
+  recomecar() { const mudou = this.escala !== 1; Object.assign(this, { escala: 1, soma: 0, quadros: 0, mediaAntes: 0, travada: 0 }); if (mudou) this.aplicar(); },
   medir(dt) {
-    if (dt > 0.2) return;
+    if (dt > 0.2 || this.par) return; // escolhida pela pessoa, fica como está
     this.soma += dt;
     if (++this.quadros < 100 && (this.quadros < 30 || this.soma < 1.5)) return;
     const media = this.soma / this.quadros;
@@ -5737,7 +5843,9 @@ const resolucao = {
     if (this.travada) { if (media < this.travada * 1.3) return; this.travada = 0; }
     if (this.mediaAntes && media > this.mediaAntes * 0.95) { this.travada = this.mediaAntes; this.mediaAntes = 0; this.escala = Math.min(1, this.escala / 0.82); this.aplicar(); return; }
     this.mediaAntes = 0;
-    if (media > 1 / 54 && this.escala > 0.5) { this.mediaAntes = media; this.escala *= 0.82; this.aplicar(); }
+    if (media > Math.max(1 / 54, 1.12 / (dados.config.fps || Infinity)) && this.escala > 0.5) { // com limite, lento é quem não chega nele
+      this.mediaAntes = media; this.escala *= 0.82; this.aplicar();
+    }
   }
 };
 function redimensionar() {
@@ -6096,7 +6204,9 @@ addEventListener('contextmenu', e => { if (jogo.estado === 'jogando') e.preventD
 addEventListener('blur', () => { if (!jogo.esperandoMouse) pausar(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); });
 document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement !== tela && !jogo.esperandoMouse && !entrada.mouseLivre) pausar(); // Esc solta o mouse
+  if (document.pointerLockElement === tela) { // às vezes a captura chega atrasada: fora do jogo, prenderia o mouse longe dos botões
+    if (jogo.estado !== 'jogando') document.exitPointerLock(); else if (!jogo.esperandoMouse) entrada.mouseLivre = false;
+  } else if (!jogo.esperandoMouse && !entrada.mouseLivre) pausar(); // Esc solta o mouse
 });
 // Ctrl + W fecha a aba e nenhuma página consegue impedir: no meio da corrida, ao menos pede confirmação.
 addEventListener('beforeunload', e => { if (jogo.estado === 'jogando' && jogo.cronometro) { e.preventDefault(); e.returnValue = ''; } });
@@ -6142,7 +6252,6 @@ let ultimo = performance.now();
 
 /* Campo de visão no padrão Source: medido na horizontal de uma tela 4:3. */
 const fovVertical = h => 2 * Math.atan(Math.tan(h * PI / 360) * 0.75) * 180 / PI;
-const PROPORCOES = { '4:3': 4 / 3, '5:4': 5 / 4, '1:1': 1 }; // tela esticada
 /* Com o celular em pé, abre na vertical até a largura mostrar um mínimo da pista. */
 const fovNaTela = h => {
   const v = fovVertical(h);
@@ -6194,6 +6303,7 @@ function moverCameraNoJogo(dt) {
 
 /* Desenha um quadro pequeno no canto da tela principal e copia para `destino`. O quadro
    normal vem logo depois e cobre o rascunho. Tamanho em pixels do destino. */
+const medidaDaTela = new THREE.Vector2();
 function desenharNoCanto(destino, w, h, desenhar) {
   const razao = renderer.getPixelRatio();
   if (destino.width !== w || destino.height !== h) { destino.width = w; destino.height = h; }
@@ -6201,7 +6311,7 @@ function desenharNoCanto(destino, w, h, desenhar) {
   renderer.clear(); desenhar();
   const p = destino.getContext('2d');
   p.drawImage(tela, 0, tela.height - h, w, h, 0, 0, w, h);
-  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  renderer.setScissorTest(false); renderer.getSize(medidaDaTela); renderer.setViewport(0, 0, medidaDaTela.x, medidaDaTela.y);
   return p;
 }
 
@@ -6223,13 +6333,13 @@ function projetarSombra(pos) {
 
 function quadro(agora) {
   requestAnimationFrame(quadro);
-  // No celular, menu e pausa correm a 30 quadros por segundo para poupar bateria.
-  if (toque.ativo && (jogo.estado === 'menu' || jogo.estado === 'pausado') && agora - ultimo < 30) return;
+  ritmo.observar(agora);
+  if (!ritmo.deixar(agora, ritmo.limite())) return;
   const dt = limitar((agora - ultimo) / 1000, 0, 0.25);
   ultimo = agora;
   const { estado, jogador: j } = jogo, noEditor = estado === 'editor', noMenu = estado === 'menu' || noEditor;
 
-  const { zoom, esticada } = dados.efeitos, real = innerWidth / Math.max(1, innerHeight), aspecto = esticada.ligado && !noMenu && real > 1 ? Math.min(real, PROPORCOES[esticada.proporcao]) : real;
+  const { zoom } = dados.efeitos, aspecto = innerWidth / Math.max(1, innerHeight) * (noEditor ? 1 : resolucao.deformar());
   visao.mirando = zoom.ligado && estado === 'jogando' && entrada.teclas.has('KeyZ');
   if (!visao.mirando) visao.zoomAlvo = zoom.forca;
   visao.zoom += ((visao.mirando ? visao.zoomAlvo : 1) - visao.zoom) * (1 - Math.exp(-dt * 14));
@@ -6281,6 +6391,7 @@ function quadro(agora) {
   efeitos.moverFaca(dt);
 
   rede.contar();
+  if (interface_.atual === 'config') { interface_.explicarFps(ritmo.tela()); interface_.texto('oResolucao', resolucao.explicar()); }
   if (!camarim.aberto()) camarim.danca.parar();
   if (oficina.aberta()) oficina.desenharPrevia(); else if (camarim.aberto()) camarim.desenhar(dt); else if (efeitos.aberto()) efeitos.desenharPrevia(dt); else rodaEmotes.mover(dt);
   terceira.empunhar();
@@ -6617,7 +6728,7 @@ const oficina = {
 
   /* Prévia em primeira pessoa, mesmo que o jogo esteja em terceira. */
   desenharPrevia() {
-    const w = Math.min(600, tela.width), h = Math.round(w * 9 / 16), c = this.camera, { raiz } = terceira.boneco, visivel = raiz.visible;
+    const w = Math.round(Math.min(600, tela.width, tela.height * 16 / 9)), h = Math.round(w * 9 / 16), c = this.camera, { raiz } = terceira.boneco, visivel = raiz.visible;
     c.position.copy(jogo.estado === 'menu' ? camera.position : terceira.olhos); c.quaternion.copy(camera.quaternion);
     c.fov = fovVertical(dados.config.fov); c.updateProjectionMatrix(); c.updateMatrixWorld();
     raiz.visible = false;
@@ -7619,7 +7730,8 @@ const efeitos = {
       if (!primeiro) { p.fx.pular(e, p.x, p.z, 0, { x: 0, z: -VEL }); this.telaFalsa.marcarPulo(e); if (ciclo % 8 === 4) p.fx.comemorar({ ...e, pulo: { ligado: false } }, p.x, p.z, 0, { x: 0, z: -VEL }, 50); }
     }
     const c = p.camera;
-    c.aspect = larg / alt * (e.esticada.ligado ? PROPORCOES[e.esticada.proporcao] / (16 / 9) : 1); c.fov = larg > alt ? 44 : 54; c.position.set(p.x * 0.35 + 96, 104, p.z - 176); c.lookAt(p.x * 0.5 - 8, 44, p.z + 50); // de frente: o rastro inteiro cabe na imagem c.updateProjectionMatrix(); c.updateMatrixWorld();
+    c.aspect = larg / alt; c.fov = larg > alt ? 44 : 54; c.position.set(p.x * 0.35 + 96, 104, p.z - 176); c.lookAt(p.x * 0.5 - 8, 44, p.z + 50); // de frente: o rastro inteiro cabe na imagem
+    c.updateProjectionMatrix(); c.updateMatrixWorld();
     p.boneco.vestir(dados.personagem);
     p.boneco.raiz.position.set(p.x, y, p.z); p.boneco.raiz.rotation.y = p.yaw;
     p.boneco.animar(dt, { vel: VEL, velY: 300 - 800 * noPulo * T, noChao: false, desvio: 0, giro: giro * 20, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita', emote: null });
@@ -7982,6 +8094,8 @@ const admin = {
 interface_.montar(fases, iniciarFase, i => { if (jogo.estado === 'menu' && fases[i] && fases[i] !== jogo.fase) { trocarMundo(i); visao.tempoMenu = 0; } });
 interface_.ligarConfig(nome => {
   if (nome === 'volume') { som.iniciar(); som.volume(dados.config.volume); }
+  else if (nome === 'fps') resolucao.recomecar();
+  else if (nome === 'resolucao') { resolucao.recomecar(); resolucao.aplicar(); }
   else if (nome === 'terceira') terceira.definir(dados.config.terceira);
   else if (nome === 'bhop') { if (jogo.cronometro) jogo.semRecorde = true; mostrarRecorde(); interface_.atualizarRecordes(); }
 });
