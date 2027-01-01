@@ -367,8 +367,18 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 #controles #tCheck { right: calc(34px + var(--md)); bottom: calc(158px + var(--mb)); }
 #tCamera { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } #controles #tCamera[aria-pressed=true] svg { fill: var(--ouro); }
 #tDescer, #tEmote { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); }
-#tEmotes { position: absolute; left: calc(12px + var(--me)); right: calc(12px + var(--md)); bottom: calc(222px + var(--mb)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-#controles #tEmotes button { position: static; width: auto; height: 48px; padding: 0 14px; font-size: 15px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+/* Roda de emotes: um octógono em fatias. Cada fatia é recortada do quadrado inteiro, então só ela recebe o toque. */
+#roda { position: fixed; left: 50%; top: 50%; width: min(440px, 94vw, calc(96vh - var(--mt) - var(--mb))); aspect-ratio: 1; transform: translate(-50%, -50%); user-select: none; -webkit-user-select: none; pointer-events: none; container-type: inline-size; }
+#roda button { position: absolute; inset: 0; min-height: 0; padding: 0; background: rgb(var(--noite-rgb) / .93); color: var(--tinta); pointer-events: auto; touch-action: manipulation; }
+#roda .escolhido { background: var(--principal); color: var(--coral-tinta); }
+#roda [data-emote] > span { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 1cqw; font-size: clamp(12px, 3.5cqw, 15px); line-height: 1.1; text-wrap: balance; }
+#roda [data-emote] i { position: relative; font-style: normal; } #roda canvas { position: static; width: 18cqw; height: 18cqw; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+#roda kbd { position: absolute; right: -9px; top: -3px; font-size: 12px; padding: 3px 6px; }
+#roda [aria-pressed=true] b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+#roda #rodaCentro { inset: 34%; display: grid; place-content: center; justify-items: center; background: var(--lapidado), var(--fundo); text-align: center; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+#rodaNome { font: var(--titulo); font-size: clamp(14px, 4.4cqw, 19px); text-wrap: balance; } #rodaDica { font-size: 12px; font-weight: 500; color: var(--suave); }
+#rodaPonta { position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; pointer-events: none; } #rodaPonta::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; background: var(--ouro); box-shadow: 0 0 0 2px rgb(var(--noite-rgb) / .8); transform: rotate(45deg); } .toque #rodaPonta { display: none; }
+.com-roda :is(#mira, #dica, #velocidade, #tFaca, #tCheck, #tCamera, #tEmote) { visibility: hidden; }
 #controles .apertado { filter: brightness(1.28); }
 #alavanca {
   position: absolute; left: calc(26px + var(--me)); bottom: calc(24px + var(--mb)); width: 132px; height: 132px; display: grid; place-items: center; opacity: .72; pointer-events: none;
@@ -397,12 +407,11 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 .toque .topo-faca figure { position: sticky; top: 0; z-index: 2; max-width: 330px; }
 .toque .topo-faca figcaption { display: none; }
 .toque #bPrevia { aspect-ratio: 5 / 4; } #bEstampa { flex: 1 1 100%; margin-bottom: 8px; } #bFala { flex: 1 1 100%; margin-top: 10px; } .toque #bConjuntos { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .toque #bConjuntos button { font-size: 12.5px; }
-@media (orientation: landscape) { .so-empe { display: none; } .toque #tEmotes { right: calc(164px + var(--md)); bottom: calc(156px + var(--mb)); } }
+@media (orientation: landscape) { .so-empe { display: none; } }
 @media (orientation: portrait) {
   .toque .placa.dir { top: 84px; right: 0; padding-right: 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); }
   .toque #velocidade { bottom: 196px; }
   .toque #tCamera { right: calc(34px + var(--md)); bottom: calc(222px + var(--mb)); }
-  .toque #tEmotes { bottom: calc(290px + var(--mb)); }
   /* Em terceira pessoa o personagem ocupa o meio: a velocidade vai para cima do analógico. */
   .toque.terceira #velocidade { left: calc(26px + var(--me)); right: auto; width: 132px; transform: none; bottom: 170px; }
   .toque.terceira #hVel { font-size: 46px; }
@@ -422,7 +431,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .jogar { padding-block: 5px; } .toque .jogar svg { height: 44px; }
   .toque .jogar small { margin-top: 0; }
   .toque .placa { top: 8px; padding-block: 5px 6px; } .toque .placa.meio b { font-size: 26px; } .toque .placa b { font-size: 17px; }
-  .toque #tPausar { top: 8px; }
+  .toque #tPausar { top: 8px; } .toque.com-roda .placa.meio { visibility: hidden; }
   .toque #hVel { font-size: 54px; } .toque #velocidade { bottom: 10px; } .toque #hGanho { height: 24px; font-size: 20px; } .toque.terceira #hVel { font-size: 44px; }
   .toque #dica { top: 74px; font-size: 16px; padding: 8px 22px; max-width: min(560px, calc(100% - 200px)); }
   .toque #aviso { font-size: 22px; } .toque #modoAdmin { top: 62px; left: 0; transform: none; font-size: 13px; }
@@ -445,8 +454,8 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .gaveta > .facetas { padding: calc(12px + var(--mt)) calc(18px + var(--md)) calc(18px + var(--mb)) 44px; gap: 12px; } .toque .gaveta h2 { font-size: 26px; }
 }
 @media (orientation: landscape) and (max-height: 345px) { .toque #hud .q-medidores canvas { display: none; } .toque #hud .q-medidores { font-size: 13px; } }
-@media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer, #tEmote { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } .toque #tEmotes { bottom: calc(352px + var(--mb)); gap: 4px; } #controles #tEmotes button { padding-inline: 7px; font-size: 12.5px; } }
-@media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer, #tEmote { right: calc(222px + var(--md)); } .toque #tEmotes { right: calc(98px + var(--md)); bottom: calc(152px + var(--mb)); } #tEmotes { gap: 5px; } #controles #tEmotes button { padding-inline: 8px; font-size: 13px; } }
+@media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer, #tEmote { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } }
+@media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer, #tEmote { right: calc(222px + var(--md)); } }
 @media (prefers-reduced-motion: reduce) { #clarao.mostra { animation: none; } }
 </style>
 </head>
@@ -473,11 +482,12 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   <button type="button" id="tCheck" data-toque="checkpoint" aria-label="Voltar ao checkpoint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2l4.6 6.4L12 21l-4.6-6.4z"/><path d="M3.2 10.8A9.2 9.2 0 0 1 18.4 5.4l1.9-2 .7 6.8-6.8-.6 2-2.1A6.3 6.3 0 0 0 6 11.4z"/></svg></button>
   <button type="button" id="tFaca" data-toque="faca" aria-label="Manobra com a faca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 10.2L20.8 2 22 5.6l-6.7 7z"/><path d="M10.2 11.2l2 1.4-7.6 9.6-2.4-1.9zM13.2 13.2l2.3-.8 3.4 9.4-2.9 1z"/></svg></button>
   <button type="button" id="tCamera" data-toque="camera" aria-label="Terceira pessoa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.2h11.8v9.6H2.5zM15.8 10.6l5.7-3.2v9.2l-5.7-3.2z"/></svg></button>
-  <button type="button" id="tEmote" data-toque="emotes" aria-label="Emotes" aria-expanded="false" aria-controls="tEmotes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 1.8h4.2v4.4h-4.2z"/><path d="M4.2 3.4l1.9-1 3.4 5h5.2l4.6-2.6 1.1 1.9-5.4 3.7v3.4l3.6 3.4-1.6 5-2.3-.7 1.1-3.6-4.2-3.1-3.3 7.6-2.2-1 3-7.6v-4.6z"/></svg></button>
-  <div id="tEmotes" role="group" aria-label="Emotes" hidden><button type="button" data-toque="billy">Billy Bounce</button><button type="button" data-toque="mortal">Mortal</button><button type="button" data-toque="breakdance">Breakdance</button><button type="button" data-toque="carro">Carro</button></div>
+  <button type="button" id="tEmote" data-toque="emotes" aria-label="Emotes" aria-expanded="false" aria-controls="roda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 1.8h4.2v4.4h-4.2z"/><path d="M4.2 3.4l1.9-1 3.4 5h5.2l4.6-2.6 1.1 1.9-5.4 3.7v3.4l3.6 3.4-1.6 5-2.3-.7 1.1-3.6-4.2-3.1-3.3 7.6-2.2-1 3-7.6v-4.6z"/></svg></button>
   <button type="button" id="tDescer" data-toque="descer" hidden>Descer</button>
   <button type="button" id="tPular" data-toque="pular"><span id="tPularNome">Pular</span></button>
 </div>
+
+<div id="roda" role="group" aria-label="Escolha um emote" hidden><button type="button" id="rodaCentro" tabindex="-1"><span id="rodaNome">Emotes</span><span id="rodaDica"></span></button><i id="rodaPonta" aria-hidden="true"></i></div>
 
 <main id="menu" class="tela">
   <div class="facetas">
@@ -539,7 +549,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
         </div>
         <div id="bCamera"></div>
         <fieldset class="so-cores"><legend>Emotes</legend><div id="bEmotes" class="linha"></div>
-          <small class="so-teclado">Durante o jogo, parado no chão, aperte 1, 2, 3 ou 4.</small><small class="so-toque">Durante o jogo, parado no chão, toque no botão do dançarino.</small>
+          <small class="so-teclado">Durante o jogo, parado no chão, aperte T para escolher, ou direto 1, 2, 3 ou 4.</small><small class="so-toque">Durante o jogo, parado no chão, toque no botão do dançarino.</small>
           <div id="bCarro" class="cores" role="group" aria-label="Cores do carro rebaixado"></div></fieldset>
         <div class="abas" role="tablist" aria-label="O que mudar no personagem">
           <button type="button" role="tab" id="abaBCorpo" aria-controls="bCorpo" aria-selected="true">Corpo</button>
@@ -598,10 +608,10 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <span><kbd>Mouse</kbd> olhar</span>
       <span><kbd>Espaço</kbd> <kbd>Roda do mouse</kbd> pular</span>
       <span><kbd>R</kbd> checkpoint</span>
-      <span><kbd>T</kbd> reiniciar</span>
+      <span><kbd>G</kbd> reiniciar</span>
       <span><kbd>F</kbd> <kbd>Clique</kbd> girar o canivete</span>
       <span><kbd>F3</kbd> terceira pessoa</span>
-      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> emotes</span>
+      <span><kbd>T</kbd> menu de emotes</span>
       <span><kbd>M</kbd> efeitos</span>
       <span><kbd>Esc</kbd> pausar</span>
       <span id="tAdmin" hidden><kbd>,</kbd> ou <kbd>.</kbd> painel de admin</span>
@@ -4453,12 +4463,12 @@ const posesDeEmote = (() => {
    `carro`, `dist` e `desvio`: o carro entra em cena e a câmera se afasta e mira entre os dois.
    `virada`: para que lado o corpo se vira em relação à câmera (180° = de frente). */
 const EMOTES = {
-  billy: { nome: 'Billy Bounce', tecla: '1', bpm: 104, batidas: 16, virada: PI - 0.4, centro: 46, quadro: { y: 42, h: 54, w: 34 }, pose: posesDeEmote.billy,
+  billy: { nome: 'Billy Bounce', tecla: '1', foto: 0.87, bpm: 104, batidas: 16, virada: PI - 0.4, centro: 46, quadro: { y: 42, h: 54, w: 34 }, pose: posesDeEmote.billy,
     ritmo: { bumbo: 'x..x..x.x..x....', palma: '....x.......x...', prato: 'x.xxx.x.x.x.x.xx', baixo: [[0, 55], [3, 55], [6, 65.4], [8, 49], [11, 49], [14, 58.3]] } },
-  mortal: { nome: 'Mortal para trás', tecla: '2', dura: 1.8, duraNoAr: 0.7, virada: PI / 2 + 0.3, centro: 58, quadro: { y: 60, h: 74, w: 40 }, pose: posesDeEmote.mortal },
-  breakdance: { nome: 'Breakdance', tecla: '3', bpm: 112, batidas: 20, virada: PI - 0.7, centro: 40, quadro: { y: 38, h: 52, w: 44 }, pose: posesDeEmote.breakdance,
+  mortal: { nome: 'Mortal para trás', tecla: '2', foto: 0.72, dura: 1.8, duraNoAr: 0.7, virada: PI / 2 + 0.3, centro: 58, quadro: { y: 60, h: 74, w: 40 }, pose: posesDeEmote.mortal },
+  breakdance: { nome: 'Breakdance', tecla: '3', foto: 8.4, bpm: 112, batidas: 20, virada: PI - 0.7, centro: 40, quadro: { y: 38, h: 52, w: 44 }, pose: posesDeEmote.breakdance,
     ritmo: { bumbo: 'x.x.......x.....', palma: '....x..x.x..x..x', prato: 'x.x.x.x.x.x.x.x.', baixo: [[0, 41.2], [2, 41.2], [6, 49], [10, 55], [13, 46.2]] } },
-  carro: { nome: 'Carro rebaixado', tecla: '4', bpm: 100, batidas: 16, virada: PI - 0.62, centro: 40, carro: true, dist: 195, desvio: [30, 26], quadro: { y: 36, h: 60, w: 104 }, pose: posesDeEmote.carro,
+  carro: { nome: 'Carro rebaixado', tecla: '4', foto: 0.8, bpm: 100, batidas: 16, virada: PI - 0.62, centro: 40, carro: true, dist: 195, desvio: [30, 26], quadro: { y: 36, h: 60, w: 104 }, pose: posesDeEmote.carro,
     ritmo: { bumbo: 'x..x..x...x.x...', palma: '....x.......x..x', prato: 'x.x.x.xxx.x.x.x.', baixo: [[0, 43.7], [3, 43.7], [6, 52], [10, 38.9], [12, 43.7]], sino: [[0, 698], [3, 698], [5, 831], [8, 622], [10, 698], [13, 523]], ar: 'x...x...x...x...' } }
 };
 const poseDoEmote = ({ nome, t, noAr }) => { const { pose, bpm, batidas } = EMOTES[nome]; return pose(bpm ? t * bpm / 60 % batidas : t, noAr); };
@@ -5814,7 +5824,7 @@ function prepararCorrida(checkpoint = 0) {
   entrarEmJogo();
 }
 
-/* Zera a corrida inteira (tecla T). */
+/* Zera a corrida inteira (tecla G). */
 function reiniciar() {
   Object.assign(jogo, { ticks: 0, tickPecas: 0, cronometro: false, pulos: 0, velMax: 0, checkpoint: 0, parciais: [], caiuAntes: false, semRecorde: jogo.teste });
   jogo.mundo.marcos.forEach(m => marcarCheckpoint(m, false));
@@ -6009,7 +6019,7 @@ function alcancarCheckpoint(i) {
 }
 
 /* --- entrada --- */
-const TECLAS_DO_JOGO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyF', 'KeyP', 'KeyV', 'KeyC', 'KeyZ', 'Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab']);
+const TECLAS_DO_JOGO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyF', 'KeyP', 'KeyV', 'KeyC', 'KeyZ', 'KeyG', 'Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab']);
 /* Ao sair do jogo, lembra o que ainda está apertado: quem cruza a chegada segurando
    espaço não pode acionar sem querer o botão que acabou de aparecer. */
 function soltarTudo() {
@@ -6038,10 +6048,11 @@ addEventListener('keydown', e => {
   if (jogo.estado === 'jogando') {
     if (TECLAS_DO_JOGO.has(e.code)) e.preventDefault();
     if (e.repeat) return;
+    if (rodaEmotes.tecla(e.code)) { e.preventDefault(); return; }
     entrada.teclas.add(e.code);
     if (e.code === 'Space') apertarPulo();
     else if (e.code === 'KeyR') renascer();
-    else if (e.code === 'KeyT') reiniciar();
+    else if (e.code === 'KeyG') reiniciar();
     else if (e.code === 'KeyF') canivete.manobra();
     else if (emoteDaTecla(e.code)) terceira.emote(emoteDaTecla(e.code));
     else if (e.code === 'KeyV' && rede.admin) definirVoo(!ajustes.voando);
@@ -6055,25 +6066,29 @@ addEventListener('keydown', e => {
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajusteFaca') oficina.voltar();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajustePersonagem') camarim.voltar();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajusteEfeitos') efeitos.voltar();
-  else if (jogo.estado === 'fim' && !$('fim').hidden && e.code === 'KeyT') { reiniciar(); entrarEmJogo(); }
+  else if (jogo.estado === 'fim' && !$('fim').hidden && e.code === 'KeyG') { reiniciar(); entrarEmJogo(); }
 });
 addEventListener('keyup', e => {
   if (entrada.herdadas.delete(e.code) && jogo.estado !== 'jogando') e.preventDefault();
   if (e.code === 'Space') soltarPulo(); else entrada.teclas.delete(e.code);
+  if (e.code === 'KeyT') rodaEmotes.soltarTecla();
 });
 addEventListener('wheel', e => {
   if (jogo.estado !== 'jogando') return;
   e.preventDefault();
+  if (rodaEmotes.aberta) { if (e.deltaY) rodaEmotes.girar(Math.sign(e.deltaY)); return; }
   if (visao.mirando) { visao.zoomAlvo = limitar(visao.zoomAlvo * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 1.5, 10); return; } // com Z apertado, a roda ajusta o zoom
   if (e.deltaY) entrada.bufferPulo = bufferDePulo();
 }, { passive: false });
 addEventListener('mousemove', e => {
   if (jogo.estado !== 'jogando' || !(document.pointerLockElement === tela || entrada.mouseLivre)) return;
   if (Math.abs(e.movementX) > 900 || Math.abs(e.movementY) > 900) return; // saltos espúrios de alguns navegadores
+  if (rodaEmotes.aberta) { rodaEmotes.apontar(e); return; }
   entrada.dx += e.movementX; entrada.dy += e.movementY;
 });
 tela.addEventListener('mousedown', () => {
   if (jogo.estado !== 'jogando' || jogo.esperandoMouse || toque.ativo) return;
+  if (rodaEmotes.aberta) { rodaEmotes.confirmar(); return; }
   canivete.manobra();
   if (entrada.mouseLivre) pedirTrava().then(ok => { if (ok) entrada.mouseLivre = false; });
 });
@@ -6267,7 +6282,7 @@ function quadro(agora) {
 
   rede.contar();
   if (!camarim.aberto()) camarim.danca.parar();
-  if (oficina.aberta()) oficina.desenharPrevia(); else if (camarim.aberto()) camarim.desenhar(dt); else if (efeitos.aberto()) efeitos.desenharPrevia(dt);
+  if (oficina.aberta()) oficina.desenharPrevia(); else if (camarim.aberto()) camarim.desenhar(dt); else if (efeitos.aberto()) efeitos.desenharPrevia(dt); else rodaEmotes.mover(dt);
   terceira.empunhar();
   renderer.clear();
   renderer.render(cena, camera);
@@ -6319,20 +6334,17 @@ const toque = {
   mostrar() {
     $('controles').hidden = !this.ativo || jogo.estado !== 'jogando';
     $('tDescer').hidden = !ajustes.voando; $('tEmote').hidden = ajustes.voando;
-    this.abrirEmotes(false);
+    rodaEmotes.fechar();
     interface_.texto('tPularNome', ajustes.voando ? 'Subir' : 'Pular');
   },
 
-  abrirEmotes(abrir) { $('tEmotes').hidden = !abrir; $('tEmote').setAttribute('aria-expanded', abrir); },
   agir(acao) {
-    const aberto = !$('tEmotes').hidden;
-    if (aberto) this.abrirEmotes(false);
+    if (acao !== 'emotes') rodaEmotes.fechar();
     if (acao === 'pausar') pausar();
     else if (acao === 'checkpoint') renascer();
     else if (acao === 'faca') canivete.manobra();
     else if (acao === 'camera') terceira.alternar();
-    else if (acao === 'emotes') this.abrirEmotes(!aberto);
-    else if (acao in EMOTES) terceira.emote(acao);
+    else if (acao === 'emotes') rodaEmotes.alternar();
     else return false;
     return true;
   },
@@ -6342,7 +6354,7 @@ const toque = {
     e.preventDefault();
     const botao = e.target.closest('[data-toque]');
     if (botao && this.agir(botao.dataset.toque)) return;
-    this.abrirEmotes(false);
+    rodaEmotes.fechar(); // tocar fora dela
     const papel = botao ? botao.dataset.toque : e.clientX < innerWidth * TOQUE.LADO_DO_ANALOGICO ? 'andar' : 'olhar';
     if (papel !== 'olhar' && [...this.dedos.values()].some(d => d.papel === papel)) return;
     const dedo = { papel, botao, x: e.clientX, y: e.clientY };
@@ -6674,10 +6686,11 @@ const terceira = {
   /* A faca do canto da tela dá lugar à que vai na mão. */
   semFacaNaTela: () => (terceira.ligada() || terceira.recuo > 0) && jogo.estado !== 'menu' && jogo.estado !== 'editor',
 
+  quieto() { const j = jogo.jogador; return !!j.chao && velHorizontal(j) < 40 && !comando.frente && !comando.lado && !ajustes.voando; },
   /* Danças, só parado no chão. O mortal também no meio da corrida, para quem joga em terceira pessoa e consegue vê-lo. */
   emote(nome) {
     if (jogo.estado !== 'jogando' || jogo.esperandoMouse) return;
-    const j = jogo.jogador, e = EMOTES[nome], parado = !!j.chao && velHorizontal(j) < 40 && !comando.frente && !comando.lado && !ajustes.voando;
+    const j = jogo.jogador, e = EMOTES[nome], parado = this.quieto();
     if (this.danca.nome === nome) { if (!e.dura) this.danca.parar(); return; } // de novo na mesma tecla: para de dançar
     if (!parado && !(e.duraNoAr && dados.config.terceira && !ajustes.voando)) { interface_.avisar('Pare no chão para fazer o emote'); return; }
     Object.assign(this, { parado, rumo: olhar.yaw + e.virada, centro: e.centro, dist: e.dist || 0, desvio: e.desvio || [0, 0] });
@@ -6952,6 +6965,24 @@ const camarim = {
     this.pedestal.position.set(x, 0, z); this.pedestal.scale.set(piso, 1, piso);
     this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt, x, z);
     desenharNoCanto(destino, Math.round(larg * razao), Math.round(alt * razao), () => renderer.render(this.cena, this.camera));
+  },
+
+  /* Foto de um emote para a roda, com a roupa de agora. `assentar`: chega à pose de uma vez, sem a passagem de uma dança para outra. */
+  fotografarEmote(destino, nome, t, dt, assentar) {
+    const e = EMOTES[nome], q = e.quadro, { cena } = this, boneco = this.duble ??= criarBoneco(), carro = this.carroDuble ??= criarCarro(), danca = { nome, t, noAr: 0, vez: 1 + Object.keys(EMOTES).indexOf(nome) };
+    if (!carro.raiz.parent) boneco.raiz.add(carro.raiz);
+    boneco.vestir(dados.personagem);
+    carro.mover(1, e.carro ? danca : null, dados.personagem);
+    for (let i = assentar ? 8 : 1; i > 0; i--) boneco.animar(assentar ? 0.05 : dt, { ...this.repouso, emote: danca });
+    const fora = [this.boneco.raiz, this.mascote.raiz, this.ceu, this.pedestal], vistos = fora.map(o => o.visible);
+    fora.forEach(o => { o.visible = false; }); cena.add(boneco.raiz);
+    renderer.setClearColor(aparencia.ficha);
+    const [px, py, pz, arfa] = poseDoEmote(danca).quadril, salto = e.dura ? Math.max(38, py + 7 * Math.cos(arfa)) : 0, perto = e.carro ? 1 : 0.84; // no mortal, a câmera sobe junto
+    this.enquadrar(PI - e.virada, 0.1, salto || q.y, salto ? 38 : q.h * perto, salto ? 34 : q.w * perto, 1, e.carro ? CARRO.x : salto ? px : 0, e.carro ? CARRO.z - 12 : salto ? pz : 0);
+    const k = Math.min(1, tela.width / 160, tela.height / 160), n = Math.round(160 * k);
+    desenharNoCanto(destino, n, n, () => renderer.render(cena, this.camera));
+    renderer.setClearColor('#000000');
+    cena.remove(boneco.raiz); fora.forEach((o, i) => { o.visible = vistos[i]; });
   },
 
   refazerMiniaturas() { if (this.fila) this.fila = [...document.querySelectorAll('canvas[data-item]')]; },
@@ -7523,7 +7554,7 @@ const efeitos = {
   },
   /* Depois de um tempo sem andar, o personagem faz um emote. Só para quem já joga em terceira pessoa: a câmera não muda sozinha. */
   esperarParado(dt, e, j) {
-    const quieto = e.ligado && dados.config.terceira && jogo.estado === 'jogando' && !jogo.esperandoMouse && !terceira.danca.nome && !ajustes.voando && !visao.mirando && j.chao && velHorizontal(j) < 5 && !comando.frente && !comando.lado;
+    const quieto = e.ligado && dados.config.terceira && jogo.estado === 'jogando' && !jogo.esperandoMouse && !terceira.danca.nome && !rodaEmotes.aberta && !ajustes.voando && !visao.mirando && j.chao && velHorizontal(j) < 5 && !comando.frente && !comando.lado;
     this.parado = quieto ? this.parado + dt : 0;
     if (this.parado < e.espera) return;
     this.parado = 0;
@@ -7603,6 +7634,107 @@ const efeitos = {
     desenharNoCanto(destino, w, h, () => renderer.render(p.palco, c));
     const [f, veu] = this.filtro;
     destino.style.filter = f; $('xVeu').style.background = veu;
+  }
+};
+
+/* ==========================================================================
+   27.5 RODA DE EMOTES (tecla T)
+   Um octógono no meio da tela com uma fatia por emote. O jogo segue rodando: enquanto
+   ela está aberta, o mouse escolhe a fatia em vez de girar a câmera. No celular, é só tocar.
+   ========================================================================== */
+const rodaEmotes = {
+  ALCANCE: 90, MORTA: 26,                // px: até onde o ponteiro vai e quanto precisa andar para escolher
+  SEGURAR: 220,                          // ms: segurando T mais que isso, soltar já confirma
+  aberta: false, escolhido: null, x: 0, y: 0, desde: 0, solta: false, avisou: false,
+  fila: [], marca: '', tempo: {}, ultimo: null,
+
+  montar() {
+    const nomes = Object.keys(EMOTES), passo = PI2 / nomes.length, R = 48, r = 17;
+    const oitavado = a => { const q = PI / 4, d = ((a % q) + q) % q - q / 2; return Math.cos(q / 2) / Math.cos(d); }; // vértices a cada 45°
+    const ponto = (raio, a, fora = 0, rumo = 0) => `${(50 + Math.sin(a) * raio * oitavado(a + PI / 8) + Math.sin(rumo) * fora).toFixed(2)}% ${(50 - Math.cos(a) * raio * oitavado(a + PI / 8) - Math.cos(rumo) * fora).toFixed(2)}%`;
+    $('roda').insertAdjacentHTML('afterbegin', nomes.map((nome, i) => {
+      const meio = i * passo, de = meio - passo / 2, ate = meio + passo / 2, quinas = [de];
+      for (let k = Math.ceil((de - PI / 8) / (PI / 4) + 1e-6); PI / 8 + k * PI / 4 < ate - 1e-6; k++) quinas.push(PI / 8 + k * PI / 4);
+      quinas.push(ate);
+      const forma = [...quinas.map(a => ponto(R, a, 1.1, meio)), ...quinas.reverse().map(a => ponto(r, a, 1.1, meio))].join();
+      return `<button type="button" tabindex="-1" data-emote="${nome}" style="clip-path: polygon(${forma})"><span style="width: ${nomes.length < 5 && i % 2 ? 23 : 32}%; left: ${(50 + Math.sin(meio) * 31).toFixed(1)}%; top: ${(50 - Math.cos(meio) * 31).toFixed(1)}%"><i><canvas width="160" height="160"></canvas><kbd class="so-teclado">${EMOTES[nome].tecla}</kbd></i><b>${EMOTES[nome].nome}</b></span></button>`;
+    }).join(''));
+    this.fatias = [...$('roda').querySelectorAll('[data-emote]')]; this.nomes = nomes;
+    $('roda').addEventListener('mousedown', e => e.preventDefault()); // o foco fica no jogo: espaço é pulo, não clique
+    $('roda').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.confirmar(b.dataset.emote || null); });
+  },
+
+  abrir() {
+    if (this.aberta || jogo.estado !== 'jogando' || jogo.esperandoMouse) return;
+    this.solta = toque.ativo && dados.config.terceira && !ajustes.voando; // em terceira pessoa dá para escolher o mortal no meio do pulo
+    if (!this.solta && !terceira.quieto()) {
+      interface_.avisar(this.avisou || toque.ativo ? 'Pare no chão para abrir os emotes' : 'Pare no chão para abrir os emotes. Reiniciar agora é no G');
+      this.avisou = true;
+      return;
+    }
+    Object.assign(this, { aberta: true, x: 0, y: 0, desde: performance.now() });
+    for (const seta of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) entrada.teclas.delete(seta); // agora elas escolhem o emote
+    const marca = JSON.stringify(dados.personagem) + aparencia.ficha;
+    if (marca !== this.marca) { this.marca = marca; this.tempo = {}; this.fila = this.nomes.slice(); }
+    this.mostrar(); this.escolher(null);
+    som.clique();
+  },
+  fechar() { if (this.aberta) { this.aberta = false; this.mostrar(); } },
+  alternar() { if (this.aberta) this.fechar(); else this.abrir(); },
+  mostrar() { $('roda').hidden = !this.aberta; $('tEmote').setAttribute('aria-expanded', this.aberta); document.documentElement.classList.toggle('com-roda', this.aberta); },
+
+  escolher(nome) {
+    if (nome && nome !== this.escolhido) som.tom(880, 940, 0.03, 0.03, 'triangle');
+    this.escolhido = nome;
+    for (const f of this.fatias) { f.classList.toggle('escolhido', f.dataset.emote === nome); f.setAttribute('aria-pressed', f.dataset.emote === terceira.danca.nome); }
+    const dancando = !!terceira.danca.nome;
+    $('rodaNome').textContent = nome ? EMOTES[nome].nome : dancando ? 'Parar' : toque.ativo ? 'Fechar' : 'Emotes';
+    $('rodaDica').textContent = toque.ativo ? '' : nome ? 'clique' : dancando ? 'ou mova o mouse' : 'mova o mouse';
+  },
+  /* Com o mouse preso vale o quanto ele andou; com ele solto, onde está. */
+  apontar(e) {
+    if (document.pointerLockElement === tela) { this.x += e.movementX; this.y += e.movementY; }
+    else { const q = $('roda').getBoundingClientRect(), k = this.ALCANCE * 2 / q.width; this.x = (e.clientX - q.left - q.width / 2) * k * 1.6; this.y = (e.clientY - q.top - q.height / 2) * k * 1.6; }
+    const d = Math.hypot(this.x, this.y), k = Math.min(1, this.ALCANCE / Math.max(d, 1));
+    this.x *= k; this.y *= k;
+    const i = Math.round(Math.atan2(this.x, -this.y) / PI2 * this.nomes.length), nome = d < this.MORTA ? null : this.nomes[(i + this.nomes.length) % this.nomes.length];
+    if (nome !== this.escolhido) this.escolher(nome);
+  },
+  /* Roda do mouse e setas passam de fatia em fatia. */
+  girar(passo) {
+    const n = this.nomes.length, i = this.escolhido ? this.nomes.indexOf(this.escolhido) + passo : passo > 0 ? 0 : n - 1;
+    this.x = this.y = 0;
+    this.escolher(this.nomes[(i + n) % n]);
+  },
+  confirmar(nome = this.escolhido) {
+    this.fechar();
+    if (!nome) terceira.danca.parar(); else if (nome !== terceira.danca.nome) terceira.emote(nome);
+  },
+  /* Trata a tecla se for com a roda. Andar e pular seguem para o jogo, e aí ela se fecha sozinha. */
+  tecla(codigo) {
+    if (codigo === 'KeyT') { this.alternar(); return true; }
+    if (!this.aberta) return false;
+    if (codigo === 'Enter' || codigo === 'NumpadEnter') this.confirmar();
+    else if (codigo === 'ArrowRight' || codigo === 'ArrowDown') this.girar(1);
+    else if (codigo === 'ArrowLeft' || codigo === 'ArrowUp') this.girar(-1);
+    else if (emoteDaTecla(codigo)) this.confirmar(emoteDaTecla(codigo));
+    else return false;
+    return true;
+  },
+  soltarTecla() { if (this.aberta && this.escolhido && performance.now() - this.desde > this.SEGURAR) this.confirmar(); },
+
+  /* A cada quadro: fecha se a pessoa saiu andando, tira uma foto da fila e anima a fatia escolhida. */
+  mover(dt) {
+    if (!this.aberta) return;
+    if (!this.solta && !terceira.quieto()) { this.fechar(); return; }
+    $('rodaPonta').hidden = Math.hypot(this.x, this.y) < 12;
+    $('rodaPonta').style.transform = `translate(${this.x / this.ALCANCE * 100}%, ${this.y / this.ALCANCE * 100}%)`;
+    const nome = this.fila.shift() || (!poucoMovimento && this.escolhido);
+    if (!nome) return;
+    const e = EMOTES[nome], nova = this.tempo[nome] === undefined;
+    this.tempo[nome] = nova ? e.foto : e.dura ? (this.tempo[nome] + dt) % e.dura : this.tempo[nome] + dt; // as danças já se repetem sozinhas
+    camarim.fotografarEmote(this.fatias[this.nomes.indexOf(nome)].querySelector('canvas'), nome, this.tempo[nome], dt, nova || nome !== this.ultimo);
+    this.ultimo = nome;
   }
 };
 
@@ -7859,6 +7991,7 @@ redimensionar();
 trocarMundo(0);
 oficina.montar();
 camarim.montar();
+rodaEmotes.montar();
 terceira.montar();
 terceira.mostrar();
 efeitos.montar();
