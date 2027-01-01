@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FranciscoHop</title>
-<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com física clássica de Quake/Source e air strafe. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem três fases, editor para criar e compartilhar as suas, personagem com elmos alados, asas e emotes, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
+<meta name="description" content="Jogo de bunny hop (bhop) em primeira ou terceira pessoa para navegador, com física clássica de Quake/Source e air strafe. O jogador cruza pistas suspensas sobre um cânion low poly, com um canivete borboleta que faz manobras. Tem três fases, editor para criar e compartilhar as suas, personagem com elmos, asas, mascotes e emotes, efeitos visuais, faca com suas imagens e painel de admin com voo, troca de céu e banimento. Funciona no computador e no celular, com controles de toque. Também conhecido como bhop, strafe jumping ou speedrun de pulos.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3640">
 <meta name="mobile-web-app-capable" content="yes">
@@ -139,7 +139,9 @@ fieldset { border: 0; margin: 0; padding: 0; }
 @media (min-width: 761px) {
   html:not(.toque) #painelBoneco { grid-template-columns: 236px minmax(0, 1fr); gap: 16px 20px; } html:not(.toque) #painelBoneco > * { grid-column: 2; }
   html:not(.toque) #painelBoneco .topo-faca { display: contents; } html:not(.toque) #painelBoneco figure { position: sticky; top: 12px; grid-column: 1; grid-row: 1 / span 6; align-self: start; }
-  html:not(.toque) #painelBoneco .abas button { padding-inline: 11px; font-size: 16px; }
+  html:not(.toque) :is(#painelBoneco, #painelEfeitos) .abas button { padding-inline: 11px; font-size: 16px; }
+  html:not(.toque) #painelEfeitos { grid-template-columns: 236px minmax(0, 1fr); gap: 16px 20px; } html:not(.toque) #painelEfeitos > * { grid-column: 2; }
+  html:not(.toque) #painelEfeitos .topo-faca { display: contents; } html:not(.toque) #painelEfeitos figure { position: sticky; top: 12px; grid-column: 1; grid-row: 1 / span 7; align-self: start; }
 }
 .opcoes.figuras > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .opcoes.figuras label span { padding: 0 0 6px; text-align: center; font-size: 14px; transform: none; border: 2px solid transparent; }
@@ -176,6 +178,35 @@ fieldset { border: 0; margin: 0; padding: 0; }
 #kModelos button i { height: 15px; }
 #aCeus button { width: calc(25% - 5px); } #aCeus button span { padding-inline: 6px 0; font-size: 13.5px; }
 #aCores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* --- aba Efeitos --- */
+.palco-efeitos { position: relative; aspect-ratio: 4 / 5; background: var(--noite); overflow: hidden; }
+#xPrevia { position: absolute; }
+#xVeu, #veu { position: absolute; inset: 0; pointer-events: none; } #veu { position: fixed; }
+#xAmostra { zoom: .62; }
+#painelEfeitos figcaption kbd { padding: 3px 6px; }
+#xProntos { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } #xProntos button { width: auto; display: grid; align-content: start; }
+.modulos { display: grid; gap: 8px; }
+.modulo { background: rgb(var(--noite-rgb) / .5); padding: 12px 16px; border-left: 4px solid transparent; }
+.modulo:has(> .chave input:checked) { border-left-color: var(--coral); }
+.modulo > .chave b { font: var(--titulo); font-size: 19px; }
+.opcoes-do-modulo { display: flex; flex-wrap: wrap; gap: 14px 20px; padding: 14px 0 6px; } .opcoes-do-modulo > :not(.cor) { flex: 1 1 100%; }
+.campo.texto input { grid-column: 1 / -1; }
+
+/* --- efeitos na tela --- */
+.extras { position: absolute; inset: 0; pointer-events: none; }
+.extras i { font-style: normal; }
+.q-teclas { position: absolute; left: 20px; bottom: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 138px; transform: scale(var(--tam, 1)); transform-origin: 0 100%; }
+.q-teclas.q-direita { left: auto; right: 20px; transform-origin: 100% 100%; }
+.q-teclas i { display: grid; place-items: center; height: 42px; font: 700 17px/1 "Exo 2", system-ui, sans-serif; color: var(--tinta); background: rgb(var(--noite-rgb) / .68); transition: background .07s; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.q-teclas .q-espaco { grid-column: 1 / -1; height: 30px; font-size: 14px; } .q-teclas .q-seta { font-size: 15px; color: var(--agua); background: rgb(var(--noite-rgb) / .4); }
+.q-teclas i.sim { background: var(--principal); color: var(--coral-tinta); }
+.q-medidores { position: absolute; left: 0; top: 88px; width: 196px; background: var(--placa); padding: 7px 14px 8px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); font-size: 14px; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
+.q-medidores canvas { position: static; width: 100%; height: 50px; }
+.q-mira { position: absolute; left: 50%; top: 50%; width: calc(40px * var(--tam, 1)); height: calc(40px * var(--tam, 1)); transform: translate(-50%, -50%); overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; }
+.q-mira .q-pulso { opacity: 0; } .q-mira .q-sombra { stroke: rgb(0 0 0 / .55); stroke-width: 4.6; }
+@media (max-width: 1040px) { #hud .q-medidores { top: 40%; } }
+@media (orientation: portrait) { .toque .palco-efeitos { aspect-ratio: 5 / 4; } .toque #painelEfeitos figure { max-width: none; width: 100%; } #hud .q-medidores { top: calc(21% + 76px); } .toque #hud .q-medidores { width: 150px; padding-block: 5px; font-size: 13px; } .toque #hud .q-medidores canvas { height: 34px; } }
 
 /* --- fases criadas --- */
 .minha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
@@ -362,7 +393,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 .toque .topo-faca { display: contents; }
 .toque .topo-faca figure { position: sticky; top: 0; z-index: 2; max-width: 330px; }
 .toque .topo-faca figcaption { display: none; }
-.toque #bPrevia { aspect-ratio: 5 / 4; } .toque #bConjuntos { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .toque #bConjuntos button { font-size: 12.5px; }
+.toque #bPrevia { aspect-ratio: 5 / 4; } #bEstampa { flex: 1 1 100%; margin-bottom: 8px; } #bFala { flex: 1 1 100%; margin-top: 10px; } .toque #bConjuntos { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .toque #bConjuntos button { font-size: 12.5px; }
 @media (orientation: landscape) { .so-empe { display: none; } .toque #tEmotes { right: calc(164px + var(--md)); bottom: calc(156px + var(--mb)); } }
 @media (orientation: portrait) {
   .toque .placa.dir { top: 84px; right: 0; padding-right: 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); }
@@ -381,6 +412,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 /* Celular deitado: pouca altura, então tudo encolhe na vertical. */
 @media (max-height: 500px) and (orientation: landscape) {
   .toque h1 { font-size: 38px; }
+  .toque #menu > .facetas > .abas button { padding-inline: 12px; } .toque #painelEfeitos .abas button { padding-inline: 11px; font-size: 16px; }
   .toque #menu { grid-template-columns: minmax(0, 620px); }
   .toque #menu .facetas { padding: calc(14px + var(--mt)) 64px calc(14px + var(--mb)) calc(20px + var(--me)); gap: 10px; justify-content: start; }
   .toque .lista-fases { gap: 6px; }
@@ -394,6 +426,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque #modoAdmin:not([hidden]) ~ #dica { top: 98px; }
   .toque .janela { padding: 18px 26px; gap: 12px; } .toque .janela h2 { font-size: 28px; }
   .toque .janela:not(.larga) { width: min(100%, 620px); }
+  .toque #hud .q-medidores { top: 134px; width: 156px; padding-block: 5px; } .toque #hud .q-medidores canvas { height: 34px; }
   .toque #pausa .coluna { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .toque #fim .coluna { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .toque #fim button { padding-inline: 8px; }
   .toque #config .janela { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; } .toque #config h2, .toque #config #cVoltar { grid-column: 1 / -1; }
@@ -408,6 +441,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque .janela.larga { width: min(100%, 700px); }
   .toque .gaveta > .facetas { padding: calc(12px + var(--mt)) calc(18px + var(--md)) calc(18px + var(--mb)) 44px; gap: 12px; } .toque .gaveta h2 { font-size: 26px; }
 }
+@media (orientation: landscape) and (max-height: 345px) { .toque #hud .q-medidores canvas { display: none; } .toque #hud .q-medidores { font-size: 13px; } }
 @media (max-width: 365px) and (orientation: portrait) { #tFaca { right: calc(34px + var(--md)); bottom: calc(286px + var(--mb)); } #tDescer, #tEmote { right: calc(100px + var(--md)); bottom: calc(158px + var(--mb)); } .toque #tEmotes { bottom: calc(352px + var(--mb)); } }
 @media (max-height: 350px) and (orientation: landscape) { #tCamera { right: calc(160px + var(--md)); bottom: calc(88px + var(--mb)); } #tDescer, #tEmote { right: calc(222px + var(--md)); } .toque #tEmotes { right: calc(98px + var(--md)); bottom: calc(152px + var(--mb)); } #controles #tEmotes button { padding-inline: 9px; } }
 @media (prefers-reduced-motion: reduce) { #clarao.mostra { animation: none; } }
@@ -415,6 +449,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 </head>
 <body>
 <canvas id="tela" aria-label="Área do jogo"></canvas>
+<div id="veu" aria-hidden="true" hidden></div>
 
 <div id="hud" hidden>
   <div class="placa esq"><b id="hFase"></b><span id="hCheck"></span></div>
@@ -422,6 +457,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   <div class="placa dir"><b id="hPulos">0</b><span>pulos</span></div>
   <p id="modoAdmin" hidden></p>
   <div id="mira"></div>
+  <div id="hExtras" class="extras"></div>
   <p id="dica" aria-live="polite" hidden></p>
   <p id="aviso" aria-live="polite"></p>
   <div id="velocidade"><span id="hGanho"></span><b id="hVel">0</b><small>u/s</small></div>
@@ -448,6 +484,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <button type="button" role="tab" id="abaMinhas" aria-controls="vMinhas" aria-selected="false" tabindex="-1">Minhas fases</button>
       <button type="button" role="tab" id="abaFaca" aria-controls="vFaca" aria-selected="false" tabindex="-1">Faca</button>
       <button type="button" role="tab" id="abaPersonagem" aria-controls="vPersonagem" aria-selected="false" tabindex="-1">Personagem</button>
+      <button type="button" role="tab" id="abaEfeitos" aria-controls="vEfeitos" aria-selected="false" tabindex="-1">Efeitos</button>
     </div>
     <div id="vFases" role="tabpanel" aria-labelledby="abaFases"><ol id="fases" class="lista-fases"></ol></div>
     <div id="vMinhas" role="tabpanel" aria-labelledby="abaMinhas" class="grupo" hidden>
@@ -519,6 +556,25 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
         </div>
       </div>
     </div>
+    <div id="vEfeitos" role="tabpanel" aria-labelledby="abaEfeitos" hidden>
+      <div id="painelEfeitos" class="grupo oficina">
+        <div class="topo-faca">
+          <figure><div class="palco-efeitos"><canvas id="xPrevia" role="img" aria-label="Prévia dos efeitos, com o personagem pulando"></canvas><div id="xVeu" aria-hidden="true"></div><div id="xAmostra" class="extras" aria-hidden="true"></div></div><figcaption>Só enfeite: a física e o tempo não mudam<span class="so-teclado">. No jogo, <kbd>M</kbd> abre este painel</span></figcaption></figure>
+          <div id="xProntos" class="amostras" role="group" aria-label="Combinações prontas"></div>
+        </div>
+        <div class="abas" role="tablist" aria-label="Tipos de efeito">
+          <button type="button" role="tab" id="abaXCorpo" aria-controls="xCorpo" aria-selected="true">Personagem</button>
+          <button type="button" role="tab" id="abaXMundo" aria-controls="xMundo" aria-selected="false" tabindex="-1">Mundo</button>
+          <button type="button" role="tab" id="abaXTela" aria-controls="xTela" aria-selected="false" tabindex="-1">Tela</button>
+        </div>
+        <div id="xCorpo" role="tabpanel" aria-labelledby="abaXCorpo" class="modulos"></div>
+        <div id="xMundo" role="tabpanel" aria-labelledby="abaXMundo" class="modulos" hidden></div>
+        <div id="xTela" role="tabpanel" aria-labelledby="abaXTela" class="modulos" hidden></div>
+        <p id="xEtiquetaVazia" class="vazio" hidden>A etiqueta e o rank aparecem só para você, neste aparelho.</p>
+        <p id="xCeuPreso" class="vazio" hidden>O céu escolhido no painel de admin está valendo e vence o desta aba.</p>
+        <div class="linha"><button id="xRestaurar" type="button" class="menor">Restaurar o original</button></div>
+      </div>
+    </div>
     <p id="nota" class="nota" role="status">Carregando o jogo…</p>
     <div class="acoes">
       <button id="mConfig" type="button">Configurações</button>
@@ -542,6 +598,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <span><kbd>F</kbd> <kbd>Clique</kbd> girar o canivete</span>
       <span><kbd>F3</kbd> terceira pessoa</span>
       <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> emotes</span>
+      <span><kbd>M</kbd> efeitos</span>
       <span><kbd>Esc</kbd> pausar</span>
       <span id="tAdmin" hidden><kbd>,</kbd> ou <kbd>.</kbd> painel de admin</span>
     </p>
@@ -558,6 +615,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <button id="pReiniciar" type="button">Reiniciar a fase</button>
       <button id="pFaca" type="button">Faca</button>
       <button id="pPersonagem" type="button">Personagem</button>
+      <button id="pEfeitos" type="button">Efeitos visuais</button>
       <button id="pConfig" type="button">Configurações</button>
       <button id="pAdmin" type="button" hidden>Admin</button>
       <button id="pMenu" type="button">Menu inicial</button>
@@ -637,6 +695,14 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
     <h2 id="personagemTitulo">Personagem</h2>
     <div id="oEspaco"></div>
     <button id="oVoltar" type="button" class="principal">Voltar</button>
+  </div>
+</section>
+
+<section id="ajusteEfeitos" class="tela centro" aria-labelledby="wTitulo" hidden>
+  <div class="facetas janela larga">
+    <h2 id="wTitulo">Efeitos visuais</h2>
+    <div id="wEspaco"></div>
+    <button id="wVoltar" type="button" class="principal">Voltar</button>
   </div>
 </section>
 
@@ -1309,7 +1375,8 @@ function validarFaca(bruta) {
    6. PERSONAGEM: O QUE DÁ PARA PERSONALIZAR
    Todos os itens são desenhos próprios deste jogo.
    ========================================================================== */
-const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol',
+const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol', tecido2: 'Estampa da capa',
+  chapeu1: 'Chapéu', chapeu2: 'Chapéu, detalhe', mascote1: 'Mascote', mascote2: 'Mascote, detalhe',
   elmoFaixa: 'Elmo, faixa', elmoBorda: 'Elmo, bordas', elmoPena1: 'Elmo, penas da frente', elmoPena2: 'Elmo, penas de trás', elmoPedra: 'Elmo, pedras',
   chifreFogo: 'Fogo dos chifres', chifreBase: 'Chifres de fogo, base', chifrePonta: 'Chifres de fogo, ponta' };
 /* Cada parte do corpo se escolhe sozinha. É só aparência: o jogador continua sendo a mesma caixa. */
@@ -1321,11 +1388,16 @@ const OPCOES_PERSONAGEM = {
   elmo: { nenhum: 'Nenhum', azul: 'Azul', ouro: 'Dourado', gelo: 'Gelo', brasa: 'Brasa', sombra: 'Sombrio', mata: 'Mata', aurora: 'Aurora', seu: 'Suas cores' },
   rosto: { sorriso: 'Sorriso', serio: 'Sério', bravo: 'Bravo', oculos: 'Óculos', mascara: 'Máscara' },
   penteado: { curto: 'Curto', espetado: 'Espetado', longo: 'Longo', rabo: 'Rabo de cavalo', nenhum: 'Sem cabelo' },
+  chapeu: { nenhum: 'Nenhum', cone: 'Cone de luz', coroa: 'Coroa', cartola: 'Cartola', mago: 'Mago', bone: 'Boné', faixa: 'Faixa', fones: 'Fones' },
+  capaEstampa: { lisa: 'Lisa', degrade: 'Degradê', listras: 'Listras', raio: 'Raio', estrela: 'Estrela' },
+  mascoteFala: { sim: 'Conversa', nao: 'Em silêncio' },
+  mascote: { nenhum: 'Nenhum', fantasma: 'Fantasminha', gato: 'Gatinho', dragao: 'Dragãozinho', robo: 'Robozinho' },
   asas: { nenhuma: 'Nenhuma', anjo: 'Anjo', dragao: 'Dragão', borboleta: 'Borboleta', cristal: 'Cristal', fogo: 'Fogo', mecanica: 'Mecânicas' }
 };
 /* Estes se somam: dá para usar quantos quiser. Guardados em um texto só, sempre nesta ordem. */
 const ACESSORIOS = { chifres: 'Chifres', chifresFogo: 'Chifres de fogo', aureola: 'Auréola', ombreiras: 'Ombreiras', cachecol: 'Cachecol', capa: 'Capa' };
 const juntarAcessorios = lista => Object.keys(ACESSORIOS).filter(a => lista.includes(a) && !(a === 'chifres' && lista.includes('chifresFogo'))).join(' '); // só um par de chifres por vez
+const semFogo = lista => juntarAcessorios(lista.split(' ').filter(a => a !== 'chifresFogo'));
 const CORES_DO_CHIFRE = { chifreFogo: 'Fogo', chifreBase: 'Chifre, base', chifrePonta: 'Chifre, ponta' };
 /* Todos os elmos têm a mesma forma e mudam de cor: faixa, borda, penas da frente, penas de trás e pedras.
    Em "Suas cores" valem as que o jogador escolheu, guardadas no próprio personagem. */
@@ -1341,14 +1413,24 @@ const ELMOS = {
 };
 const coresDoElmo = p => Object.fromEntries(Object.keys(CORES_DO_ELMO).map((c, i) => [c, ELMOS[p.elmo]?.[i] ?? p[c]]));
 const CORES_DAS_ASAS = { anjo: ['#fffaf0', '#ffdf9a'], dragao: ['#3b1626', '#c8402f'], borboleta: ['#ff7fc2', '#34164a'], cristal: ['#b8fbff', '#3f9dff'], fogo: ['#ffdf57', '#ff4d1f'], mecanica: ['#5b6675', '#35e3c8'] };
+const CORES_DO_CHAPEU = { cone: ['#35e3c8', '#c04bff'], coroa: ['#ffc23d', '#e0315a'], cartola: ['#25222e', '#e0315a'], mago: ['#4a3a9c', '#ffd84a'], bone: ['#1f6f80', '#ffcb4a'], faixa: ['#c8352f', '#efe6d2'], fones: ['#2b2f3a', '#35e3c8'] };
+/* Até onde cada chapéu sobe, para a câmera e a etiqueta passarem por cima. */
+const TOPO_DO_CHAPEU = { nenhum: 0, cone: 87, coroa: 79, cartola: 89, mago: 98, bone: 80, faixa: 0, fones: 81 };
+const topoDoPersonagem = p => Math.max(p.acessorios.includes('chifresFogo') ? 99 : p.elmo !== 'nenhum' ? 92 : /chifres|aureola/.test(p.acessorios) ? 86 : 78, TOPO_DO_CHAPEU[p.chapeu] + (p.chapeu === 'cone' && p.elmo !== 'nenhum' ? 14 : 0));
+const CORES_DO_MASCOTE = { fantasma: ['#eef4ff', '#7fd0ff'], gato: ['#f0a04a', '#fff3dc'], dragao: ['#4fbf7a', '#ffd27a'], robo: ['#c9d2dd', '#35e3c8'] };
+/* O cone flutua por cima de qualquer coisa; os outros chapéus precisam do alto da cabeça livre. */
+const chapeuFirme = p => p.chapeu !== 'nenhum' && p.chapeu !== 'cone';
 const LIMITES_PERSONAGEM = { asaTam: [60, 140, 100] }; // [mínimo, máximo, padrão]
 const PERSONAGEM_PADRAO = {
   cabeca: 'normal', tronco: 'normal', bracoD: 'normal', bracoE: 'normal', pernaD: 'normal', pernaE: 'normal',
   elmo: 'nenhum', asas: 'nenhuma', asaTam: 100, acessorios: '', rosto: 'sorriso', penteado: 'curto',
-  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f',
+  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f', tecido2: '#ffcb4a',
+  chapeu: 'nenhum', chapeu1: '#35e3c8', chapeu2: '#c04bff', capaEstampa: 'lisa', mascoteFala: 'sim', mascote: 'nenhum', mascote1: '#eef4ff', mascote2: '#7fd0ff',
   elmoFaixa: '#d8436f', elmoBorda: '#ffe3a3', elmoPena1: '#ffffff', elmoPena2: '#ffb3cb', elmoPedra: '#35e3c8',
   chifreFogo: '#4ff3f0', chifreBase: '#38393f', chifrePonta: '#2466b5'
 };
+const comPar = (nome, cores, tipo) => ({ [nome]: tipo, [nome + '1']: cores[tipo][0], [nome + '2']: cores[tipo][1] });
+const comChapeu = tipo => comPar('chapeu', CORES_DO_CHAPEU, tipo), comMascote = tipo => comPar('mascote', CORES_DO_MASCOTE, tipo);
 const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
 const CONJUNTOS = [
   ['Saltador', {}],
@@ -1358,6 +1440,9 @@ const CONJUNTOS = [
   ['Rei dos ossos', { cabeca: 'caveira', elmo: 'gelo', camisa: '#3d4a63', calca: '#2a3346', tenis: '#1d2433', osso: '#eef4ff', ossoPerna: '#b9c6dc', brilho: '#6fc8ff', tronco: 'osso', bracoD: 'osso', bracoE: 'osso', pernaD: 'curta', acessorios: 'capa', tecido: '#2f4a86' }],
   ['Fênix', { elmo: 'brasa', rosto: 'bravo', penteado: 'espetado', camisa: '#7d1f22', calca: '#3a1518', tenis: '#ffb347', ...comAsas('fogo') }],
   ['Fada da mata', { elmo: 'mata', penteado: 'rabo', cabelo: '#5a3a22', camisa: '#5d9c4e', calca: '#3c5a35', tenis: '#c9a25a', ...comAsas('borboleta'), asa1: '#a8f07a', asa2: '#1f5a45' }],
+  ['Magia', { ...comChapeu('mago'), rosto: 'serio', penteado: 'longo', cabelo: '#efe8dc', camisa: '#3b2f7d', calca: '#2a2257', tenis: '#ffd84a', acessorios: 'capa', tecido: '#4a3a9c', tecido2: '#ffd84a', capaEstampa: 'estrela' }],
+  ['Realeza', { ...comChapeu('coroa'), penteado: 'curto', camisa: '#f4ead2', calca: '#5a1530', tenis: '#ffc23d', acessorios: 'capa', tecido: '#a81f3d', tecido2: '#ffc23d', capaEstampa: 'listras' }],
+  ['Skatista', { ...comChapeu('bone'), penteado: 'curto', camisa: '#efe6d2', calca: '#3a4a6b', tenis: '#c8352f' }],
   ['Piloto', { rosto: 'oculos', penteado: 'espetado', cabelo: '#25e8ff', camisa: '#2b323d', calca: '#1a1f27', tenis: '#35e3c8', ...comAsas('mecanica') }]
 ];
 
@@ -1368,6 +1453,7 @@ function validarPersonagem(bruto) {
   for (const c in OPCOES_PERSONAGEM) if (typeof bruto[c] === 'string' && Object.hasOwn(OPCOES_PERSONAGEM[c], bruto[c])) p[c] = bruto[c];
   for (const [c, [min, max]] of Object.entries(LIMITES_PERSONAGEM)) if (Number.isFinite(bruto[c])) p[c] = limitar(bruto[c], min, max);
   if (typeof bruto.acessorios === 'string') p.acessorios = juntarAcessorios(bruto.acessorios.split(' '));
+  if (chapeuFirme(p)) { p.elmo = 'nenhum'; p.acessorios = semFogo(p.acessorios); }
   // Personagens guardados quando a perna era um item só.
   if (bruto.pernaD === undefined && ['direita', 'duas'].includes(bruto.perna)) p.pernaD = 'espectral';
   if (bruto.pernaE === undefined && ['esquerda', 'duas'].includes(bruto.perna)) p.pernaE = 'espectral';
@@ -1678,7 +1764,144 @@ const aparencia = {
 };
 
 /* ==========================================================================
-   9. RECORDES E CONFIGURAÇÕES
+   9. EFEITOS VISUAIS: OS MÓDULOS
+   Cada módulo liga e desliga sozinho e tem as próprias opções. Aqui ficam só a
+   lista e os valores guardados; quem desenha são "Efeitos na cena" e "Efeitos na
+   tela". Nada daqui chega à física, ao cronômetro ou aos recordes.
+   ========================================================================== */
+const MAX_ETIQUETA = 16;
+const PAR_DE_CORES = (a, b, r1 = 'Cor', r2 = 'Segunda cor') => ({
+  arcoiris: { tipo: 'chave', rotulo: 'Arco-íris', padrao: false }, cor1: { tipo: 'cor', rotulo: r1, padrao: a }, cor2: { tipo: 'cor', rotulo: r2, padrao: b }
+});
+const GRUPOS_DE_EFEITOS = { xCorpo: 'Personagem', xMundo: 'Mundo', xTela: 'Tela' };
+const EFEITOS = {
+  rastro: { grupo: 'xCorpo', nome: 'Rastro', resumo: 'Uma fita de luz segue você', campos: {
+    estilo: { tipo: 'opcoes', rotulo: 'Estilo', opcoes: { fita: 'Fita', copias: 'Cópias suas', ambos: 'Fita e cópias' }, padrao: 'fita' },
+    largura: { tipo: 'faixa', rotulo: 'Largura da fita', min: 8, max: 60, passo: 2, padrao: 26, mostra: unidadesDe },
+    tempo: { tipo: 'faixa', rotulo: 'Duração', min: 0.3, max: 2, passo: 0.1, padrao: 1, mostra: segundosDe },
+    ...PAR_DE_CORES('#35e3c8', '#ff4fa8', 'Perto', 'Ponta')
+  } },
+  pulo: { grupo: 'xCorpo', nome: 'Anel no pulo', resumo: 'Abre no chão quando você pula ou aterrissa', campos: {
+    estilo: { tipo: 'opcoes', rotulo: 'Forma', opcoes: { anel: 'Anel', ondas: 'Ondas', sol: 'Sol', hexagono: 'Hexágono' }, padrao: 'anel' },
+    tamanho: { tipo: 'faixa', rotulo: 'Tamanho', min: 40, max: 180, passo: 5, padrao: 90, mostra: unidadesDe },
+    ...PAR_DE_CORES('#fff3dc', '#35e3c8', 'Início', 'Fim')
+  } },
+  faiscas: { grupo: 'xCorpo', nome: 'Faíscas', resumo: 'Saltam dos pés a cada pulo e comemoram os checkpoints', campos: {
+    forma: { tipo: 'opcoes', rotulo: 'Forma', opcoes: { losango: 'Losango', estrela: 'Estrela', coracao: 'Coração', confete: 'Confete' }, padrao: 'losango' },
+    quantidade: { tipo: 'faixa', rotulo: 'Quantidade', min: 20, max: 200, passo: 10, padrao: 100, mostra: porcentoDe },
+    ...PAR_DE_CORES('#ffcb4a', '#ff7250')
+  } },
+  aura: { grupo: 'xCorpo', nome: 'Aura', resumo: 'Luz em volta do corpo, em terceira pessoa', campos: {
+    estilo: { tipo: 'opcoes', rotulo: 'Estilo', opcoes: { chamas: 'Chamas', aneis: 'Anéis', cristais: 'Cristais', moedas: 'Moedas' }, padrao: 'chamas' },
+    tamanho: { tipo: 'faixa', rotulo: 'Tamanho', min: 70, max: 150, passo: 5, padrao: 100, mostra: porcentoDe },
+    ...PAR_DE_CORES('#35e3c8', '#c04bff')
+  } },
+  faca: { grupo: 'xCorpo', nome: 'Faca acesa', resumo: 'Fogo e rastro na lâmina, em primeira pessoa', campos: {
+    fogo: { tipo: 'chave', rotulo: 'Fogo', padrao: true },
+    risco: { tipo: 'chave', rotulo: 'Rastro nas manobras', padrao: true },
+    ...PAR_DE_CORES('#ffcf5c', '#ff4d1f')
+  } },
+  etiqueta: { grupo: 'xCorpo', nome: 'Etiqueta com nome', resumo: 'Flutua sobre a cabeça, em terceira pessoa', campos: {
+    texto: { tipo: 'texto', rotulo: 'Nome', max: MAX_ETIQUETA, padrao: 'Saltador' },
+    rank: { tipo: 'opcoes', rotulo: 'Rank de mentirinha', opcoes: { nenhum: 'Nenhum', vip: 'VIP', mvp: 'MVP', pro: 'PRO', lenda: 'LENDA' }, padrao: 'mvp' },
+    cor1: { tipo: 'cor', rotulo: 'Cor do rank', padrao: '#ffcb4a' }
+  } },
+  parado: { grupo: 'xCorpo', nome: 'Emote ao ficar parado', resumo: 'O personagem se distrai sozinho, em terceira pessoa', campos: {
+    emote: { tipo: 'opcoes', rotulo: 'Qual', opcoes: { sorteio: 'Sorteado', billy: 'Billy Bounce', mortal: 'Mortal para trás', breakdance: 'Breakdance' }, padrao: 'sorteio' },
+    espera: { tipo: 'faixa', rotulo: 'Depois de', min: 3, max: 20, passo: 1, padrao: 6, mostra: v => `${Math.round(v)} s` }
+  } },
+  clima: { grupo: 'xMundo', nome: 'Clima', resumo: 'Partículas flutuam em volta de você', campos: {
+    tipo: { tipo: 'opcoes', rotulo: 'Tipo', opcoes: { neve: 'Neve', petalas: 'Pétalas', vagalumes: 'Vaga-lumes', bolhas: 'Bolhas', brasas: 'Brasas', chuva: 'Chuva', brilhos: 'Brilhos', meteoros: 'Meteoros' }, padrao: 'neve' },
+    quantidade: { tipo: 'faixa', rotulo: 'Quantidade', min: 20, max: 200, passo: 10, padrao: 100, mostra: porcentoDe },
+    cor1: { tipo: 'cor', rotulo: 'Cor', padrao: '#ffffff' }
+  } },
+  chao: { grupo: 'xMundo', nome: 'Chão', resumo: 'Cobre a pista e as pedras', campos: {
+    tipo: { tipo: 'opcoes', rotulo: 'Tipo', opcoes: { neve: 'Nevado', escuro: 'Escuro', molhado: 'Molhado' }, padrao: 'neve' },
+    forca: { tipo: 'faixa', rotulo: 'Força', min: 20, max: 100, passo: 5, padrao: 85, mostra: porcentoDe }
+  } },
+  neblina: { grupo: 'xMundo', nome: 'Neblina', resumo: 'Esconde o que está longe', campos: {
+    quantidade: { tipo: 'faixa', rotulo: 'Quanto', min: 0, max: 100, passo: 5, padrao: 80, mostra: porcentoDe }
+  } },
+  contorno: { grupo: 'xMundo', nome: 'Contorno das plataformas', resumo: 'As bordas da pista brilham', campos: {
+    espessura: { tipo: 'faixa', rotulo: 'Espessura', min: 2, max: 12, passo: 1, padrao: 5, mostra: unidadesDe },
+    ...PAR_DE_CORES('#35e3c8', '#c04bff', 'Início da pista', 'Fim da pista')
+  } },
+  ceu: { grupo: 'xMundo', nome: 'Céu', resumo: 'O mesmo céu em todas as fases', campos: {
+    tipo: { tipo: 'opcoes', rotulo: 'Qual', opcoes: Object.fromEntries(Object.entries(AMBIENTES).map(([id, a]) => [id, a.nome])), padrao: 'neon' }
+  } },
+  filtro: { grupo: 'xMundo', nome: 'Filtro de cor', resumo: 'Muda o tom da imagem toda', campos: {
+    tipo: { tipo: 'opcoes', rotulo: 'Filtro', opcoes: { vivo: 'Vívido', retro: 'Retrô', frio: 'Frio', quente: 'Quente', pb: 'Preto e branco' }, padrao: 'vivo' },
+    forca: { tipo: 'faixa', rotulo: 'Força', min: 10, max: 100, passo: 5, padrao: 70, mostra: porcentoDe }
+  } },
+  teclas: { grupo: 'xTela', nome: 'Teclas na tela', resumo: 'Mostra o que você aperta e para onde vira o mouse', soTeclado: true, campos: {
+    lado: { tipo: 'opcoes', rotulo: 'Onde', opcoes: { esquerda: 'À esquerda', direita: 'À direita' }, padrao: 'esquerda' },
+    tamanho: { tipo: 'faixa', rotulo: 'Tamanho', min: 60, max: 150, passo: 5, padrao: 100, mostra: porcentoDe }
+  } },
+  mira: { grupo: 'xTela', nome: 'Mira', resumo: 'Troca o ponto do centro da tela', campos: {
+    tipo: { tipo: 'opcoes', rotulo: 'Forma', opcoes: { cruz: 'Cruz', ponto: 'Ponto', circulo: 'Círculo', xis: 'Xis', divisa: 'Divisa', nenhuma: 'Sem mira' }, padrao: 'cruz' },
+    tamanho: { tipo: 'faixa', rotulo: 'Tamanho', min: 50, max: 250, passo: 10, padrao: 100, mostra: porcentoDe },
+    pulso: { tipo: 'chave', rotulo: 'Pulsa a cada pulo', padrao: false },
+    cor1: { tipo: 'cor', rotulo: 'Cor', padrao: '#fff3dc' }
+  } },
+  medidores: { grupo: 'xTela', nome: 'Medidores', resumo: 'Números e gráfico para treinar', campos: {
+    grafico: { tipo: 'chave', rotulo: 'Gráfico de velocidade', detalhe: 'Os últimos 6 segundos, com um risco em cada pulo', padrao: true },
+    sincronia: { tipo: 'chave', rotulo: 'Sincronia do strafe', detalhe: 'Quanto do tempo no ar virou velocidade', padrao: true },
+    fps: { tipo: 'chave', rotulo: 'Quadros por segundo', padrao: true },
+    cor1: { tipo: 'cor', rotulo: 'Cor do gráfico', padrao: '#35e3c8' }
+  } },
+  linhas: { grupo: 'xTela', nome: 'Linhas de velocidade', resumo: 'Riscos nas bordas quando você está rápido', campos: {
+    forca: { tipo: 'faixa', rotulo: 'Força', min: 20, max: 100, passo: 5, padrao: 70, mostra: porcentoDe },
+    ...PAR_DE_CORES('#ffffff', '#35e3c8')
+  } },
+  zoom: { grupo: 'xTela', nome: 'Zoom', resumo: 'Segure Z para ver de perto; a roda do mouse ajusta', soTeclado: true, campos: {
+    forca: { tipo: 'faixa', rotulo: 'Aproxima', min: 1.5, max: 8, passo: 0.5, padrao: 3, mostra: v => `${v.toFixed(1).replace('.', ',')}×` }
+  } },
+  esticada: { grupo: 'xTela', nome: 'Tela esticada', resumo: 'Alarga a imagem do jogo, como em um monitor antigo', campos: {
+    proporcao: { tipo: 'opcoes', rotulo: 'Proporção', opcoes: { '4:3': '4:3', '5:4': '5:4', '1:1': '1:1' }, padrao: '4:3' }
+  } }
+};
+/* Cada clima chega com a própria cor; depois dá para mudar. */
+const COR_DO_CLIMA = { neve: '#ffffff', petalas: '#ffb0cf', vagalumes: '#d8ff6a', bolhas: '#bff3ff', brasas: '#ff8a3c', chuva: '#d4e8ff', brilhos: '#fff0b8', meteoros: '#e4ecff' };
+
+/* As faixas mostram o valor com a unidade. São funções para poderem ser usadas lá em cima. */
+function unidadesDe(v) { return `${Math.round(v)} u`; }
+function porcentoDe(v) { return `${Math.round(v)}%`; }
+function segundosDe(v) { return `${v.toFixed(1).replace('.', ',')} s`; }
+
+const efeitoPadrao = nome => ({ ligado: false, ...Object.fromEntries(Object.entries(EFEITOS[nome].campos).map(([c, f]) => [c, f.padrao])) });
+/* Aceita só o que existe na lista, campo a campo; o resto fica no padrão. */
+function validarEfeitos(bruto) {
+  const e = {};
+  for (const [nome, { campos }] of Object.entries(EFEITOS)) {
+    const b = bruto?.[nome], m = e[nome] = efeitoPadrao(nome);
+    if (!b || typeof b !== 'object') continue;
+    m.ligado = b.ligado === true;
+    for (const [c, f] of Object.entries(campos)) {
+      const v = b[c];
+      if (f.tipo === 'faixa' ? Number.isFinite(v) : f.tipo === 'chave' ? typeof v === 'boolean' : typeof v === 'string' && (f.tipo === 'texto' || (f.tipo === 'cor' ? COR_HEX.test(v) : Object.hasOwn(f.opcoes, v)))) {
+        m[c] = f.tipo === 'faixa' ? limitar(v, f.min, f.max) : f.tipo === 'cor' ? v.toLowerCase() : f.tipo === 'texto' ? v.slice(0, f.max) : v;
+      }
+    }
+  }
+  return e;
+}
+
+/* Combinações prontas: mexem no que aparece na cena e deixam em paz a etiqueta e o que é da tela. */
+const DE_COMBINACAO = ['rastro', 'pulo', 'faiscas', 'aura', 'faca', 'clima', 'chao', 'neblina', 'contorno', 'ceu', 'filtro', 'linhas'];
+const COMBINACOES = [
+  ['Tudo desligado', ['#14505c', '#0c3640'], {}],
+  ['Neon', ['#35e3c8', '#c04bff'], { rastro: { cor1: '#35e3c8', cor2: '#ff4fa8', largura: 30 }, pulo: { estilo: 'hexagono', cor1: '#ff4fa8', cor2: '#35e3c8' }, faiscas: { cor1: '#35e3c8', cor2: '#ff4fa8' }, contorno: {}, ceu: { tipo: 'neon' }, aura: { estilo: 'aneis' }, faca: { fogo: false, cor1: '#35e3c8', cor2: '#ff4fa8' }, linhas: { cor1: '#35e3c8', cor2: '#ff4fa8' } }],
+  ['Arco-íris', ['#ff5a6a', '#ffd84a', '#3fe08a', '#4a9dff', '#c04bff'], { rastro: { estilo: 'ambos', arcoiris: true, largura: 34, tempo: 1.3 }, pulo: { estilo: 'ondas', arcoiris: true }, faiscas: { forma: 'estrela', arcoiris: true }, faca: { fogo: false, arcoiris: true }, linhas: { arcoiris: true } }],
+  ['Inverno', ['#ffffff', '#8fc9ff'], { rastro: { cor1: '#ffffff', cor2: '#7db8ff' }, pulo: { estilo: 'ondas', cor1: '#ffffff', cor2: '#9fd4ff' }, faiscas: { cor1: '#ffffff', cor2: '#9fd4ff' }, clima: { tipo: 'neve' }, ceu: { tipo: 'manha' }, filtro: { tipo: 'frio', forca: 30 }, chao: { tipo: 'neve' }, faca: { cor1: '#e4f6ff', cor2: '#5fb4ff' } }],
+  ['Cerejeira', ['#ffd6e6', '#ff7fb0'], { rastro: { cor1: '#ffd6e6', cor2: '#ff7fb0', tempo: 1.2 }, pulo: { estilo: 'sol', cor1: '#ffe3ee', cor2: '#ff7fb0' }, faiscas: { forma: 'coracao', cor1: '#ff9cc4', cor2: '#ff5a8f' }, clima: { tipo: 'petalas', cor1: '#ffb0cf' }, ceu: { tipo: 'manha' } }],
+  ['Vulcão', ['#ffcf5c', '#e0482c', '#4a0f12'], { rastro: { cor1: '#ffcf5c', cor2: '#e0312c', estilo: 'ambos' }, pulo: { estilo: 'sol', cor1: '#ffcf5c', cor2: '#ff4d1f' }, faiscas: { cor1: '#ffcf5c', cor2: '#ff4d1f', quantidade: 150 }, clima: { tipo: 'brasas', cor1: '#ff8a3c' }, contorno: { cor1: '#ff8a3c', cor2: '#ff3a1f' }, ceu: { tipo: 'eclipse' }, chao: { tipo: 'escuro', forca: 75 }, aura: { estilo: 'chamas', cor1: '#ffcf5c', cor2: '#ff3a1f' }, faca: {} }],
+  ['Temporal', ['#838d8f', '#2c343d'], { rastro: { cor1: '#d4e8ff', cor2: '#5b8fd0' }, pulo: { estilo: 'ondas', cor1: '#e4f2ff', cor2: '#7fb0e0' }, clima: { tipo: 'chuva', cor1: '#d4e8ff', quantidade: 160 }, chao: { tipo: 'molhado', forca: 100 }, ceu: { tipo: 'tempestade' }, linhas: { cor1: '#ffffff', cor2: '#9fc4e8' } }],
+  ['Espaço', ['#31507a', '#070d24'], { rastro: { cor1: '#b8c8ff', cor2: '#6a4bff', tempo: 1.4 }, pulo: { estilo: 'hexagono', cor1: '#ffffff', cor2: '#6a4bff' }, faiscas: { forma: 'estrela', cor1: '#fff0b8', cor2: '#8fa8ff' }, aura: { estilo: 'cristais', cor1: '#8fd8ff', cor2: '#8a5bff' }, clima: { tipo: 'meteoros', cor1: '#e4ecff' }, chao: { tipo: 'escuro' }, contorno: { cor1: '#6a8bff', cor2: '#c04bff' }, ceu: { tipo: 'noite' } }]
+];
+const montarCombinacao = receita => Object.fromEntries(DE_COMBINACAO.map(n => [n, { ...efeitoPadrao(n), ...receita[n], ligado: n in receita }]));
+
+/* ==========================================================================
+   10. RECORDES E CONFIGURAÇÕES
    ========================================================================== */
 const CHAVE = 'franciscohop.v1';
 const LIMITES = { sensibilidade: [0.1, 10, 2], toque: [0.5, 10, 4], fov: [70, 120, 90], volume: [0, 100, 70], distancia: [110, 260, 170] }; // [mínimo, máximo, padrão]
@@ -1710,7 +1933,7 @@ function lerDados() {
       if (typeof r.pista === 'string') recordes[id].pista = r.pista;
     }
   }
-  return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), interface: validarInterface(salvo.interface), ambiente: validarAmbiente(salvo.ambiente) };
+  return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), interface: validarInterface(salvo.interface), efeitos: validarEfeitos(salvo.efeitos), ambiente: validarAmbiente(salvo.ambiente) };
 }
 
 /* Recorde que ainda vale: numa fase criada, mudar as peças invalida o tempo antigo. */
@@ -1734,7 +1957,7 @@ const segundos = ms => `${(ms / 1000).toFixed(3).replace('.', ',')} s`;
 const formatarDiferenca = ms => (ms < 0 ? '−' : '+') + segundos(Math.abs(ms));
 
 /* ==========================================================================
-   10. SOM
+   11. SOM
    Tudo sintetizado na hora com Web Audio; nenhum arquivo é carregado.
    ========================================================================== */
 const som = {
@@ -1829,7 +2052,7 @@ const som = {
 };
 
 /* ==========================================================================
-   11. CENÁRIO
+   12. CENÁRIO
    Cânion low poly ao pôr do sol. Cada fase vira poucas malhas fundidas com
    cor por vértice, para gastar poucas chamadas de desenho.
    ========================================================================== */
@@ -2172,6 +2395,36 @@ function materialDaFaixa() {
 }
 
 const MATERIAL_MUNDO = comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true }));
+/* Cobertura da aba Efeitos: muda só o que está virado para cima. `uChao`: tipo (0 nenhum, 1 nevado, 2 escuro, 3 molhado) e força. */
+const CHAO = { uChao: { value: new THREE.Vector2(0, 1) }, uRelogio: { value: 0 } }, TIPOS_DE_CHAO = { neve: 1, escuro: 2, molhado: 3 };
+MATERIAL_MUNDO.onBeforeCompile = shader => {
+  ligarNeblina(shader);
+  Object.assign(shader.uniforms, CHAO);
+  shader.vertexShader = 'varying vec4 vChao;\n' + shader.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
+    vChao = vec4((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * normal).y);`);
+  shader.fragmentShader = `uniform vec2 uChao; uniform float uRelogio; varying vec4 vChao;
+    float acaso(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(12.9898, 78.233))) * 43758.5453); }
+    float mancha(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(acaso(i), acaso(i + vec2(1.0, 0.0)), f.x), mix(acaso(i + vec2(0.0, 1.0)), acaso(i + vec2(1.0)), f.x), f.y); }
+    ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    float cobre = uChao.x > 0.5 ? smoothstep(0.5, 0.85, vChao.w) * uChao.y : 0.0;
+    if (cobre > 0.0 && uChao.x < 1.5) {
+      float n = mancha(vChao.xz / 34.0) * 0.6 + mancha(vChao.xz / 9.0) * 0.4;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.87, 1.0) * (0.86 + 0.2 * n), cobre * (0.74 + 0.26 * smoothstep(0.2, 0.5, n)));
+    } else if (cobre > 0.0 && uChao.x < 2.5) {
+      float brilho = step(0.988, acaso(floor(vChao.xz / 2.4))) * (1.0 - smoothstep(250.0, 800.0, length(vRaio)));
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.13 + vec3(0.010, 0.010, 0.018) + 0.35 * brilho, cobre);
+    }`).replace('#include <fog_fragment>', `
+    if (cobre > 0.0 && uChao.x > 2.5) { // a poça devolve o céu; cada gota abre um anel
+      float poca = smoothstep(0.42, 0.58, mancha(vChao.xz / 46.0) * 0.65 + mancha(vChao.xz / 15.0) * 0.35);
+      vec2 q = vChao.xz / 24.0, cel = floor(q), de = fract(q) - 0.3 - 0.4 * vec2(acaso(cel), acaso(cel + 7.0));
+      float t = fract(uRelogio * 0.9 + acaso(cel + 3.0)), r = length(de), onda = sin((r - t * 0.42) * 70.0) * exp(-abs(r - t * 0.42) * 20.0) * (1.0 - t) * (1.0 - smoothstep(200.0, 700.0, length(vRaio)));
+      vec3 volta = reflect(normalize(vRaio), normalize(vec3(de.x * onda * 0.5, 1.0, de.y * onda * 0.5)));
+      volta.y = abs(volta.y);
+      float espelha = 0.12 + 0.8 * pow(1.0 - min(volta.y, 1.0), 3.0);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb * mix(1.0, mix(0.82, 0.62, poca), cobre), corDoCeu(normalize(volta)), cobre * espelha * mix(0.4, 1.0, poca)) + 0.07 * onda * cobre;
+    }
+    #include <fog_fragment>`);
+};
 const MATERIAL_ENFEITE = comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
 /* Nas nuvens, a cor do vértice guarda só o quanto ele está no claro; as duas cores vêm do céu. */
 const MATERIAL_NUVEM = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -2305,7 +2558,7 @@ function criarCiscos() {
 }
 
 /* ==========================================================================
-   12. IMAGENS NA FACA
+   13. IMAGENS NA FACA
    Cada peça tem uma folha: um desenho dela deitada, com a ponta para a direita.
    A imagem do jogador é desenhada na folha, e a folha veste a peça no jogo.
    Nada sai do aparelho: as imagens ficam no navegador, numa chave só delas.
@@ -2424,7 +2677,7 @@ function mapear(geometria, peca, desvio = 0) {
 }
 
 /* ==========================================================================
-   13. CANIVETE BORBOLETA
+   14. CANIVETE BORBOLETA
    Um treinador branco, de ponta redonda e sem fio, que flutua no canto da tela.
    Vive em uma cena própria, desenhada por cima do mundo, para nunca atravessar
    paredes nem deformar com o campo de visão. É só visual: não altera a física.
@@ -2968,11 +3221,11 @@ function criarCanivete(renderer) {
     if (modo === 'vitrine') porNaVitrine(aspectoAntes); else porNoJogo(aspectoAntes);
   }
 
-  return { cena, camera, suporte, vitrine, atualizar, tocar, manobra, definirModo, personalizar, criarCopia, contornos, folhaEmDia, refletirCeu, comoNoJogo, pose, luz };
+  return { cena, camera, lamina, suporte, vitrine, atualizar, tocar, manobra, definirModo, personalizar, criarCopia, contornos, folhaEmDia, refletirCeu, comoNoJogo, pose, luz };
 }
 
 /* ==========================================================================
-   14. BONECO
+   15. BONECO
    O personagem visto em terceira pessoa. Só visual: a física continua sendo a
    caixa de 32 x 72. Olha para -z, com os pés na origem. Cada osso é um grupo com
    duas malhas, uma que recebe luz e outra que brilha sozinha; trocar um item
@@ -2980,6 +3233,7 @@ function criarCanivete(renderer) {
    ========================================================================== */
 const MATERIAL_BONECO = comNeblina(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
 const MATERIAL_FOGO = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false }));
+const MATERIAL_VIDRO = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
 const MATERIAL_ACESO = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
 
 const somar = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -3097,11 +3351,82 @@ const PARTES_DO_BONECO = {
     const tem = n => p.acessorios.split(' ').includes(n), c = cor(p.tecido), escuro = cor(mesclarHex(p.tecido, '#12080f', 0.35));
     if (tem('capa')) {
       const linhas = [[0, 7.6, 0], [-9, 9.4, 1.6], [-20, 11, 2], [-31, 12.4, 3.4]].map(([y, w, z]) => [-1, -0.34, 0.34, 1].map((k, i) => [k * w, y - (y < -30 ? (i % 2) * 2.6 : 0), z + (i % 2 ? 1.5 : 0)]));
-      for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) m.quad(linhas[i][k], linhas[i][k + 1], linhas[i + 1][k + 1], linhas[i + 1][k], variar(k === 1 ? c : escuro, s, 0.08));
+      const PARTES = p.capaEstampa === 'degrade' ? 4 : 1; // no degradê, cada trecho do pano vai em tiras
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < PARTES; j++) {
+        const em = (q, t) => entre(linhas[i][q], linhas[i + 1][q], t), a1 = j / PARTES, a2 = (j + 1) / PARTES, mistura = mesclarHex(p.tecido, p.tecido2, (i + a1) / 2.75);
+        m.quad(em(k, a1), em(k + 1, a1), em(k + 1, a2), em(k, a2), variar(PARTES > 1 ? cor(mesclarHex(mistura, '#12080f', k === 1 ? 0 : 0.2)) : k === 1 ? c : escuro, s, 0.08 / PARTES));
+      }
+      if (p.capaEstampa !== 'lisa' && PARTES === 1) PARTES_DO_BONECO.estampa(m, s, p, linhas);
       for (const l of [1, -1]) tora(m, s, [[-1.6, 1.3, 1.1, l * 6.6, -0.4], [1.2, 1.3, 1.1, l * 6.6, -0.4]], cor('#ffd27a')); // fivelas
     }
     if (tem('cachecol')) for (const [x, f] of [[-3.6, 16], [-0.6, 12]]) { // duas pontas soltas
       tora(m, s, [[2, 1.6, 0.8, x, 0.6], [-f * 0.6, 1.9, 0.7, x - 0.6, 2.6], [-f, 1.8, 0.6, x - 0.2, 2.2]], x < -1 ? c : escuro);
+    }
+  },
+  /* Desenho nas costas da capa: cada forma vai em pedaços pequenos, que acompanham as dobras do pano. */
+  estampa(m, s, p, linhas) {
+    const tinta = cor(p.tecido2), trecho = (v, n) => { const q = limitar(v, 0, 1) * n, i = Math.min(n - 1, Math.floor(q)); return [i, q - i]; };
+    const noPano = ([u, v]) => { // u de -1 a 1, v de cima para baixo
+      const [i, t] = trecho(v, 3), [k, f] = u < -0.34 ? [0, (u + 1) / 0.66] : u < 0.34 ? [1, (u + 0.34) / 0.68] : [2, (u - 0.34) / 0.66];
+      const q = entre(entre(linhas[i][k], linhas[i][k + 1], f), entre(linhas[i + 1][k], linhas[i + 1][k + 1], f), t);
+      return [q[0], q[1], q[2] + 0.45];
+    };
+    const forma = (a, b, c, n = 3) => {
+      if (!n) { m.tri(noPano(a), noPano(b), noPano(c), variar(tinta, s, 0.05)); return; }
+      const meio = (x, y) => [(x[0] + y[0]) / 2, (x[1] + y[1]) / 2], ab = meio(a, b), bc = meio(b, c), ca = meio(c, a);
+      forma(a, ab, ca, n - 1); forma(ab, b, bc, n - 1); forma(ca, bc, c, n - 1); forma(ab, bc, ca, n - 1);
+    };
+    const quadro = (a, b, c, d) => { forma(a, b, c); forma(a, c, d); };
+    if (p.capaEstampa === 'listras') for (const u of [-0.78, 0.56]) quadro([u, 0.03], [u + 0.22, 0.03], [u + 0.22, 0.95], [u, 0.95]);
+    else if (p.capaEstampa === 'raio') { quadro([0.04, 0.12], [0.5, 0.12], [0.14, 0.5], [-0.48, 0.57]); forma([-0.2, 0.49], [0.52, 0.42], [-0.26, 0.93]); }
+    else { const ponta = i => { const t = i * PI / 5, r = i % 2 ? 3.3 : 8; return [Math.sin(t) * r / 10.8, 0.5 - Math.cos(t) * r / 31]; }; for (let i = 0; i < 10; i++) forma([0, 0.5], ponta(i), ponta(i + 1), 2); }
+  },
+  /* Chapéus. O cone de luz é translúcido (`v`) e flutua; os outros assentam na cabeça da vez. */
+  chapeu(m, a, s, p, v) {
+    if (p.chapeu === 'nenhum') return;
+    const c1 = cor(p.chapeu1), c2 = cor(p.chapeu2), y = { normal: 14.6, caveira: 14, abobora: 13.6, sem: 11 }[p.cabeca];
+    const roda = (n, r, h) => Array.from({ length: n }, (_, i) => { const t = i / n * PI2; return [Math.cos(t) * r, h, Math.sin(t) * r]; });
+    if (p.chapeu === 'cone') {
+      const b = p.elmo !== 'nenhum' ? 31 : 17.4, n = 18, aneis = [[0.06, 12], [5.6, 8.6], [11.4, 4.6], [17, 0]].map(([r, h]) => roda(n, r, b + h));
+      for (let i = 0; i < 3; i++) for (let k = 0; k < n; k++) { const q = (k + 1) % n, t = cor(mesclarHex(p.chapeu1, p.chapeu2, i / 2)); v.quad(aneis[i][k], aneis[i][q], aneis[i + 1][q], aneis[i + 1][k], k % 2 ? t : t.multiplyScalar(1.3)); }
+      const [fora, dentro] = [roda(n, 17.6, b - 0.3), roda(n, 16.6, b + 0.3)];
+      for (let k = 0; k < n; k++) { const q = (k + 1) % n; a.quad(fora[k], fora[q], dentro[q], dentro[k], c2); }
+      prisma(a, s, [0, b + 11.6, 0], [0, b + 14, 0], 0.9, 0.05, 4, c1);
+    } else if (p.chapeu === 'coroa') {
+      const n = 10, r = 9.5, baixo = roda(n, r, y - 0.6), cima = roda(n, r + 0.3, y + 3), dentro = roda(n, r - 1, y + 3), fundo = roda(n, r - 1, y - 0.6), claro = cor(mesclarHex(p.chapeu1, '#ffffff', 0.45));
+      for (let k = 0; k < n; k++) {
+        const q = (k + 1) % n, ponta = [(cima[k][0] + cima[q][0]) * 0.54, y + (k % 2 ? 5.6 : 8.4), (cima[k][2] + cima[q][2]) * 0.54];
+        m.quad(baixo[k], baixo[q], cima[q], cima[k], variar(c1, s, 0.07)); m.quad(fundo[k], fundo[q], dentro[q], dentro[k], variar(c1, s, 0.12));
+        m.tri(cima[k], cima[q], ponta, variar(claro, s, 0.05)); m.tri(dentro[k], dentro[q], ponta, variar(c1, s, 0.06)); m.tri(cima[k], dentro[k], ponta, c1); m.tri(cima[q], dentro[q], ponta, c1);
+        lasca(a, s, [ponta[0], ponta[1] - 0.5, ponta[2]], [ponta[0], ponta[1] + 1.9, ponta[2]], 0.75, k % 2 ? claro : c2, 0.5);
+        const g = [(baixo[k][0] + cima[q][0]) * 0.515, y + 1.2, (baixo[k][2] + cima[q][2]) * 0.515];
+        if (k % 2) lasca(a, s, [g[0], g[1] - 1.1, g[2]], [g[0], g[1] + 1.1, g[2]], 0.85, c2, 0.5);
+      }
+    } else if (p.chapeu === 'cartola') {
+      tora(m, s, [[y - 0.5, 13.6, 13.2], [y + 0.5, 13.6, 13.2]], c1, 0.42);
+      tora(m, s, [[y + 0.4, 9.2, 9], [y + 9, 9.4, 9.2], [y + 16, 10.4, 10.2]], c1, 0.42);
+      tora(m, s, [[y + 0.5, 9.5, 9.3], [y + 4, 9.6, 9.4]], c2, 0.42);
+      tora(m, s, [[y + 0.5, 1.9, 0.5, 9.4, -2.4], [y + 4.2, 1.9, 0.5, 9.5, -2.4]], cor(mesclarHex(p.chapeu2, '#ffffff', 0.5)));
+    } else if (p.chapeu === 'bone') {
+      tora(m, s, [[y - 3, 9.8, 9.6, 0, 0.3], [y + 1.2, 9.6, 9.4, 0, 0.3], [y + 4.6, 6.2, 6.2, 0, 0.5]], c1, 0.42);
+      tora(m, s, [[y - 3.1, 10, 9.8, 0, 0.3], [y - 1.9, 10, 9.8, 0, 0.3]], c2, 0.42);
+      tora(m, s, [[y - 3.2, 7.4, 4.8, 0, -11.6], [y - 2.4, 7.2, 4.6, 0, -11.6]], c2, 0.46); // aba
+      prisma(m, s, [0, y + 4.3, 0.5], [0, y + 5.5, 0.5], 1.3, 0.9, 6, c2);
+    } else if (p.chapeu === 'faixa') {
+      const f = y - 3.6;
+      tora(m, s, [[f, 9.7, 9.5, 0, 0.2], [f + 2.9, 9.7, 9.5, 0, 0.2]], c1);
+      placaDeRosto(m, -3.8, f + 0.5, 3.8, f + 2.4, -9.5, c2);
+      tora(m, s, [[f + 0.2, 1.7, 1, 0, 10], [f + 2.7, 1.7, 1, 0, 10]], c1);
+      for (const [l, x, d] of [[1, 5.2, 9.5], [-1, -1.6, 12]]) { const a1 = [l * 0.9, f + 2, 10.6], a2 = [l * 0.9, f + 0.3, 10.6], b1 = [x + 1.1, f - d * 0.55, 13.4], b2 = [x - 1.1, f - d * 0.6, 13.6], fim = [x + l * 0.6, f - d, 12.6]; m.quad(a1, a2, b2, b1, variar(c1, s, 0.1)); m.tri(b1, b2, fim, variar(c1, s, 0.14)); }
+    } else if (p.chapeu === 'fones') {
+      const arco = i => { const t = i / 8 * PI; return [Math.cos(t) * 10.9, y - 5.6 + Math.sin(t) * 11, 0.4]; };
+      for (let i = 0; i < 8; i++) prisma(m, s, arco(i), arco(i + 1), 1.15, 1.15, 5, c1);
+      for (const l of [1, -1]) { const q = (x, r1, r2, x2, tom, onde) => prisma(onde, s, [l * x, y - 7, 0.4], [l * x2, y - 7, 0.4], r1, r2, 8, tom); q(8.8, 4, 4, 10.3, variar(c1, s, 0.3), m); q(10.3, 4.6, 4, 12.6, c1, m); q(12.55, 2.5, 2.2, 12.9, c2, a); }
+    } else {
+      tora(m, s, [[y - 0.9, 15.6, 15.2], [y + 0.3, 14.8, 14.4]], c1, 0.42);
+      tora(m, s, [[y, 9.6, 9.4], [y + 8, 7.2, 7, 0, 0.4], [y + 15, 4.6, 4.4, 0.4, 1.8], [y + 21, 2.4, 2.3, 1, 4.6], [y + 24.6, 0.2, 0.2, 1.4, 8]], c1, 0.42);
+      tora(m, s, [[y + 0.2, 9.9, 9.7], [y + 3.2, 9, 8.8, 0, 0.15]], c2, 0.42);
+      for (const [t, h, r] of [[-1.9, 7.4, 7.9], [-0.9, 11, 6.5], [-2.9, 12, 6.3], [1, 8.4, 7.9], [2.1, 11.6, 6.9]]) { const q = [Math.cos(t) * r, y + h, Math.sin(t) * r + h * 0.06]; lasca(a, s, [q[0], q[1] - 1.7, q[2]], [q[0], q[1] + 1.7, q[2]], 0.9, c2, 0.5); }
     }
   },
   /* Chifres e auréola: acompanham a cabeça e continuam no ar sem ela. */
@@ -3278,7 +3603,7 @@ const PARTES_DO_BONECO = {
     tora(m, s, [[10.6, 8.9, 8.6, 0, 0.7], [14.6, 8.6, 8.6, 0, 0.3], [18.2, 5.6, 5.8, 0, 0.4]], fio);
     tora(m, s, [[5, 8.4, 2.4, 0, 6.5], [11.5, 8.9, 2.6, 0, 6.7]], fio);
     for (const [x, w] of [[-5, 3], [0, 3.4], [5, 3]]) m.tri([x - w, 13, -8.4], [x + w, 13, -8.4], [x - 0.8, 9.8, -8.6], variar(fio, s, 0.1));
-    if (p.penteado === 'espetado') for (const [x, z, ax, az, h] of [[0, -4, 0, -4, 8], [-5, -2, -6, -3, 7], [5, -2, 6, -3, 7], [0, 2, 0, 1, 9], [-5, 4, -7, 5, 7], [5, 4, 7, 5, 7], [0, 7, 0, 9, 6]]) prisma(m, s, [x, 14.6, z], [x + ax * 0.6, 17 + h, z + az * 0.6], 3.2, 0.1, 5, fio);
+    if (p.penteado === 'espetado' && !['cartola', 'mago', 'bone', 'fones'].includes(p.chapeu)) for (const [x, z, ax, az, h] of [[0, -4, 0, -4, 8], [-5, -2, -6, -3, 7], [5, -2, 6, -3, 7], [0, 2, 0, 1, 9], [-5, 4, -7, 5, 7], [5, 4, 7, 5, 7], [0, 7, 0, 9, 6]]) prisma(m, s, [x, 14.6, z], [x + ax * 0.6, 17 + h, z + az * 0.6], 3.2, 0.1, 5, fio);
     if (p.penteado === 'longo') for (const [x, w, y] of [[-5.6, 3.6, -8], [5.6, 3.6, -9.5], [0, 4.2, -13]]) // três mechas
       tora(m, s, [[9, w, 2.2, x, 6.8], [0, w, 2.3, x * 1.04, 7.4], [y + 5, w * 0.82, 1.8, x * 0.98, 8.2], [y, 0.5, 0.4, x * 0.8, 7.4]], variar(fio, s, 0.09));
     if (p.penteado === 'rabo') {
@@ -3404,6 +3729,8 @@ function criarBoneco() {
     return g;
   };
   const raiz = new THREE.Group(), ALTURA_QUADRIL = 33.2, quadril = osso(raiz, 0, ALTURA_QUADRIL, 0), tronco = osso(quadril, 0, 0.6, 0), cabeca = osso(tronco, 0, 22.4, 0), cabelo = osso(cabeca, 0, 0, 0), elmo = osso(cabeca, 0, 0, 0), alto = osso(cabeca, 0, 0, 0), fogo = osso(alto, 0, 0, 0), panos = osso(tronco, 0, 19.4, 6.8);
+  const chapeu = osso(cabeca, 0, 0, 0);
+  chapeu.add(chapeu.vidro = new THREE.Mesh(new THREE.BufferGeometry(), MATERIAL_VIDRO));
   const labaredas = criarLabaredas();
   fogo.add(labaredas.malha);
   const lados = [1, -1].map(l => { // direita, esquerda
@@ -3415,14 +3742,14 @@ function criarBoneco() {
 
   function refazer(o, peca, p, semente) {
     o.fosco.geometry.dispose(); o.aceso.geometry.dispose();
-    const m = new Malha(), a = new Malha();
-    if (peca) PARTES_DO_BONECO[peca](m, a, sorteador(semente), p);
-    for (const [malha, massa] of [[o.fosco, m], [o.aceso, a]]) {
+    const m = new Malha(), a = new Malha(), v = new Malha();
+    if (peca) PARTES_DO_BONECO[peca](m, a, sorteador(semente), p, v);
+    for (const [malha, massa] of [[o.fosco, m], [o.aceso, a], ...(o.vidro ? [[o.vidro, v]] : [])]) {
       malha.visible = massa.posicoes.length > 0;
       malha.geometry = malha.visible ? massa.criar(null).geometry : new THREE.BufferGeometry();
     }
   }
-  let vestido = '', solto = false, ergue = 0, tipoDeAsa = 'nenhuma';
+  let vestido = '', solto = false, ergue = 0, tipoDeAsa = 'nenhuma', doCone = false;
   function vestir(p) {
     const marca = JSON.stringify(p);
     if (marca === vestido) return;
@@ -3430,7 +3757,7 @@ function criarBoneco() {
     refazer(tronco, 'tronco', p, 1); refazer(cabeca, 'cabeca', p, 2); refazer(cabelo, 'cabelo', p, 3); refazer(elmo, 'elmo', p, 4);
     const emChamas = p.acessorios.split(' ').includes('chifresFogo'), [yFogo, zFogo] = BASE_DO_FOGO(p);
     refazer(fogo, emChamas ? 'miolo' : null, p, 12); labaredas.vestir(emChamas && p.chifreFogo); fogo.position.set(0, yFogo + 2.6, zFogo); fogo.scale.set(1.25, 1.3, 1.25);
-    refazer(alto, 'noAlto', p, 10); refazer(panos, 'panos', p, 11);
+    refazer(alto, 'noAlto', p, 10); refazer(panos, 'panos', p, 11); refazer(chapeu, 'chapeu', p, 14); doCone = p.chapeu === 'cone';
     solto = p.cabeca === 'sem'; ergue = p.cabeca === 'abobora' && p.elmo !== 'nenhum' ? 2.4 : 0; // para não tampar os olhos da abóbora
     for (const d of lados) {
       const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
@@ -3498,6 +3825,7 @@ function criarBoneco() {
     tronco.rotation.set(q.inclina, -q.quadrilY * 0.85, q.tomba);
     cabeca.rotation.set(q.olha, -q.quadrilY * 0.15, -q.tomba * 0.7);
     elmo.position.y = alto.position.y = solto ? 1.2 + Math.sin(relogio * 2.1) * 0.8 : ergue; // sem cabeça, o elmo flutua
+    chapeu.position.y = doCone ? alto.position.y + 0.5 + Math.sin(relogio * 2.1) * 0.5 : solto ? alto.position.y : 0; chapeu.rotation.y = doCone ? relogio * 0.9 : 0;
     panos.rotation.x = q.pano;
     if (labaredas.malha.visible) { // a chama fica em pé no mundo e deita para trás com o vento
       labaredas.mover(relogio);
@@ -3574,7 +3902,7 @@ function criarBoneco() {
     objeto.quaternion.copy(giroDaMao).multiply(giroDaMao.setFromEuler(inclinado.set(-0.3, l * -0.25, l * -0.5, 'YXZ')));
   }
   /* Em que parte do corpo ou acessório o raio bate primeiro? Devolve o nome da opção. */
-  const donos = [[cabeca, 'cabeca'], [cabelo, 'cabeca'], [elmo, 'elmo'], [alto, 'acessorios'], [fogo, 'acessorios'], [panos, 'acessorios'], [tronco, 'tronco'], ...lados.flatMap(d => { const L = d.l > 0 ? 'D' : 'E'; return [[d.braco, 'braco' + L], [d.antebraco, 'braco' + L], [d.coxa, 'perna' + L], [d.canela, 'perna' + L], [d.pe, 'perna' + L], [d.asa, 'asas']]; })];
+  const donos = [[cabeca, 'cabeca'], [cabelo, 'cabeca'], [elmo, 'elmo'], [alto, 'acessorios'], [chapeu, 'chapeu'], [fogo, 'acessorios'], [panos, 'acessorios'], [tronco, 'tronco'], ...lados.flatMap(d => { const L = d.l > 0 ? 'D' : 'E'; return [[d.braco, 'braco' + L], [d.antebraco, 'braco' + L], [d.coxa, 'perna' + L], [d.canela, 'perna' + L], [d.pe, 'perna' + L], [d.asa, 'asas']]; })];
   function parteEm(raio) {
     raiz.updateMatrixWorld(true);
     const malhas = donos.flatMap(([o, nome]) => [o.fosco, o.aceso].filter(m => m.visible).map(m => { m.userData.parte = nome; return m; }));
@@ -3585,7 +3913,7 @@ function criarBoneco() {
 }
 
 /* ==========================================================================
-   15. EMOTES
+   16. EMOTES
    Danças e acrobacias do personagem, feitas do zero para este jogo. É só aparência:
    a caixa de colisão fica parada no lugar.
 
@@ -3784,7 +4112,624 @@ function criarDancarino(aoMudar) {
 }
 
 /* ==========================================================================
-   16. INTERFACE
+   17. MASCOTE E PLAQUINHAS
+   Um companheiro que flutua por perto e comenta a corrida, e as plaquinhas de
+   texto que aparecem na cena: o balão dele e a etiqueta com o nome do jogador.
+   ========================================================================== */
+/* Cada mascote olha para -z e cabe em uns 20 de altura. `soltas`: peças que se mexem, [onde, desenho, movimento]. */
+const MASCOTES = {
+  fantasma: {
+    corpo(m, a, s, c1, c2) {
+      const manto = cor(c1), barra = cor(mesclarHex(c1, c2, 0.45)), preto = cor('#1a1626');
+      tora(m, s, [[-6, 6.6, 6], [-1, 7, 6.4], [4, 6.6, 6.2], [7.6, 4.4, 4.2], [9.4, 1.4, 1.4]], [barra, manto, manto, manto], 0.4);
+      for (let i = 0; i < 6; i++) { const t = (i + 0.5) / 6 * PI2, x = Math.cos(t) * 4.6, z = Math.sin(t) * 4.2; prisma(m, s, [x, -5.6, z], [x * 1.12, -10.4 - (i % 2) * 1.4, z * 1.12], 2.5, 0.2, 5, barra); }
+      for (const l of [1, -1]) {
+        tora(m, s, [[0.2, 1.1, 0.4, l * 2.6, -6.3], [3.8, 1.1, 0.4, l * 2.6, -6.3]], preto); placaDeRosto(a, l * 2.6 - 0.1, 2.4, l * 2.6 + 0.7, 3.3, -6.9, cor('#ffffff'));
+        placaDeRosto(a, l * 4.6 - 0.9, -1.4, l * 4.6 + 0.9, -0.5, -6, cor(c2));
+      }
+      tora(m, s, [[-1.9, 0.9, 0.4, 0, -6.5], [-0.5, 1.2, 0.4, 0, -6.5]], preto);
+    },
+    soltas: [1, -1].map(l => [[l * 6.6, 1, -1], (m, a, s, c1) => prisma(m, s, [0, 0, 0], [l * 4.4, -1.6, -2.4], 1.7, 0.5, 5, cor(c1)), (g, t) => { g.rotation.z = Math.sin(t * 5 + l) * 0.35 * l; }])
+  },
+  gato: {
+    corpo(m, a, s, c1, c2) {
+      const pelo = cor(c1), claro = cor(c2), escuro = cor(mesclarHex(c1, '#2a1410', 0.5)), nuvem = cor('#fff6ec');
+      for (const [x, y, z, r] of [[0, -9, 0, 5.2], [5, -8.6, 1, 3.8], [-5, -8.6, 1, 3.8], [2.4, -9.4, -4, 3.4], [-2.8, -9.2, -3.6, 3.4], [0, -8.8, 4.6, 3.8]]) tora(m, s, [[y - r * 0.6, r * 0.7, r * 0.7, x, z], [y, r, r, x, z], [y + r * 0.55, r * 0.7, r * 0.7, x, z]], nuvem, 0.45);
+      tora(m, s, [[-7, 4, 4.6, 0, 0.6], [-3, 4.2, 4.6, 0, 0.6], [0.4, 3, 3.2, 0, -0.2]], pelo); tora(m, s, [[-6.4, 2.4, 0.6, 0, -4], [-1, 2, 0.6, 0, -3.4]], claro);
+      tora(m, s, [[-0.6, 4.6, 4, 0, -1.4], [3, 6.2, 5.2, 0, -1.4], [6.4, 5.6, 4.8, 0, -1.4], [8.2, 3.4, 3, 0, -1.4]], pelo, 0.4);
+      tora(m, s, [[0.4, 2.2, 0.8, 0, -6.2], [2.6, 2, 0.8, 0, -6.5]], claro); m.tri([-0.6, 2.9, -7.4], [0.6, 2.9, -7.4], [0, 2.1, -7.5], cor('#ff7a8a'));
+      for (const l of [1, -1]) {
+        m.quad([l * 1.6, 7, -3.4], [l * 5.8, 6, -2.4], [l * 5.2, 11.6, -1.6], [l * 1.6, 7, -3.4], variar(pelo, s, 0.04)); m.tri([l * 1.6, 7, 0.2], [l * 5.8, 6, -0.2], [l * 5.2, 11.6, -1.6], escuro);
+        m.tri([l * 2.6, 7.3, -3.5], [l * 5, 6.9, -3.1], [l * 4.8, 10, -2.2], cor('#ff9aa6'));
+        placaDeRosto(m, l * 3 - 1, 3.5, l * 3 + 1, 5.7, -6.75, cor('#1a1626')); placaDeRosto(a, l * 3 + 0.1, 4.6, l * 3 + 0.8, 5.4, -6.85, cor('#ffffff'));
+        tora(m, s, [[-7.6, 1.5, 1.6, l * 2.2, -4], [-5.4, 1.4, 1.5, l * 2.2, -3.8]], claro);
+      }
+      for (const x of [-1.6, 1.6]) m.quad([x - 0.4, 8.3, -3.6], [x + 0.4, 8.3, -3.6], [x + 0.4, 6.4, -6.3], [x - 0.4, 6.4, -6.3], escuro);
+    },
+    soltas: [[[0, -5.4, 4.6], (m, a, s, c1, c2) => { const t = cor(c1); prisma(m, s, [0, 0, 0], [0, 4, 3.4], 1.3, 1.2, 5, t); prisma(m, s, [0, 4, 3.4], [0, 9, 3.6], 1.2, 1.1, 5, t); prisma(m, s, [0, 9, 3.6], [0, 12, 2], 1.1, 0.4, 5, cor(c2)); }, (g, t) => { g.rotation.z = Math.sin(t * 2.4) * 0.45; }]]
+  },
+  dragao: {
+    corpo(m, a, s, c1, c2) {
+      const couro = cor(c1), barriga = cor(c2), escuro = cor(mesclarHex(c1, '#0c1a14', 0.35));
+      tora(m, s, [[-8, 2.8, 3, 0, 1], [-5, 4.8, 4.8, 0, 0.8], [-0.6, 4.2, 4.2, 0, 0], [2, 2.6, 2.8, 0, -0.6]], couro); tora(m, s, [[-7, 2.6, 0.7, 0, -3], [-4, 3.2, 0.8, 0, -4.1], [0, 2.4, 0.7, 0, -3.9]], barriga);
+      tora(m, s, [[1.4, 4, 3.8, 0, -1.4], [4.6, 5.2, 4.6, 0, -1.4], [7.6, 4.2, 3.8, 0, -1], [9, 2.2, 2, 0, -0.8]], couro, 0.4); tora(m, s, [[1.6, 3, 2.6, 0, -6.4], [4.4, 2.6, 2.6, 0, -6.2]], couro); tora(m, s, [[1.2, 2.9, 2.5, 0, -6.3], [1.9, 3.05, 2.65, 0, -6.4]], barriga);
+      for (const l of [1, -1]) {
+        prisma(m, s, [l * 2.6, 8, 0.6], [l * 4.4, 12.6, 3], 1.1, 0.1, 5, barriga);
+        placaDeRosto(a, l * 3.3 - 1.1, 4.6, l * 3.3 + 0.9, 6.8, -6.15, cor('#fffbe6')); placaDeRosto(m, l * 3.1 - 0.6, 4.7, l * 3.1 + 0.4, 6.4, -6.3, cor('#1a1626'));
+        placaDeRosto(m, l * 1.2 - 0.3, 3.4, l * 1.2 + 0.3, 3.9, -8.95, escuro); tora(m, s, [[-10, 1.5, 2, l * 2.6, -1], [-7, 1.7, 1.8, l * 2.6, -0.4]], couro); prisma(m, s, [l * 3.8, -1.4, -2], [l * 4.6, -3.4, -5], 1.1, 0.5, 5, couro);
+      }
+      for (const [y, z] of [[9, 1.6], [4.6, 3.8], [0, 4.4], [-4, 5.6]]) m.tri([0, y + 1.6, z - 0.6], [0, y - 1.6, z - 0.4], [0, y + 0.8, z + 2.6], barriga);
+      prisma(m, s, [0, -6, 4.4], [0, -8, 9.6], 2.2, 1.3, 5, couro); prisma(m, s, [0, -8, 9.6], [0, -5.4, 13.6], 1.3, 0.3, 5, couro); lasca(m, s, [0, -5.8, 13], [0, -2.4, 15.6], 1.4, barriga, 0.4);
+    },
+    soltas: [1, -1].map(l => [[l * 2.4, 0.6, 3.4], (m, a, s, c1, c2) => {
+      const osso = cor(mesclarHex(c1, '#0c1a14', 0.35)), pele = cor(c2), A = [0, 0, 0], B = [l * 5, 6.4, 1], F = [[l * 14, 5, 2], [l * 11, -1.6, 2], [l * 5, -3, 1.4]];
+      prisma(m, s, A, B, 0.9, 0.7, 5, osso); F.forEach(f => prisma(m, s, B, f, 0.55, 0.15, 4, osso)); m.tri(B, F[0], F[1], variar(pele, s, 0.06)); m.tri(B, F[1], F[2], variar(pele, s, 0.1)); m.tri(B, F[2], A, pele);
+    }, (g, t) => { g.rotation.z = l * (0.15 + Math.sin(t * 13) * 0.6); }])
+  },
+  robo: {
+    corpo(m, a, s, c1, c2) {
+      const lata = cor(c1), escuro = cor(mesclarHex(c1, '#10161e', 0.65)), luz = cor(c2);
+      tora(m, s, [[-0.4, 6, 5.4], [0.6, 6.8, 6.2], [7.4, 6.8, 6.2], [8.6, 5.6, 5]], lata, 0.22); tora(m, s, [[1.6, 5.4, 0.5, 0, -6.2], [6.6, 5.4, 0.5, 0, -6.2]], escuro, 0.2);
+      for (const l of [1, -1]) { placaDeRosto(a, l * 2.5 - 1, 3, l * 2.5 + 1, 5.6, -6.85, luz); prisma(m, s, [l * 6.6, 4, 0], [l * 8.4, 4, 0], 2, 1.6, 6, escuro); prisma(a, s, [l * 8.4, 4, 0], [l * 8.7, 4, 0], 1, 1, 6, luz); prisma(m, s, [l * 4.6, -3, 0], [l * 6.6, -6.6, -1.6], 1, 0.9, 5, escuro); tora(m, s, [[-8.4, 1.4, 1.4, l * 6.7, -1.8], [-6.4, 1.5, 1.5, l * 6.7, -1.8]], lata); }
+      m.quad([-1.4, 2.5, -6.85], [1.4, 2.5, -6.85], [1, 2.1, -6.85], [-1, 2.1, -6.85], luz);
+      tora(m, s, [[-7, 2.4, 2.2], [-5.4, 4.4, 3.8], [-1.2, 4.8, 4.2], [-0.4, 3, 2.8]], lata, 0.25); placaDeRosto(a, -1.2, -3.8, 1.2, -2.4, -4.3, luz);
+      prisma(m, s, [0, 8.4, 0], [0, 11, 0], 0.6, 0.5, 5, escuro); lasca(a, s, [0, -7, 0], [0, -11.6, 0], 1.7, luz, 0.25);
+    },
+    soltas: [[[0, 11, 0], (m, a, s, c1, c2) => { for (const l of [1, -1]) m.quad([0, 0.3, -0.5], [l * 9, 0.9, -1.3], [l * 9, 0.1, 1.3], [0, -0.1, 0.5], cor(c2)); prisma(m, s, [0, -0.4, 0], [0, 1, 0], 0.9, 0.6, 6, cor(mesclarHex(c1, '#10161e', 0.5))); }, (g, t) => { g.rotation.y = t * 26; }]]
+  }
+};
+
+/* Texto desenhado em um quadro que sempre encara a câmera. `pintar(p, w, h)` usa um canvas de 512 x 128. */
+function criarPlaquinha(largura) {
+  const quadro = document.createElement('canvas'); quadro.width = 512; quadro.height = 128;
+  const textura = new THREE.CanvasTexture(quadro); textura.encoding = THREE.sRGBEncoding;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textura, transparent: true, depthWrite: false, fog: false }));
+  sprite.scale.set(largura, largura / 4, 1); sprite.visible = false; sprite.renderOrder = 5;
+  let marca = '';
+  return { sprite, pintar(nova, desenho) {
+    if (nova === marca) return;
+    marca = nova;
+    const p = quadro.getContext('2d');
+    p.clearRect(0, 0, 512, 128); p.textBaseline = 'middle'; p.textAlign = 'left';
+    desenho(p); textura.needsUpdate = true;
+  } };
+}
+const LETRA_DA_PLACA = tam => `italic 900 ${tam}px "Exo 2", "Arial Black", sans-serif`;
+/* Chapa inclinada, como as placas da interface. */
+function chapa(p, x, w, y, h, cor) { p.fillStyle = cor; p.beginPath(); p.moveTo(x, y); p.lineTo(x + w, y); p.lineTo(x + w - 12, y + h); p.lineTo(x + 12, y + h); p.closePath(); p.fill(); }
+
+/* Etiqueta com o nome e um rank de mentirinha. */
+function pintarEtiqueta(placa, e) {
+  const nome = e.texto.trim(), rank = EFEITOS.etiqueta.campos.rank.opcoes[e.rank];
+  placa.pintar([nome, e.rank, e.cor1].join('|'), p => {
+    let tam = 62;
+    const partes = [e.rank !== 'nenhum' && [`[${rank}]`, e.cor1], nome && [nome, '#fff3dc']].filter(Boolean), espaco = 16;
+    const medir = () => { p.font = LETRA_DA_PLACA(tam); return partes.reduce((w, [t]) => w + p.measureText(t).width + espaco, -espaco); };
+    while (medir() > 440) tam -= 2;
+    const w = medir();
+    if (!partes.length) return;
+    let x = 256 - w / 2;
+    chapa(p, x - 30, w + 60, 64 - tam * 0.68, tam * 1.36, 'rgba(6, 35, 43, 0.72)');
+    for (const [t, c] of partes) { p.fillStyle = c; p.fillText(t, x, 68); x += p.measureText(t).width + espaco; }
+  });
+  return !!nome || e.rank !== 'nenhum';
+}
+
+const FALAS = {
+  oi: ['Bora pular?', 'Vamos nessa!', 'Simbora!'], check: ['Boa!', 'Mais um!', 'Isso aí!', 'Mandou bem!'], queda: ['Ai!', 'Quase!', 'De novo!', 'Foi por pouco!'],
+  rapido: ['Uaaau!', 'Segura!', 'Voando baixo!'], fim: ['Conseguimos!', 'Que corrida!'], recorde: ['RECORDE!'], emote: ['Dançou bonito!', 'Arrasa!']
+};
+function criarMascote() {
+  const raiz = new THREE.Group(), corpo = new THREE.Group(), balao = criarPlaquinha(46), soltas = [], desloca = new THREE.Vector3(), alvo = new THREE.Vector3();
+  let vestido = '', relogio = 0, falando = 0, giro = 0, pronto = false, ultimaFala = '';
+  raiz.add(corpo, balao.sprite); raiz.visible = false; balao.sprite.position.y = 19;
+  const malhas = (desenho, p, semente) => {
+    const m = new Malha(), a = new Malha(), g = new THREE.Group();
+    desenho(m, a, sorteador(semente), p.mascote1, p.mascote2);
+    if (m.posicoes.length) g.add(m.criar(MATERIAL_BONECO));
+    if (a.posicoes.length) g.add(a.criar(MATERIAL_ACESO));
+    return g;
+  };
+  function vestir(p) {
+    const marca = [p.mascote, p.mascote1, p.mascote2].join();
+    if (marca === vestido) return;
+    vestido = marca;
+    corpo.traverse(o => o.geometry?.dispose()); corpo.clear(); soltas.length = 0;
+    const tipo = MASCOTES[p.mascote];
+    if (!tipo) return;
+    corpo.add(malhas(tipo.corpo, p, 3));
+    tipo.soltas.forEach(([onde, desenho, mexer], i) => { const g = malhas(desenho, p, 5 + i); g.position.set(...onde); corpo.add(g); soltas.push([g, mexer]); });
+  }
+  /* Fala uma das frases do momento, sem repetir a última. */
+  function dizer(momento, p) {
+    if (p.mascote === 'nenhum' || p.mascoteFala === 'nao') return;
+    const opcoes = FALAS[momento].filter(f => f !== ultimaFala), texto = ultimaFala = opcoes[Math.floor(Math.random() * opcoes.length)] || FALAS[momento][0];
+    falando = 1.9;
+    balao.pintar(texto + momento, c => {
+      c.font = LETRA_DA_PLACA(54);
+      const w = Math.min(430, c.measureText(texto).width), x = 256 - w / 2;
+      chapa(c, x - 34, w + 68, 12, 82, '#fff3dc'); c.beginPath(); c.moveTo(232, 92); c.lineTo(276, 92); c.lineTo(250, 122); c.fill();
+      c.fillStyle = '#0c3640'; c.fillText(texto, x, 57, w);
+    });
+  }
+  /* `q`: { x, y, z (pés), yaw, vel, primeira, lado, abertura } (`abertura`: meia largura da vista a uma unidade da câmera, menor no celular em pé). Em primeira pessoa ele vai na frente, do lado oposto ao da faca, virado para você. */
+  function mover(dt, q, p) {
+    vestir(p);
+    raiz.visible = p.mascote !== 'nenhum' && q.vivo;
+    if (!raiz.visible) { pronto = false; return; }
+    relogio += dt;
+    const s = Math.sin(q.yaw), c = Math.cos(q.yaw), asa = p.asas === 'nenhuma' ? 0 : 22 * p.asaTam / 100;
+    const frente = q.primeira ? 124 : 4 - Math.min(18, q.vel * 0.02), lado = q.primeira ? q.lado * -Math.min(74, 85 * q.abertura) : (Math.min(56, 62 * (q.abertura || 1)) + asa) * (q.perto || 1), alto = q.primeira ? 50 : 66;
+    alvo.set(-s * frente + c * lado, alto, -c * frente - s * lado);
+    if (!pronto) { desloca.copy(alvo); giro = q.yaw; pronto = true; }
+    desloca.lerp(alvo, 1 - Math.exp(-dt * (q.primeira ? 15 : 7)));
+    raiz.position.set(q.x + desloca.x, q.y + desloca.y + Math.sin(relogio * 2.6) * 2.6, q.z + desloca.z);
+    const espia = !q.primeira && (falando > 0 || relogio % 9 > 7.4); // de vez em quando, olha para trás
+    const para = q.yaw + (q.primeira ? PI + q.lado * 0.45 : espia ? 2.5 : 0), falta = Math.atan2(Math.sin(para - giro), Math.cos(para - giro));
+    giro += falta * (1 - Math.exp(-dt * 8));
+    corpo.rotation.set(q.primeira ? 0 : -limitar(q.vel * 0.0006, 0, 0.5), giro, Math.sin(relogio * 1.7) * 0.07, 'YXZ');
+    for (const [g, mexer] of soltas) mexer(g, relogio);
+    falando = Math.max(0, falando - dt);
+    balao.sprite.visible = falando > 0;
+    const k = Math.min(1, falando * 5) * (1 - Math.exp(-(1.9 - falando) * 16));
+    const w = (q.primeira ? 50 : 66) * k + 0.01;
+    balao.sprite.scale.set(w, w / 4, 1); balao.sprite.position.y = q.primeira ? 19 : 21;
+  }
+  return { raiz, vestir, dizer, mover, renascer() { pronto = false; } };
+}
+
+/* ==========================================================================
+   18. EFEITOS NA CENA
+   Rastro, anéis, faíscas, clima e contorno. Cada tipo é uma malha só, refeita ou
+   deslocada a cada quadro; desligado, não custa nada. O jogo e a prévia da aba
+   Efeitos usam o mesmo código, cada um com o próprio conjunto.
+   ========================================================================== */
+/* Os shaders daqui escrevem direto na tela: usam a cor como ela foi escolhida, sem converter para linear. */
+const paleta = e => {
+  const a = new THREE.Color(e.cor1), b = new THREE.Color(e.cor2 ?? e.cor1);
+  return e.arcoiris ? (saida, k, giro = 0) => saida.setHSL(((k * 0.7 + giro) % 1 + 1) % 1, 0.9, 0.62) : (saida, k) => saida.copy(a).lerp(b, limitar(k, 0, 1));
+};
+const TAMANHO_DO_PONTO = 'uAlt * 0.5 * projectionMatrix[1][1] / max(-mv.z, 1.0)'; // pixels por unidade, naquela distância
+
+/* As bordas de cima de todas as plataformas em uma malha só. `k`: posição na pista, de 0 a 1. */
+const MATERIAL_CONTORNO = new THREE.ShaderMaterial({
+  fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6,
+  uniforms: comCeu({ uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uArco: { value: 0 }, uTempo: { value: 0 } }),
+  vertexShader: `attribute float k; varying float vK; varying vec3 vRaio;
+    void main() { vK = k; vec4 mv = modelViewMatrix * vec4(position, 1.0); vRaio = (vec4(mv.xyz, 0.0) * viewMatrix).xyz; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform vec3 uA, uB; uniform float uArco, uTempo; varying float vK; varying vec3 vRaio;
+    ${CEU_GLSL}
+    void main() {
+      vec3 c = mix(uA, uB, vK);
+      if (uArco > 0.5) c = mix(vec3(1.0), clamp(abs(fract(vK * 1.6 - uTempo * 0.12 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0), 0.78);
+      c = mix(c, vec3(1.0), 0.14 + 0.14 * sin(vK * 60.0 - uTempo * 3.0));
+      float d = length(vRaio);
+      gl_FragColor = vec4(mix(c, corDoCeu(vRaio / d), neblina(d) * 0.85), 1.0);
+    }`
+});
+function criarContorno(plataformas, esp) {
+  const pontos = [], ks = [], n = Math.max(1, plataformas.length - 1);
+  const quadro = (k, ...q) => { for (const i of [0, 1, 2, 0, 2, 3]) { pontos.push(...q[i]); ks.push(k); } };
+  plataformas.forEach((p, i) => {
+    const A = p.comp / 2, L = p.larg / 2, e = Math.min(esp, L * 0.5, A * 0.5), y = p.topo + 0.5, quina = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
+    quina.forEach(([a1, l1], q) => {
+      const [a2, l2] = quina[(q + 1) % 4], f = 0.5;
+      quadro(i / n, pontoEm(p, a1 * A, l1 * L, y), pontoEm(p, a2 * A, l2 * L, y), pontoEm(p, a2 * (A - e), l2 * (L - e), y), pontoEm(p, a1 * (A - e), l1 * (L - e), y));
+      quadro(i / n, pontoEm(p, a1 * (A + f), l1 * (L + f), y), pontoEm(p, a2 * (A + f), l2 * (L + f), y), pontoEm(p, a2 * (A + f), l2 * (L + f), y - e), pontoEm(p, a1 * (A + f), l1 * (L + f), y - e));
+    });
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pontos, 3)); g.setAttribute('k', new THREE.Float32BufferAttribute(ks, 1));
+  return Object.assign(new THREE.Mesh(g, MATERIAL_CONTORNO), { frustumCulled: false, userData: { esp } });
+}
+function pintarContorno(e, tempo) {
+  const u = MATERIAL_CONTORNO.uniforms;
+  u.uA.value.set(e.cor1); u.uB.value.set(e.cor2); u.uArco.value = +e.arcoiris; u.uTempo.value = tempo % 1000;
+}
+
+const FORMAS_DE_FAISCA = { losango: 0, estrela: 1, coracao: 2, confete: 3 }, FORMAS_DE_ANEL = { anel: 0, ondas: 1, sol: 2, hexagono: 3 };
+/* Como cada clima se move: deriva em unidades por segundo, balanço e tamanho. */
+const CLIMAS = {
+  neve: { forma: 0, anda: [16, -74, 10], balanca: 20, tam: 5.5 }, petalas: { forma: 1, anda: [30, -52, 16], balanca: 36, tam: 9 }, vagalumes: { forma: 2, anda: [0, 5, 0], balanca: 46, tam: 15 },
+  bolhas: { forma: 3, anda: [6, 44, 0], balanca: 18, tam: 12 }, brasas: { forma: 4, anda: [20, 78, -12], balanca: 26, tam: 7 },
+  chuva: { forma: 5, anda: [46, -640, 20], balanca: 0, tam: 30 }, brilhos: { forma: 6, anda: [3, 7, 2], balanca: 30, tam: 12 }, meteoros: { forma: 6, anda: [2, 3, 1], balanca: 24, tam: 7, cadentes: true }
+};
+
+function criarEfeitos(cena) {
+  const tinta = new THREE.Color(), tinta2 = new THREE.Color();
+  let relogio = 0;
+  const dinamica = (n, atributos) => {
+    const g = new THREE.BufferGeometry(), v = {};
+    for (const [nome, t] of Object.entries(atributos)) { const a = new THREE.BufferAttribute(new Float32Array(n * t), t); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(nome, a); v[nome] = a.array; }
+    return { g, v, enviar() { for (const nome in atributos) g.attributes[nome].needsUpdate = true; } };
+  };
+  const solta = o => { o.frustumCulled = false; o.visible = false; cena.add(o); return o; };
+
+  /* --- rastro: fita deitada na altura do quadril --- */
+  const N_FITA = 150, fita = dinamica(N_FITA * 2, { position: 3, tom: 4, lado: 1 }), faces = [];
+  for (let i = 0; i < N_FITA - 1; i++) { const b = i * 2; faces.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+  fita.g.setIndex(faces);
+  const malhaDaFita = solta(new THREE.Mesh(fita.g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    vertexShader: 'attribute vec4 tom; attribute float lado; varying vec4 vTom; varying float vLado; void main() { vTom = tom; vLado = lado; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec4 vTom; varying float vLado;
+      void main() { float d = abs(vLado), miolo = 1.0 - smoothstep(0.1, 0.34, d), a = (1.0 - smoothstep(0.3, 1.0, d)) * 0.62 + miolo * 0.38; gl_FragColor = vec4(mix(vTom.rgb, vec3(1.0), miolo * 0.42), a * vTom.a); }`
+  })));
+  let trilha = [];
+  function moverFita(e, q) {
+    const usar = e.ligado && e.estilo !== 'copias' && q.vivo;
+    if (!usar) { trilha.length = 0; malhaDaFita.visible = false; return; }
+    const ult = trilha[0];
+    if (ult && Math.hypot(ult.x - q.x, ult.y - q.y, ult.z - q.z) > 400) trilha.length = 0; // voltou ao checkpoint
+    if (!trilha.length || (relogio - trilha[0].t >= e.tempo / (N_FITA - 6) && Math.hypot(trilha[0].x - q.x, trilha[0].y - q.y, trilha[0].z - q.z) > 1.5)) trilha.unshift({ x: q.x, y: q.y, z: q.z, t: relogio });
+    while (trilha.length && (trilha.length > N_FITA - 2 || relogio - trilha[trilha.length - 1].t > e.tempo)) trilha.pop();
+    const pts = [{ x: q.x, y: q.y, z: q.z, t: relogio }, ...trilha], n = pts.length, pintar = paleta(e), { position, tom, lado } = fita.v;
+    malhaDaFita.visible = n > 2;
+    if (n < 3) return;
+    let sx = Math.cos(q.yaw), sz = -Math.sin(q.yaw);
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = a.x - b.x, dz = a.z - b.z, comp = Math.hypot(dx, dz), idade = limitar((relogio - p.t) / e.tempo, 0, 1);
+      if (comp > 0.6) { sx = -dz / comp; sz = dx / comp; }
+      const w = e.largura / 2 * Math.pow(1 - idade, 0.6), y = p.y + 30;
+      position.set([p.x + sx * w, y, p.z + sz * w, p.x - sx * w, y, p.z - sz * w], i * 6);
+      pintar(tinta, idade, p.t * 0.35);
+      const forca = Math.min(1, i / 3) * Math.pow(1 - idade, 0.8);
+      tom.set([tinta.r, tinta.g, tinta.b, forca, tinta.r, tinta.g, tinta.b, forca], i * 8);
+      lado[i * 2] = 1; lado[i * 2 + 1] = -1;
+    }
+    fita.g.setDrawRange(0, (n - 1) * 6); fita.enviar();
+  }
+
+  /* --- cópias: a pose do personagem de instantes atrás, em uma cor só --- */
+  const copias = Array.from({ length: 5 }, () => ({ grupo: solta(new THREE.Group()), malhas: [], nasceu: -9, k: 0, material: comNeblina(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide })) }));
+  let vezDaCopia = 0, ultimaCopia = 0;
+  function moverCopias(e, q) {
+    const usar = e.ligado && e.estilo !== 'fita' && q.vivo && q.boneco?.visible;
+    if (!usar) { for (const c of copias) c.grupo.visible = false; return; }
+    if (relogio - ultimaCopia > e.tempo / copias.length && q.vel > 90) {
+      const c = copias[vezDaCopia++ % copias.length];
+      let n = 0;
+      ultimaCopia = c.nasceu = relogio; c.k = (vezDaCopia % 7) / 7;
+      q.boneco.updateMatrixWorld(true);
+      q.boneco.traverseVisible(o => {
+        if (o.material !== MATERIAL_BONECO && o.material !== MATERIAL_ACESO) return;
+        const m = c.malhas[n++] ??= c.grupo.add(Object.assign(new THREE.Mesh(o.geometry, c.material), { matrixAutoUpdate: false })).children.at(-1);
+        m.geometry = o.geometry; m.matrix.copy(o.matrixWorld); m.matrixWorldNeedsUpdate = true; m.visible = true;
+      });
+      for (; n < c.malhas.length; n++) c.malhas[n].visible = false;
+      c.centro = [q.x, q.y + 40, q.z];
+    }
+    const pintar = paleta(e);
+    for (const c of copias) {
+      const idade = (relogio - c.nasceu) / e.tempo;
+      c.grupo.visible = idade < 1;
+      if (idade >= 1) continue;
+      const { position: olho } = q.camera, [x, y, z] = c.centro, [vx, vy, vz] = [q.x - olho.x, q.y + 40 - olho.y, q.z - olho.z], ate = Math.hypot(vx, vy, vz) || 1;
+      const perto = Math.hypot(x - olho.x, y - olho.y, z - olho.z), longe = Math.hypot(x - q.x, y - 40 - q.y, z - q.z), reta = ((x - olho.x) * vx + (y - olho.y) * vy + (z - olho.z) * vz) / ate;
+      const fora = reta > ate ? 99 : Math.sqrt(Math.max(0, perto * perto - reta * reta)); // distância até a linha entre a câmera e o personagem
+      pintar(c.material.color, idade, c.k).convertSRGBToLinear();
+      // Some encostada na câmera, recém-nascida ou na frente do personagem: nesses casos taparia a vista.
+      c.material.opacity = 0.5 * (1 - idade) * suave(70, 190, perto) * suave(16, 60, longe) * (0.25 + 0.75 * suave(8, 42, fora));
+    }
+  }
+
+  /* --- anéis no chão --- */
+  const plano = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2);
+  const aneis = Array.from({ length: 8 }, () => ({ t: 9, dur: 0.6, malha: solta(new THREE.Mesh(plano, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12,
+    uniforms: { uT: { value: 0 }, uForma: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() } },
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uT, uForma; uniform vec3 uA, uB; varying vec2 vP;
+      float linha(float d, float esp) { return (1.0 - smoothstep(esp * 0.55, esp, d)) + 0.4 * (1.0 - smoothstep(0.0, esp * 4.0, d)); }
+      void main() {
+        float r = length(vP), raio = 0.9 * (1.0 - pow(1.0 - uT, 3.0)), esp = mix(0.085, 0.035, uT), a;
+        if (uForma > 2.5) { vec2 q = abs(vP); r = max(q.x * 0.866 + q.y * 0.5, q.y); }
+        if (uForma > 1.5 && uForma < 2.5) {
+          float f = abs(fract(atan(vP.y, vP.x) / 6.2832 * 14.0) - 0.5) * 2.0, dentro = raio * 0.58, k = (r - dentro) / max(raio - dentro, 0.01);
+          a = step(0.0, k) * step(k, 1.0) * smoothstep(0.0, 0.12, 0.86 * (1.0 - k) - f + 0.06) + linha(abs(r - dentro * 0.84), esp * 0.8);
+        } else {
+          a = linha(abs(r - raio), esp);
+          if (uForma > 0.5 && uForma < 1.5) for (float i = 1.0; i < 3.0; i++) { float m = raio - 0.2 * i; if (m > 0.02) a += (0.9 - 0.25 * i) * linha(abs(r - m), esp * 0.8); }
+        }
+        a += 0.2 * (1.0 - smoothstep(0.0, max(raio, 0.01), r));
+        gl_FragColor = vec4(mix(uA, uB, uT), min(a, 1.0) * pow(1.0 - uT, 1.1));
+      }`
+  }))) }));
+  let vezDoAnel = 0;
+  function abrirAnel(e, x, y, z, escala = 1) {
+    const a = aneis[vezDoAnel++ % aneis.length], u = a.malha.material.uniforms, pintar = paleta(e), giro = vezDoAnel * 0.13, r = e.tamanho * escala;
+    a.t = 0; a.dur = 0.55 + 0.2 * (escala - 1);
+    u.uForma.value = FORMAS_DE_ANEL[e.estilo]; pintar(u.uA.value, 0, giro); pintar(u.uB.value, 1, giro - 0.35);
+    a.malha.position.set(x, y + 0.9, z); a.malha.scale.set(r, 1, r); a.malha.rotation.y = vezDoAnel * 0.7;
+  }
+
+  /* --- faíscas --- */
+  const N_FAISCAS = 260, faiscas = dinamica(N_FAISCAS, { position: 3, tom: 4, jeito: 2 }), vivas = Array.from({ length: N_FAISCAS }, () => ({ vida: 0, dur: 1, vx: 0, vy: 0, vz: 0, gira: 0 }));
+  const malhaDasFaiscas = solta(new THREE.Points(faiscas.g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, uniforms: { uAlt: { value: 720 }, uForma: { value: 0 } },
+    vertexShader: `attribute vec4 tom; attribute vec2 jeito; uniform float uAlt; varying vec4 vTom; varying float vGiro;
+      void main() { vTom = tom; vGiro = jeito.y; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = tom.a > 0.0 ? clamp(jeito.x * ${TAMANHO_DO_PONTO}, 2.0, 80.0) : 0.0; }`,
+    fragmentShader: `uniform float uForma; varying vec4 vTom; varying float vGiro;
+      void main() {
+        vec2 p = gl_PointCoord * 2.0 - 1.0; float a, c = cos(vGiro), s = sin(vGiro);
+        if (uForma < 1.5 || uForma > 2.5) p = mat2(c, s, -s, c) * p;
+        if (uForma < 0.5) a = 1.0 - smoothstep(0.78, 0.95, abs(p.x) + abs(p.y));
+        else if (uForma < 1.5) { float k = abs(fract(atan(p.y, p.x) / 6.2832 * 5.0) - 0.5) * 2.0, borda = mix(0.42, 0.97, pow(k, 1.5)); a = 1.0 - smoothstep(borda - 0.1, borda, length(p)); }
+        else if (uForma < 2.5) { p = vec2(p.x, -p.y + 0.12) * 1.22; float q = dot(p, p) - 1.0; a = 1.0 - smoothstep(-0.04, 0.03, q * q * q - p.x * p.x * p.y * p.y * p.y); }
+        else a = step(abs(p.x), 0.3 + 0.6 * abs(cos(vGiro * 1.7))) * step(abs(p.y), 0.55);
+        if (a * vTom.a < 0.02) discard;
+        gl_FragColor = vec4(mix(vTom.rgb, vec3(1.0), 0.3 * (1.0 - smoothstep(0.0, 0.6, length(p)))), a * vTom.a);
+      }`
+  })));
+  let vezDaFaisca = 0, acesas = 0;
+  /* `base`: velocidade do jogador, que elas herdam quase toda. */
+  function soltarFaiscas(e, n, x, y, z, base, forca = 1, aFrente = false) {
+    const pintar = paleta(e), { position, tom, jeito } = faiscas.v;
+    n = Math.round(n * e.quantidade / 100);
+    for (let i = 0; i < n; i++) {
+      const k = vezDaFaisca++ % N_FAISCAS, f = vivas[k], t = Math.random() * PI2, r = (40 + Math.random() * 120) * forca;
+      f.vida = f.dur = 0.55 + Math.random() * 0.5 * forca; f.gira = (Math.random() - 0.5) * 12;
+      f.vx = base.x * 0.95 + Math.cos(t) * r; f.vz = base.z * 0.95 + Math.sin(t) * r; f.vy = (90 + Math.random() * 190) * forca + (aFrente ? 70 : 0);
+      const abre = aFrente ? 46 : 14;
+      position.set([x + Math.cos(t) * abre, y + 3, z + Math.sin(t) * abre], k * 3);
+      pintar(tinta2, Math.random(), relogio * 0.2); tom.set([tinta2.r, tinta2.g, tinta2.b, 1], k * 4);
+      jeito[k * 2] = (3.4 + Math.random() * 3.6) * (e.forma === 'losango' ? 1 : 1.5); jeito[k * 2 + 1] = Math.random() * PI2;
+    }
+    acesas = 2.5;
+  }
+  function moverFaiscas(e, dt, q) {
+    acesas = e.ligado ? acesas - dt : 0;
+    malhaDasFaiscas.visible = acesas > 0 && q.vivo;
+    if (!malhaDasFaiscas.visible) return;
+    const { position, tom, jeito } = faiscas.v, u = malhaDasFaiscas.material.uniforms;
+    u.uAlt.value = q.alturaPx; u.uForma.value = FORMAS_DE_FAISCA[e.forma];
+    vivas.forEach((f, k) => {
+      if (f.vida <= 0) { tom[k * 4 + 3] = 0; return; }
+      f.vida -= dt; f.vy -= 420 * dt;
+      position[k * 3] += f.vx * dt; position[k * 3 + 1] += f.vy * dt; position[k * 3 + 2] += f.vz * dt;
+      jeito[k * 2 + 1] += f.gira * dt; tom[k * 4 + 3] = f.vida > 0 ? Math.min(1, f.vida / f.dur * 2) : 0;
+    });
+    faiscas.enviar();
+  }
+
+  /* --- clima: uma caixa de partículas que acompanha a câmera e dá a volta nas bordas --- */
+  const N_CLIMA = 900, CAIXA = [1100, 700, 1100], sementes = new Float32Array(N_CLIMA * 3), sorte = sorteador(21), anda = new THREE.Vector3();
+  for (let i = 0; i < sementes.length; i++) sementes[i] = sorte();
+  const geoClima = new THREE.BufferGeometry(); geoClima.setAttribute('position', new THREE.BufferAttribute(sementes, 3));
+  const malhaDoClima = solta(new THREE.Points(geoClima, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uCam: { value: new THREE.Vector3() }, uAnda: { value: anda }, uTempo: { value: 0 }, uAlt: { value: 720 }, uTam: { value: 5 }, uBalanca: { value: 20 }, uForma: { value: 0 }, uCor: { value: new THREE.Color() } },
+    vertexShader: `uniform vec3 uCam, uAnda; uniform float uTempo, uAlt, uTam, uBalanca; varying float vA, vFase, vTam;
+      void main() {
+        vec3 caixa = vec3(${CAIXA.map(n => n.toFixed(1)).join()}); float f = fract(position.x * 7.31 + position.y * 3.17) * 6.2832;
+        vec3 vai = uBalanca * vec3(sin(uTempo * 0.9 + f), 0.4 * sin(uTempo * 0.6 + f * 2.0), cos(uTempo * 0.7 + f * 3.0));
+        vec3 p = mod(position * caixa + uAnda + vai - uCam, caixa) - caixa * 0.5;
+        vA = (1.0 - smoothstep(0.33, 0.5, length(p / caixa))) * smoothstep(24.0, 80.0, length(p)); vFase = f + uTempo * 1.3;
+        vec4 mv = viewMatrix * vec4(uCam + p, 1.0); gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(uTam * (0.65 + 0.7 * position.z) * ${TAMANHO_DO_PONTO}, 1.5, 70.0); vTam = gl_PointSize;
+      }`,
+    fragmentShader: `uniform float uForma; uniform vec3 uCor; varying float vA, vFase, vTam;
+      void main() {
+        vec2 p = gl_PointCoord * 2.0 - 1.0; float r = length(p), a; vec3 c = uCor;
+        if (uForma < 0.5) a = 0.95 * (1.0 - smoothstep(0.35, 1.0, r));
+        else if (uForma < 1.5) { float s = sin(vFase), k = cos(vFase); p = mat2(k, s, -s, k) * p; p.y /= 0.35 + 0.35 * abs(sin(vFase * 1.7)); float w = 1.0 - 0.45 * p.x; a = 1.0 - smoothstep(0.75, 0.95, length(vec2(p.x, p.y * w))); c = mix(c, vec3(1.0), 0.35 * smoothstep(-0.6, 0.9, p.x)); }
+        else if (uForma < 2.5) { a = (pow(max(0.0, 1.0 - r), 2.2) + 1.0 - smoothstep(0.1, 0.24, r)) * (0.35 + 0.65 * pow(0.5 + 0.5 * sin(vFase * 1.9), 2.0)); c = mix(c, vec3(1.0), 1.0 - smoothstep(0.0, 0.25, r)); }
+        else if (uForma < 3.5) { a = smoothstep(0.68, 0.86, r) * (1.0 - smoothstep(0.88, 1.0, r)) * 0.8 + 0.1 * step(r, 0.9) + 1.0 - smoothstep(0.1, 0.2, length(p - vec2(-0.36, -0.4))); }
+        else if (uForma > 5.5) { a = (1.0 - smoothstep(0.5, 1.0, sqrt(abs(p.x)) + sqrt(abs(p.y))) + 0.35 * pow(max(0.0, 1.0 - r), 3.0)) * (0.3 + 0.7 * pow(0.5 + 0.5 * sin(vFase * 2.3), 2.0)); c = mix(c, vec3(1.0), 1.0 - smoothstep(0.0, 0.3, r)); }
+        else if (uForma > 4.5) { float w = clamp(1.5 / vTam, 0.03, 1.0); a = (1.0 - smoothstep(w, w * 2.0, abs(p.x))) * (1.0 - p.y * p.y) * 0.62; }
+        else { float d = abs(p.x) + abs(p.y); a = (1.0 - smoothstep(0.25, 0.5, d)) + 0.45 * pow(max(0.0, 1.0 - r), 1.6); a *= 0.55 + 0.45 * sin(vFase * 5.0); c = mix(c, vec3(1.0, 0.95, 0.75), 1.0 - smoothstep(0.0, 0.35, d)); }
+        a = clamp(a, 0.0, 1.0) * vA; if (a < 0.01) discard;
+        gl_FragColor = vec4(c, a);
+      }`
+  })));
+  function moverClima(e, dt, q) {
+    malhaDoClima.visible = e.ligado;
+    if (!e.ligado) return;
+    const c = CLIMAS[e.tipo], u = malhaDoClima.material.uniforms;
+    anda.set((anda.x + c.anda[0] * dt) % CAIXA[0], (anda.y + c.anda[1] * dt) % CAIXA[1], (anda.z + c.anda[2] * dt) % CAIXA[2]);
+    u.uTempo.value = (u.uTempo.value + dt) % (PI2 * 100); u.uCam.value.copy(q.camera.position); u.uAlt.value = q.alturaPx;
+    u.uTam.value = c.tam; u.uBalanca.value = c.balanca; u.uForma.value = c.forma; u.uCor.value.set(e.cor1);
+    geoClima.setDrawRange(0, Math.round(N_CLIMA * e.quantidade / 200 * (q.leve ? 0.6 : 1)));
+  }
+
+  /* Estrelas cadentes: riscos bem longe, sempre na parte do céu para onde se olha. */
+  const cadentes = dinamica(6 * 4, { position: 3, tom: 4, lado: 1 }), riscos = Array.from({ length: 6 }, (_, i) => ({ t: -i * 0.7, dur: 1, de: new THREE.Vector3(), vai: new THREE.Vector3() })), lateral = new THREE.Vector3(), cabeca = new THREE.Vector3();
+  cadentes.g.setIndex(riscos.flatMap((_, i) => [0, 1, 2, 1, 3, 2].map(n => n + i * 4)));
+  const malhaDasCadentes = solta(new THREE.Mesh(cadentes.g, malhaDaFita.material));
+  function moverCadentes(e, dt, q) {
+    const usar = malhaDasCadentes.visible = e.ligado && !!CLIMAS[e.tipo].cadentes;
+    if (!usar) return;
+    const { position, tom, lado } = cadentes.v, olho = q.camera.position, rumo = q.camera.getWorldDirection(lateral), giro = Math.atan2(rumo.x, rumo.z);
+    tinta.set(e.cor1);
+    riscos.forEach((r, i) => {
+      r.t += dt / r.dur;
+      if (r.t >= 1) { // nasce outra, depois de uma espera
+        const a = giro + (Math.random() - 0.5) * 2, alto = 0.3 + Math.random() * 0.5, desvio = (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5);
+        r.dur = 0.7 + Math.random() * 0.7; r.t = -Math.random() * 3.2 * 100 / e.quantidade;
+        r.de.set(Math.sin(a), alto, Math.cos(a)).multiplyScalar(9000); r.vai.set(Math.cos(a) * desvio, -0.55 - Math.random() * 0.4, -Math.sin(a) * desvio).normalize().multiplyScalar(4200);
+      }
+      const k = limitar(r.t, 0, 1), cauda = Math.min(k, 0.42);
+      cabeca.copy(r.de).addScaledVector(r.vai, k); lateral.crossVectors(cabeca, r.vai).setLength(26);
+      for (let j = 0; j < 4; j++) {
+        const s = j % 2 ? -1 : 1, atras = j > 1 ? cauda : 0, b = i * 4 + j;
+        position.set([olho.x + cabeca.x - r.vai.x * atras + lateral.x * s, olho.y + cabeca.y - r.vai.y * atras + lateral.y * s, olho.z + cabeca.z - r.vai.z * atras + lateral.z * s], b * 3);
+        tom.set([tinta.r, tinta.g, tinta.b, j > 1 || r.t <= 0 ? 0 : Math.sin(k * PI)], b * 4); lado[b] = s;
+      }
+    });
+    cadentes.enviar();
+  }
+
+  /* --- aura: chamas e anéis em um cilindro em volta do corpo; cristais e moedas em órbita --- */
+  const manto = solta(new THREE.Mesh(new THREE.CylinderGeometry(1, 0.8, 1, 28, 1, true).translate(0, 0.5, 0), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    uniforms: { uTempo: { value: 0 }, uForma: { value: 0 }, uArco: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() } },
+    vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uTempo, uForma, uArco; uniform vec3 uA, uB; varying vec2 vU;
+      float acaso(vec2 p) { return fract(sin(dot(vec2(mod(p.x, 9.0), mod(p.y, 97.0)), vec2(12.9898, 78.233))) * 43758.5453); }
+      float mancha(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(acaso(i), acaso(i + vec2(1.0, 0.0)), f.x), mix(acaso(i + vec2(0.0, 1.0)), acaso(i + vec2(1.0)), f.x), f.y); }
+      void main() {
+        float v = vU.y, a = 0.0;
+        if (uForma < 0.5) { float n = mancha(vec2(vU.x * 9.0, v * 3.2 - uTempo * 3.1)) * 0.62 + mancha(vec2(vU.x * 18.0, v * 6.0 - uTempo * 4.7)) * 0.38; a = smoothstep(v * 0.95 + 0.08, v * 0.95 + 0.34, n) * (1.0 - v) * smoothstep(0.0, 0.05, v) * 0.72; }
+        else for (float i = 0.0; i < 3.0; i++) { float y = fract(uTempo * 0.33 + i / 3.0), d = abs(v - y); a += (1.0 - smoothstep(0.008, 0.016, d) + 0.35 * (1.0 - smoothstep(0.0, 0.06, d))) * sin(y * 3.1416); }
+        vec3 c = mix(uA, uB, clamp(v * 1.3, 0.0, 1.0));
+        if (uArco > 0.5) c = mix(vec3(1.0), clamp(abs(fract(v * 0.8 - uTempo * 0.2 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0), 0.78);
+        a = min(a, 1.0); if (a < 0.01) discard;
+        gl_FragColor = vec4(c, a);
+      }`
+  }))), orbita = solta(new THREE.Mesh(new THREE.BufferGeometry(), MATERIAL_BONECO));
+  let marcaDaOrbita = '';
+  function moverAura(e, q) {
+    const usar = e.ligado && q.vivo && !!q.boneco?.visible, solto = e.estilo === 'cristais' || e.estilo === 'moedas', k = e.tamanho / 100;
+    manto.visible = usar && !solto; orbita.visible = usar && solto;
+    if (!usar) return;
+    if (!solto) {
+      const u = manto.material.uniforms, chamas = e.estilo === 'chamas';
+      u.uTempo.value = relogio % 500; u.uForma.value = chamas ? 0 : 1; u.uArco.value = +e.arcoiris; u.uA.value.set(e.cor1); u.uB.value.set(e.cor2);
+      manto.position.set(q.x, q.y, q.z); manto.scale.set((chamas ? 23 : 27) * k, (chamas ? 92 : 78) * k, (chamas ? 23 : 27) * k); manto.rotation.y = relogio * 0.4;
+      return;
+    }
+    const marca = [e.estilo, e.cor1, e.cor2, e.arcoiris].join();
+    if (marca !== marcaDaOrbita) {
+      const m = new Malha(), s = sorteador(5), pintar = paleta(e), N = 6;
+      marcaDaOrbita = marca;
+      for (let i = 0; i < N; i++) {
+        const t = i / N * PI2, c = [Math.cos(t) * 31, 40 + (i % 2 ? 11 : -11), Math.sin(t) * 31], tom = pintar(new THREE.Color(), i / (N - (e.arcoiris ? 0 : 1))).convertSRGBToLinear();
+        if (e.estilo === 'cristais') lasca(m, s, [c[0], c[1] - 6.5, c[2]], [c[0], c[1] + 6.5, c[2]], 2.9, tom, 0.5);
+        else for (const [d, r, claro] of [[1, 5, 0], [1.25, 3.4, 0.35]]) prisma(m, s, [c[0] - Math.sin(t) * d, c[1], c[2] + Math.cos(t) * d], [c[0] + Math.sin(t) * d, c[1], c[2] - Math.cos(t) * d], r, r, 10, tom.clone().lerp(new THREE.Color(1, 1, 1), claro));
+      }
+      const nova = m.criar(MATERIAL_BONECO).geometry;
+      orbita.geometry.dispose(); orbita.geometry = nova;
+    }
+    orbita.position.set(q.x, q.y + 42 * (1 - k) + Math.sin(relogio * 1.6) * 3, q.z); orbita.scale.setScalar(k); orbita.rotation.y = relogio * 1.5;
+  }
+
+  /* --- linhas de velocidade: riscos que vêm das bordas, desenhados direto na tela --- */
+  const linhas = solta(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, fog: false,
+    uniforms: { uForca: { value: 0 }, uTempo: { value: 0 }, uArco: { value: 0 }, uAspecto: { value: 1 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() } },
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform float uForca, uTempo, uArco, uAspecto; uniform vec3 uA, uB; varying vec2 vP;
+      float acaso(float n) { return fract(sin(n * 91.345) * 4373.13); }
+      void main() {
+        float ang = atan(vP.y, vP.x * uAspecto) / 6.2832 * 150.0, i = mod(floor(ang), 150.0), f = abs(fract(ang) - 0.5) * 2.0, s = acaso(i + 1.0), v = acaso(i + 71.0), r = length(vP) / 1.4142;
+        float vida = pow(max(0.0, sin(uTempo * (2.5 + 4.0 * v) + s * 6.2832)), 2.0) * step(v, 0.35 + 0.35 * uForca), de = mix(0.78, 0.42, uForca) + 0.24 * s, k = clamp((r - de) / 0.5, 0.0, 1.0);
+        float a = vida * k * smoothstep(0.0, 0.3, k * 1.1 - f) * uForca * 0.85;
+        if (a < 0.01) discard;
+        vec3 c = mix(uB, uA, s);
+        if (uArco > 0.5) c = mix(vec3(1.0), clamp(abs(fract(i / 150.0 + uTempo * 0.1 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0), 0.75);
+        gl_FragColor = vec4(c, a);
+      }`
+  })));
+  linhas.renderOrder = 20;
+  function moverLinhas(e, q) {
+    const u = linhas.material.uniforms, forca = e.ligado && q.vivo && !poucoMovimento ? suave(230, 850, q.embalo ?? q.vel) * e.forca / 100 : 0;
+    linhas.visible = forca > 0.02;
+    if (!linhas.visible) return;
+    u.uForca.value = forca; u.uTempo.value = relogio % 1000; u.uArco.value = +e.arcoiris; u.uAspecto.value = q.camera.aspect; u.uA.value.set(e.cor1); u.uB.value.set(e.cor2);
+  }
+
+  return {
+    /* `q`: { x, y, z (pés), yaw, vel, vivo (há corrida na cena), camera, boneco, alturaPx, leve } */
+    mover(dt, q, e) {
+      relogio += dt;
+      moverFita(e.rastro, q); moverCopias(e.rastro, q); moverFaiscas(e.faiscas, dt, q); moverClima(e.clima, dt, q); moverCadentes(e.clima, dt, q); moverAura(e.aura, q); moverLinhas(e.linhas, q);
+      for (const a of aneis) { a.t += dt / a.dur; a.malha.visible = a.t < 1 && e.pulo.ligado && q.vivo; a.malha.material.uniforms.uT.value = Math.min(1, a.t); }
+    },
+    /* `topo`: altura do chão sob os pés. `frente`: em primeira pessoa, quanto as faíscas saem adiante para entrarem na vista. */
+    pular(e, x, z, topo, base, forte = true, frente = null) {
+      if (e.pulo.ligado) abrirAnel(e.pulo, x, topo, z, forte ? 1 : 0.8);
+      if (e.faiscas.ligado && forte) soltarFaiscas(e.faiscas, 16, x + (frente ? frente.x : 0), topo, z + (frente ? frente.z : 0), base, 1, !!frente);
+    },
+    comemorar(e, x, z, topo, base, n, frente = null) {
+      if (e.pulo.ligado) abrirAnel(e.pulo, x, topo, z, 2.1);
+      if (e.faiscas.ligado) soltarFaiscas(e.faiscas, n, x + (frente ? frente.x : 0), topo, z + (frente ? frente.z : 0), base, 1.5, !!frente);
+    },
+    /* As malhas do personagem vão ser refeitas, ou ele mudou de lugar: nada do que ficou para trás vale. */
+    limpar() { trilha.length = 0; for (const c of copias) { c.nasceu = -9; c.grupo.visible = false; } }
+  };
+}
+
+/* Fogo e rastro na lâmina. Vivem presos à câmera da faca: nela, virar o rosto não os deixa para trás. */
+function criarBrilhoDaFaca({ camera, lamina }) {
+  const grupo = new THREE.Group(), N = 24, N_FOGO = 64, tinta = new THREE.Color(), volta = new THREE.Matrix4(), cima = new THREE.Vector3(), giro = new THREE.Quaternion();
+  camera.add(grupo);
+  const atributo = (g, nome, n, t) => { const a = new THREE.BufferAttribute(new Float32Array(n * t), t); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
+  const gRisco = new THREE.BufferGeometry(), pRisco = atributo(gRisco, 'position', N * 2, 3), tRisco = atributo(gRisco, 'tom', N * 2, 4), faces = [];
+  for (let i = 0; i < N - 1; i++) { const b = i * 2; faces.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+  gRisco.setIndex(faces);
+  const risco = new THREE.Mesh(gRisco, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    vertexShader: 'attribute vec4 tom; varying vec4 vTom; void main() { vTom = tom; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec4 vTom; void main() { gl_FragColor = vTom; }'
+  }));
+  const gFogo = new THREE.BufferGeometry(), pFogo = atributo(gFogo, 'position', N_FOGO, 3), tFogo = atributo(gFogo, 'tom', N_FOGO, 4), mFogo = atributo(gFogo, 'tam', N_FOGO, 1);
+  const fogo = new THREE.Points(gFogo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, uniforms: { uAlt: { value: 720 } },
+    vertexShader: `attribute vec4 tom; attribute float tam; uniform float uAlt; varying vec4 vTom; void main() { vTom = tom; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(tam * ${TAMANHO_DO_PONTO}, 0.0, 120.0); }`,
+    fragmentShader: 'varying vec4 vTom; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; p.x *= 1.35; p.y = p.y < 0.0 ? p.y * 0.95 : p.y * 1.35; float r = length(p), a = pow(max(0.0, 1.0 - r), 1.5) * vTom.a; if (a < 0.01) discard; gl_FragColor = vec4(mix(vTom.rgb, vec3(1.0), 0.22 * (1.0 - smoothstep(0.0, 0.5, r))), min(1.0, a * 1.5)); }'
+  }));
+  for (const o of [risco, fogo]) { o.frustumCulled = false; o.renderOrder = 3; grupo.add(o); }
+  const chamas = Array.from({ length: N_FOGO }, () => ({ t: 1, dur: 1, x: 0, y: 0, z: 0, k: 0, desvio: 0 })), base = new THREE.Vector3(), ponta = new THREE.Vector3();
+  let passado = [], sobra = 0, vez = 0, tempo = 0;
+  return { grupo, mover(dt, e, aVista, relogio) {
+    grupo.visible = e.ligado && aVista;
+    if (!grupo.visible) { passado = []; for (const c of chamas) c.t = 1; return; }
+    const g = lamina.children[0].geometry, pintar = paleta(e);
+    if (!g.boundingBox) g.computeBoundingBox();
+    lamina.updateWorldMatrix(true, false);
+    volta.copy(camera.matrixWorld).invert().multiply(lamina.matrixWorld);
+    base.set(0, g.boundingBox.max.y * 0.16, 0).applyMatrix4(volta); ponta.set(0, g.boundingBox.max.y * 0.97, 0).applyMatrix4(volta);
+    tempo += dt;
+
+    // Rastro: a faixa varrida pela lâmina nos últimos instantes. Parada, não aparece.
+    const DURA = 0.2, antes = passado[0];
+    if (!antes || dt) passado.unshift({ b: base.clone(), p: ponta.clone(), t: tempo, v: antes && dt ? antes.p.distanceTo(ponta) / dt : 0 });
+    while (passado.length > N || tempo - passado.at(-1).t > DURA) passado.pop();
+    risco.visible = e.risco && passado.length > 2;
+    if (risco.visible) {
+      passado.forEach((q, i) => {
+        const idade = (tempo - q.t) / DURA, forca = suave(25, 110, q.v) * Math.pow(1 - idade, 1.4);
+        pRisco.setXYZ(i * 2, q.p.x, q.p.y, q.p.z); pRisco.setXYZ(i * 2 + 1, q.b.x, q.b.y, q.b.z);
+        pintar(tinta, idade, relogio * 0.4);
+        tRisco.setXYZW(i * 2, tinta.r, tinta.g, tinta.b, forca * 0.85); tRisco.setXYZW(i * 2 + 1, tinta.r, tinta.g, tinta.b, forca * 0.12);
+      });
+      gRisco.setDrawRange(0, (passado.length - 1) * 6); pRisco.needsUpdate = tRisco.needsUpdate = true;
+    }
+
+    fogo.visible = e.fogo;
+    if (!e.fogo) return;
+    cima.set(0, 1, 0).applyQuaternion(giro.copy(camera.quaternion).invert());
+    for (sobra = Math.min(sobra + dt * 110, 12); sobra >= 1; sobra--) {
+      const c = chamas[vez++ % N_FOGO], k = Math.random();
+      c.t = 0; c.dur = 0.3 + Math.random() * 0.25; c.k = Math.random() * 0.35; c.desvio = (Math.random() - 0.5) * 3;
+      c.x = misturar(base.x, ponta.x, k); c.y = misturar(base.y, ponta.y, k); c.z = misturar(base.z, ponta.z, k);
+    }
+    fogo.material.uniforms.uAlt.value = tela.height;
+    chamas.forEach((c, i) => {
+      c.t += dt / c.dur;
+      const viva = c.t < 1, sobe = dt * 9;
+      c.x += cima.x * sobe + c.desvio * dt; c.y += cima.y * sobe; c.z += cima.z * sobe;
+      pFogo.setXYZ(i, c.x, c.y, c.z); mFogo.setX(i, viva ? 2.7 * (1 - c.t * 0.7) : 0);
+      pintar(tinta, c.t * 0.8 + c.k, relogio * 0.3); tFogo.setXYZW(i, tinta.r, tinta.g, tinta.b, viva ? 0.75 * Math.min(1, c.t * 6) * (1 - c.t) : 0);
+    });
+    pFogo.needsUpdate = tFogo.needsUpdate = mFogo.needsUpdate = true;
+  } };
+}
+
+/* Filtro de cor: parte vai na própria tela, parte é um véu por cima dela. */
+function filtroDeCor({ ligado, tipo, forca }) {
+  const f = forca / 100, n = v => v.toFixed(3);
+  return !ligado ? ['', ''] : {
+    vivo: [`saturate(${n(1 + 0.75 * f)}) contrast(${n(1 + 0.12 * f)})`, ''],
+    retro: [`sepia(${n(0.6 * f)}) saturate(${n(1 + 0.2 * f)}) contrast(${n(1 - 0.08 * f)}) brightness(${n(1 + 0.05 * f)})`, ''],
+    frio: [`saturate(${n(1 - 0.12 * f)}) contrast(${n(1 + 0.16 * f)})`, `rgb(40 120 255 / ${n(0.26 * f)})`],
+    quente: [`saturate(${n(1 + 0.12 * f)}) contrast(${n(1 + 0.16 * f)})`, `rgb(255 130 30 / ${n(0.24 * f)})`],
+    pb: [`grayscale(${n(f)}) contrast(${n(1 + 0.18 * f)})`, '']
+  }[tipo];
+}
+
+/* ==========================================================================
+   19. INTERFACE
    ========================================================================== */
 const $ = id => document.getElementById(id);
 const tela = $('tela');
@@ -3793,7 +4738,7 @@ const escapar = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const porcento = v => `${Math.round(v)}%`, graus = v => `${Math.round(v)}°`, unidades = v => `${Math.round(v)} u`;
 const comSinal = (v, unidade = '') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}${unidade}`;
 
-/* Cria controles a partir de uma lista: faixa, cor, chave, opções ou lista suspensa.
+/* Cria controles a partir de uma lista: faixa, cor, chave, texto, opções ou lista suspensa.
    `aoMudar(nome, valor, terminou)`; devolve uma função que mostra um conjunto de valores. */
 function montarCampos(caixa, lista, aoMudar) {
   const pintores = lista.map(c => {
@@ -3819,6 +4764,12 @@ function montarCampos(caixa, lista, aoMudar) {
       const entrada = e.querySelector('input');
       pintar = v => { entrada.checked = !!v; };
       entrada.addEventListener('change', () => aoMudar(c.nome, entrada.checked, true));
+    } else if (c.tipo === 'texto') {
+      e.className = 'campo texto'; e.innerHTML = `<span>${c.rotulo}</span><input id="${id}" type="text" maxlength="${c.max}" autocomplete="off" spellcheck="false">`;
+      const entrada = e.querySelector('input');
+      pintar = v => { if (entrada.value !== v) entrada.value = v; };
+      entrada.addEventListener('input', () => aoMudar(c.nome, entrada.value, false));
+      entrada.addEventListener('change', () => aoMudar(c.nome, entrada.value, true));
     } else if (c.tipo === 'lista') {
       e.innerHTML = `${c.rotulo}<select id="${id}">${Object.entries(c.opcoes).map(([v, r]) => `<option value="${v}">${r}</option>`).join('')}</select>`;
       const entrada = e.querySelector('select');
@@ -3976,7 +4927,7 @@ const interface_ = {
 
   mostrar(nome) {
     this.atual = nome;
-    for (const id of ['menu', 'pausa', 'fim', 'config', 'aparencia', 'ajusteFaca', 'ajustePersonagem', 'banido', 'editor', 'admin']) $(id).hidden = id !== nome;
+    for (const id of ['menu', 'pausa', 'fim', 'config', 'aparencia', 'ajusteFaca', 'ajustePersonagem', 'ajusteEfeitos', 'banido', 'editor', 'admin']) $(id).hidden = id !== nome;
     toque.mostrar();
     $('hud').hidden = nome === 'fim' || (jogo.estado !== 'jogando' && jogo.estado !== 'pausado');
   },
@@ -4024,7 +4975,65 @@ const interface_ = {
 };
 
 /* ==========================================================================
-   17. JOGO
+   20. EFEITOS NA TELA
+   Teclas, mira e medidores. O HUD do jogo e a prévia da aba Efeitos montam o
+   mesmo conjunto, cada um na própria caixa.
+   ========================================================================== */
+const MIRAS = {
+  cruz: '<path d="M-13 0H-4M4 0H13M0-13V-4M0 4V13"/>', ponto: '<path d="M0-3.4L3.4 0L0 3.4L-3.4 0z" fill="currentColor"/>', circulo: '<path d="M0-10A10 10 0 1 1 0 10A10 10 0 1 1 0-10z"/><path d="M-.6 0H.6"/>',
+  xis: '<path d="M-10-10L-3.4-3.4M10-10L3.4-3.4M-10 10L-3.4 3.4M10 10L3.4 3.4"/>', divisa: '<path d="M-9 8L0 0L9 8"/><path d="M-9 1L0-7L9 1"/>', nenhuma: ''
+};
+function criarMostradores(caixa) {
+  caixa.innerHTML = `<div class="q-teclas so-teclado" hidden><i data-k="viraE" class="q-seta">◄</i><i data-k="KeyW">W</i><i data-k="viraD" class="q-seta">►</i><i data-k="KeyA">A</i><i data-k="KeyS">S</i><i data-k="KeyD">D</i><i data-k="Space" class="q-espaco">Espaço</i></div>
+    <div class="q-medidores" hidden><canvas width="368" height="112"></canvas><p class="q-sincronia"></p><p class="q-fps"></p></div>
+    <svg class="q-mira" viewBox="-20 -20 40 40" hidden></svg>`;
+  const um = s => caixa.querySelector(s), teclas = um('.q-teclas'), med = um('.q-medidores'), mira = um('.q-mira'), grafico = um('canvas'), textos = { '.q-sincronia': '', '.q-fps': '' };
+  const botoes = [...teclas.querySelectorAll('i')], N = 150;
+  let historico = [], espera = 0, pulou = false, quadros = 0, tempoDosQuadros = 0, fps = 0, pulso = null;
+  const escrever = (s, t) => { if (textos[s] !== t) um(s).textContent = textos[s] = t; };
+  return {
+    ajustar(e) {
+      teclas.hidden = !e.teclas.ligado; teclas.classList.toggle('q-direita', e.teclas.lado === 'direita'); teclas.style.setProperty('--tam', e.teclas.tamanho / 100);
+      med.hidden = !e.medidores.ligado || !(e.medidores.grafico || e.medidores.sincronia || e.medidores.fps);
+      grafico.hidden = !e.medidores.grafico; um('.q-sincronia').hidden = !e.medidores.sincronia; um('.q-fps').hidden = !e.medidores.fps;
+      mira.toggleAttribute('hidden', !e.mira.ligado); mira.style.color = e.mira.cor1; mira.style.setProperty('--tam', e.mira.tamanho / 100);
+      const forma = MIRAS[e.mira.tipo];
+      mira.innerHTML = `<g class="q-sombra">${forma}</g><g>${forma}</g><circle class="q-pulso" r="17"/>`; pulso = mira.lastElementChild;
+    },
+    zerar() { historico = []; pulou = false; },
+    marcarPulo(e) {
+      pulou = true;
+      if (e.mira.ligado && e.mira.pulso && !poucoMovimento) pulso.animate([{ transform: 'scale(0.35)', opacity: 0.95 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+    },
+    /* `q`: { aperta(tecla), giro (rad/s), vel, sincronia (0 a 1 ou null), dt real do quadro } */
+    mover(dt, q, e) {
+      if (e.teclas.ligado) for (const b of botoes) { const k = b.dataset.k; b.classList.toggle('sim', k === 'viraE' ? q.giro > 0.12 : k === 'viraD' ? q.giro < -0.12 : !!q.aperta(k)); }
+      if (med.hidden) return;
+      quadros++; tempoDosQuadros += dt;
+      if (tempoDosQuadros > 0.5) { fps = Math.round(quadros / tempoDosQuadros); quadros = tempoDosQuadros = 0; }
+      escrever('.q-fps', `${fps || '—'} FPS`); escrever('.q-sincronia', `Sincronia ${q.sincronia === null ? '—' : porcento(q.sincronia * 100)}`);
+      if ((espera += dt) < 0.04) return;
+      espera %= 0.04;
+      historico.push([q.vel, pulou]); pulou = false;
+      if (historico.length > N) historico.shift();
+      if (e.medidores.grafico) this.desenhar(e.medidores.cor1);
+    },
+    desenhar(tinta) {
+      const c = grafico.getContext('2d'), w = grafico.width, h = grafico.height, teto = Math.max(500, ...historico.map(p => p[0])) * 1.08, x = i => w - (historico.length - 1 - i) * w / (N - 1), y = v => h - 3 - v / teto * (h - 8);
+      c.clearRect(0, 0, w, h);
+      if (historico.length < 2) return;
+      c.fillStyle = aparencia.texto; c.globalAlpha = 0.3;
+      historico.forEach(([, p], i) => { if (p) c.fillRect(x(i) - 1, 0, 2, h); });
+      c.fillRect(0, y(250), w, 1); // velocidade de quem só corre
+      c.beginPath(); historico.forEach(([v], i) => i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v)));
+      c.globalAlpha = 1; c.strokeStyle = tinta; c.lineWidth = 5; c.lineJoin = 'round'; c.stroke();
+      c.lineTo(w, h); c.lineTo(x(0), h); c.closePath(); c.globalAlpha = 0.2; c.fillStyle = tinta; c.fill(); c.globalAlpha = 1;
+    }
+  };
+}
+
+/* ==========================================================================
+   21. JOGO
    ========================================================================== */
 const fases = [...FASES, ...dados.fases].map(montarFase); // as três do jogo e, depois delas, as criadas no editor
 const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4069,11 +5078,16 @@ cena.add(sombra);
 const canivete = criarCanivete(renderer);
 canivete.personalizar(dados.faca);
 
-/* --- céu: o do admin (para todos ou só para ele) vence o da fase --- */
+/* --- céu: o do admin (para todos ou só para ele) vence o da aba Efeitos, que vence o da fase --- */
 const ceu = {
   detodos: null,                         // recebido de quem administra, na versão online
   nuvens: 0.5, espera: 0, ultimo: '',
-  atual() { return this.detodos || dados.ambiente || copiarAmbiente(jogo.fase.def.ceu); },
+  atual() {
+    if (this.detodos || dados.ambiente) return this.detodos || dados.ambiente;
+    const { ceu: c, neblina: n } = dados.efeitos, editando = jogo.estado === 'editor', a = copiarAmbiente(c.ligado && !editando ? c.tipo : jogo.fase.def.ceu);
+    if (n.ligado && !editando) a.neblina = n.quantidade;
+    return a;
+  },
   aplicar() {
     const atual = this.atual(), marca = JSON.stringify(atual);
     if (marca === this.ultimo) { this.contarNuvens(); return; }
@@ -4205,6 +5219,7 @@ function reiniciar() {
   interface_.texto('hRecorde', recorde ? formatarTempo(recorde.ms) : '—');
   mostrarProgresso();
   renascer();
+  efeitos.recomecou();
   canivete.tocar('sacar');
 }
 
@@ -4217,6 +5232,7 @@ function renascer() {
   Object.assign(jogo.anterior, jogo.jogador.pos);
   jogo.velUltimoPulo = null; jogo.plataforma = p; visao.degrau = 0;
   terceira.danca.parar();
+  efeitos.renasceu();
   interface_.dica(p.dica);
 }
 
@@ -4251,6 +5267,7 @@ function concluir() {
   if (novo) { dados.recordes[id] = { ms, parciais: jogo.parciais.slice(), ...(jogo.fase.def.propria && { pista: assinar(jogo.fase.def) }) }; salvarDados(); }
   som.soprarVento(0); som.vitoria(novo);
   canivete.manobra();
+  efeitos.comemorar(novo ? 'recorde' : 'fim', 90);
 
   $('fRecorde').hidden = !novo;
   $('fTempo').textContent = formatarTempo(ms);
@@ -4300,6 +5317,7 @@ function passo(yaw) {
   entrada.puloRetido = valendo && segurando && !comando.pular;
   if (valendo && (comando.frente || comando.lado || comando.pular)) jogo.cronometro = true;
 
+  const velAntes = velHorizontal(j);
   simularTick(jogo.fase.plataformas, j, comando);
 
   if (j.degrau) visao.degrau += j.degrau;
@@ -4309,6 +5327,7 @@ function passo(yaw) {
   if (jogo.cronometro) jogo.ticks++;
   const vel = velHorizontal(j);
   jogo.velMax = Math.max(jogo.velMax, vel);
+  efeitos.passou(j, velAntes, vel);
 
   if (j.pulou) {
     entrada.bufferPulo = 0;
@@ -4330,6 +5349,7 @@ function passo(yaw) {
   if (j.pos.y < jogo.plataforma.alturaQueda) {
     som.queda();
     interface_.animar('clarao');
+    efeitos.falar('queda');
     if (!jogo.caiuAntes) { jogo.caiuAntes = true; interface_.avisar('De volta ao checkpoint. O tempo continua!', true); }
     renascer();
   }
@@ -4368,12 +5388,13 @@ function alcancarCheckpoint(i) {
   const ms = msDeTicks(jogo.ticks), melhor = recordeDe(jogo.fase.def)?.parciais[i];
   jogo.parciais[i] = ms;
   som.checkpoint();
+  efeitos.comemorar('check', 50);
   interface_.avisar(`Checkpoint ${i}${Number.isFinite(melhor) ? `  ${formatarDiferenca(ms - melhor)}` : ''}`);
   mostrarProgresso();
 }
 
 /* --- entrada --- */
-const TECLAS_DO_JOGO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyF', 'KeyP', 'KeyV', 'KeyC', 'Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab']);
+const TECLAS_DO_JOGO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyF', 'KeyP', 'KeyV', 'KeyC', 'KeyZ', 'Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab']);
 /* Ao sair do jogo, lembra o que ainda está apertado: quem cruza a chegada segurando
    espaço não pode acionar sem querer o botão que acabou de aparecer. */
 function soltarTudo() {
@@ -4396,6 +5417,7 @@ const ehTeclaDoAdmin = e => !e.ctrlKey && !e.altKey && (e.key === ',' || e.key =
 addEventListener('keydown', e => {
   if ((e.metaKey && jogo.estado !== 'editor') || digitando(e) || $('codigo').open) return;
   if (e.code === 'F3' && jogo.estado !== 'editor') { e.preventDefault(); if (!e.repeat) terceira.alternar(); return; } // no navegador, F3 abriria a busca
+  if (e.code === 'KeyM' && !e.ctrlKey && !e.altKey && jogo.estado !== 'editor' && jogo.estado !== 'fim') { e.preventDefault(); if (!e.repeat) efeitos.tecla(); return; }
   if (ehTeclaDoAdmin(e)) { e.preventDefault(); if (!e.repeat) admin.tecla(); return; }
   if (jogo.estado === 'jogando') {
     if (TECLAS_DO_JOGO.has(e.code)) e.preventDefault();
@@ -4416,6 +5438,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'aparencia') aparencia.voltar();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajusteFaca') oficina.voltar();
   else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajustePersonagem') camarim.voltar();
+  else if (e.code === 'Escape' && performance.now() - jogo.pausadoEm > 300 && interface_.atual === 'ajusteEfeitos') efeitos.voltar();
   else if (jogo.estado === 'fim' && !$('fim').hidden && e.code === 'KeyT') { reiniciar(); entrarEmJogo(); }
 });
 addEventListener('keyup', e => {
@@ -4425,6 +5448,7 @@ addEventListener('keyup', e => {
 addEventListener('wheel', e => {
   if (jogo.estado !== 'jogando') return;
   e.preventDefault();
+  if (visao.mirando) { visao.zoomAlvo = limitar(visao.zoomAlvo * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 1.5, 10); return; } // com Z apertado, a roda ajusta o zoom
   if (e.deltaY) entrada.bufferPulo = FISICA.BUFFER_PULO;
 }, { passive: false });
 addEventListener('mousemove', e => {
@@ -4480,13 +5504,14 @@ ao('fDeNovo', () => { reiniciar(); entrarEmJogo(); });
 ao('fMenu', irAoMenu);
 
 /* --- laço principal --- */
-const visao = { degrau: 0, chute: 0, tempoMenu: 0 };
+const visao = { degrau: 0, chute: 0, tempoMenu: 0, mirando: false, zoom: 1, zoomAlvo: 1 };
 const movimento = { giroX: 0, giroY: 0, vel: 0, velY: 0, lado: 0, noChao: false, impacto: 0 };
 const vCam = new THREE.Vector3(), vAlvo = new THREE.Vector3();
 let ultimo = performance.now();
 
 /* Campo de visão no padrão Source: medido na horizontal de uma tela 4:3. */
 const fovVertical = h => 2 * Math.atan(Math.tan(h * PI / 360) * 0.75) * 180 / PI;
+const PROPORCOES = { '4:3': 4 / 3, '5:4': 5 / 4, '1:1': 1 }; // tela esticada
 /* Com o celular em pé, abre na vertical até a largura mostrar um mínimo da pista. */
 const fovNaTela = h => {
   const v = fovVertical(h);
@@ -4494,7 +5519,7 @@ const fovNaTela = h => {
 };
 
 function aplicarMouse(dt) {
-  const rad = dados.config.sensibilidade * FISICA.GRAUS_POR_CONTAGEM * PI / 180, tem = c => entrada.teclas.has(c);
+  const rad = dados.config.sensibilidade * FISICA.GRAUS_POR_CONTAGEM * PI / 180 / visao.zoom, tem = c => entrada.teclas.has(c);
   const setas = (tem('ArrowLeft') - tem('ArrowRight')) * 2.6 * dt;
   const giroX = -entrada.dx * rad + setas, giroY = -entrada.dy * rad;
   entrada.dx = entrada.dy = 0;
@@ -4572,6 +5597,12 @@ function quadro(agora) {
   ultimo = agora;
   const { estado, jogador: j } = jogo, noEditor = estado === 'editor', noMenu = estado === 'menu' || noEditor;
 
+  const { zoom, esticada } = dados.efeitos, real = innerWidth / Math.max(1, innerHeight), aspecto = esticada.ligado && !noMenu && real > 1 ? Math.min(real, PROPORCOES[esticada.proporcao]) : real;
+  visao.mirando = zoom.ligado && estado === 'jogando' && entrada.teclas.has('KeyZ');
+  if (!visao.mirando) visao.zoomAlvo = zoom.forca;
+  visao.zoom += ((visao.mirando ? visao.zoomAlvo : 1) - visao.zoom) * (1 - Math.exp(-dt * 14));
+  if (!visao.mirando && visao.zoom < 1.002) visao.zoom = 1;
+
   movimento.impacto = 0; movimento.giroX = movimento.giroY = 0;
   if (estado === 'jogando' && !jogo.esperandoMouse) { aplicarMouse(dt); simular(dt); resolucao.medir(dt); }
   else if (estado === 'fim') { jogo.ritmo = Math.max(0, jogo.ritmo - dt * 1.3); if (jogo.ritmo) simular(dt); }
@@ -4582,8 +5613,10 @@ function quadro(agora) {
 
   // Campo de visão abre até 15° conforme a velocidade.
   visao.chute += ((poucoMovimento ? 0 : corre * 15) - visao.chute) * (1 - Math.exp(-dt * 5));
-  const fov = fovNaTela(noMenu ? 84 : dados.config.fov + visao.chute);
-  if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  const virou = Math.abs(camera.aspect - aspecto) > 1e-4;
+  camera.aspect = aspecto;
+  const fov = 2 * Math.atan(Math.tan(fovNaTela(noMenu ? 84 : dados.config.fov + visao.chute) * PI / 360) / visao.zoom) * 180 / PI;
+  if (virou || Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   camera.updateMatrixWorld();
 
   if (estado === 'jogando') som.soprarVento(vel);
@@ -4609,11 +5642,13 @@ function quadro(agora) {
     interface_.texto('hPulos', String(jogo.pulos));
   }
   Object.assign(movimento, { vel, velY: j.vel.y, lado: comando.lado, noChao: !!j.chao });
+  efeitos.mover(dt, noMenu);
   canivete.atualizar(estado === 'pausado' && !oficina.aberta() && !camarim.aberto() ? 0 : dt, camera.quaternion, camera.aspect, movimento);
+  efeitos.moverFaca(dt);
 
   rede.contar();
   if (!camarim.aberto()) camarim.danca.parar();
-  if (oficina.aberta()) oficina.desenharPrevia(); else if (camarim.aberto()) camarim.desenhar(dt);
+  if (oficina.aberta()) oficina.desenharPrevia(); else if (camarim.aberto()) camarim.desenhar(dt); else if (efeitos.aberto()) efeitos.desenharPrevia(dt);
   terceira.empunhar();
   renderer.clear();
   renderer.render(cena, camera);
@@ -4624,7 +5659,7 @@ function quadro(agora) {
 
 
 /* ==========================================================================
-   18. TOQUE
+   22. TOQUE
    Celular e tablet: o polegar esquerdo anda, o direito olha. O botão de pular
    também gira a câmera quando o dedo desliza, então um polegar só faz o bhop.
    ========================================================================== */
@@ -4762,7 +5797,7 @@ const toque = {
 };
 
 /* ==========================================================================
-   19. ABA FACA
+   23. ABA FACA
    ========================================================================== */
 const oficina = {
   camera: new THREE.PerspectiveCamera(74, 16 / 9, 4, 42000),
@@ -4957,7 +5992,7 @@ const oficina = {
     raiz.visible = false;
     const p = desenharNoCanto($('kPrevia'), w, h, () => {
       renderer.render(cena, c); renderer.clearDepth();
-      canivete.comoNoJogo(c.quaternion, 16 / 9, () => renderer.render(canivete.cena, canivete.camera));
+      efeitos.semBrilhoNaFaca(() => canivete.comoNoJogo(c.quaternion, 16 / 9, () => renderer.render(canivete.cena, canivete.camera)));
     });
     raiz.visible = visivel;
     p.fillStyle = aparencia.texto; p.fillRect(w / 2 - 2, h / 2 - 2, 4, 4);
@@ -4965,7 +6000,7 @@ const oficina = {
 };
 
 /* ==========================================================================
-   20. TERCEIRA PESSOA (F3)
+   24. TERCEIRA PESSOA (F3)
    Só muda de onde se vê: a física, a mira e os recordes são os mesmos.
    ========================================================================== */
 /* Até que fração do caminho de `a` a `b` uma esfera anda sem encostar em uma plataforma. */
@@ -5001,7 +6036,7 @@ const terceira = {
     this.vestir();
   },
   /* As malhas só são refeitas quando alguém vai vê-las. */
-  vestir() { if (this.ligada()) this.boneco.vestir(dados.personagem); },
+  vestir() { if (this.ligada()) { efeitos.fx.limpar(); this.boneco.vestir(dados.personagem); } },
 
   definir(ligada, anunciar = false) {
     dados.config.terceira = ligada; salvarDados();
@@ -5035,20 +6070,22 @@ const terceira = {
 
   /* Recebe a câmera já nos olhos do jogador; se for o caso, recua até atrás dele. */
   acompanhar(dt) {
-    const { raiz } = this.boneco, { danca } = this, b = this.olhos.copy(camera.position), sempre = dados.config.terceira, pausado = jogo.estado === 'pausado';
+    const { raiz } = this.boneco, { danca } = this, b = this.olhos.copy(camera.position), ligada = this.ligada() && (!visao.mirando || !!danca.nome), sempre = dados.config.terceira && ligada, pausado = jogo.estado === 'pausado';
     if (danca.nome && this.parado && (comando.frente || comando.lado || !jogo.jogador.chao)) danca.parar();
     if (!pausado) danca.avancar(dt);
     const posando = !!danca.nome && this.parado;
-    if (!this.ligada() && (poucoMovimento || this.recuo < 6)) { raiz.visible = this.virando = false; this.recuo = this.foco = 0; this.corpo = olhar.yaw; return; }
+    // Com o zoom apertado, a câmera volta aos olhos: o corpo taparia o que se quer ver.
+    if (!ligada && (poucoMovimento || this.recuo < 6)) { raiz.visible = this.virando = false; this.recuo = this.foco = 0; this.corpo = olhar.yaw; return; }
     const j = jogo.jogador, blocos = jogo.fase.plataformas, { pivo, destino } = this;
     const pes = b.y - FISICA.OLHOS, dist = dados.config.distancia, cp = Math.cos(olhar.pitch);
-    const folga = dados.personagem.acessorios.includes('chifresFogo') ? 13 : 0; // a câmera olha por cima da chama
+    const folga = dados.personagem.acessorios.includes('chifresFogo') ? 13 : 0, // a câmera olha por cima da chama
+      porCima = Math.max(folga, efeitos.folga());
     this.foco += (posando - this.foco) * (sempre ? 1 - Math.exp(-dt * 7) : posando);
-    pivo.set(b.x, pes + misturar(this.ALTURA + folga, this.centro, this.foco), b.z);
+    pivo.set(b.x, pes + misturar(this.ALTURA + porCima, this.centro, this.foco), b.z);
     pivo.y = misturar(b.y, pivo.y, caminhoLivre(blocos, b, pivo, this.RAIO));
     destino.set(pivo.x + Math.sin(olhar.yaw) * cp * dist, pivo.y - Math.sin(olhar.pitch) * dist, pivo.z + Math.cos(olhar.yaw) * cp * dist);
     const cabe = dist * caminhoLivre(blocos, pivo, destino, this.RAIO);
-    if (!this.ligada()) this.recuo = Math.min(cabe, this.recuo * Math.exp(-dt * 18)); // acabou o emote: volta para os olhos
+    if (!ligada) this.recuo = Math.min(cabe, this.recuo * Math.exp(-dt * 18)); // acabou o emote: volta para os olhos
     else this.recuo = poucoMovimento || cabe < this.recuo ? cabe : this.recuo + (cabe - this.recuo) * (1 - Math.exp(-dt * 9)); // encosta na hora, afasta com calma
     camera.position.lerpVectors(pivo, destino, this.recuo / dist);
     if (!sempre) camera.position.lerp(b, 1 - suave(0, 70, this.recuo));
@@ -5077,13 +6114,13 @@ const terceira = {
 };
 
 /* ==========================================================================
-   21. ABA PERSONAGEM
+   25. ABA PERSONAGEM
    Tem um cenário próprio e pequeno: um pedestal sob o céu da vez. A prévia e as
    miniaturas dos itens são o próprio boneco, desenhado no canto da tela.
    ========================================================================== */
 const camarim = {
   cena: new THREE.Scene(), camera: new THREE.PerspectiveCamera(28, 1, 4, 4000),
-  boneco: criarBoneco(), faca: canivete.criarCopia(),
+  boneco: criarBoneco(), faca: canivete.criarCopia(), mascote: criarMascote(),
   danca: criarDancarino(() => camarim.mostrarEmote()), giroAlvo: null,
   giro: 0.55, alto: 0.1, soltoEm: 0, dedo: null, quadro: null, fila: null,
   repouso: { vel: 0, velY: 0, noChao: true, desvio: 0, giro: 0, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita' },
@@ -5093,12 +6130,17 @@ const camarim = {
     cena.fog = new THREE.Fog('#ffffff', 1, 2);
     sol.position.set(-0.5, 0.8, -0.6); // à frente do personagem
     tora(pedestal, sorteador(4), [[0, 40, 40], [-5, 42, 42], [-9, 38, 38], [-46, 15, 15]], [cor(CORES.borda), cor('#c98a55'), cor('#97473a')], 0.55);
-    cena.add(sol, new THREE.HemisphereLight('#ffe9dc', '#5d7f8a', 0.72), criarCeu(), pedestal.criar(MATERIAL_MUNDO), this.boneco.raiz);
+    cena.add(sol, new THREE.HemisphereLight('#ffe9dc', '#5d7f8a', 0.72), criarCeu(), pedestal.criar(MATERIAL_MUNDO), this.boneco.raiz, this.mascote.raiz);
     this.ceu = cena.children[2]; this.pedestal = cena.children[3];
 
     const mudar = (nome, valor, terminou) => {
       const p = dados.personagem;
       if (nome === 'asas' && valor !== 'nenhuma' && valor !== p.asas) Object.assign(p, comAsas(valor)); // cada asa chega com as cores dela
+      if (nome === 'chapeu' && valor !== 'nenhum' && valor !== p.chapeu) Object.assign(p, comChapeu(valor));
+      if (nome === 'mascote' && valor !== 'nenhum' && valor !== p.mascote) Object.assign(p, comMascote(valor));
+      // Chapéu e elmo disputam o alto da cabeça: o último escolhido fica. O cone flutua e combina com todos.
+      if (nome === 'chapeu' && valor !== 'nenhum' && valor !== 'cone') { p.elmo = 'nenhum'; p.acessorios = semFogo(p.acessorios); }
+      if (chapeuFirme(p) && ((nome === 'elmo' && valor !== 'nenhum') || (nome === 'acessorios' && valor.includes('chifresFogo')))) p.chapeu = 'nenhum';
       if (nome in CORES_DO_ELMO) Object.assign(p, coresDoElmo(p), { elmo: 'seu' }); // mexer em um elmo pronto parte das cores dele
       if (nome === 'acessorios') { // um par de chifres tira o outro
         const lista = valor.split(' '), tinha = p.acessorios.split(' ').includes('chifresFogo');
@@ -5112,9 +6154,10 @@ const camarim = {
     const detalhes = { cabeca: 'Sem cabeça, o elmo flutua no lugar dela.', pernaD: 'Trocar a perna só muda a aparência. A altura e a colisão são as mesmas.' };
     this.camposDoCorpo = montarCampos($('bCorpo'), Object.entries(PARTES_DO_CORPO).map(([nome, rotulo]) => itens(nome, rotulo, detalhes[nome])), mudar);
     this.camposDeAsa = montarCampos($('bItens'), [
-      itens('elmo', 'Elmos alados', 'Escolha um pronto ou mude as cores logo abaixo.'), itens('asas', 'Asas'),
+      itens('elmo', 'Elmos alados', 'Escolha um pronto ou mude as cores logo abaixo.'), itens('chapeu', 'Chapéus', 'O cone de luz combina com tudo. Os outros tiram o elmo.'), itens('asas', 'Asas'),
       { tipo: 'faixa', nome: 'asaTam', rotulo: 'Tamanho das asas', min: LIMITES_PERSONAGEM.asaTam[0], max: LIMITES_PERSONAGEM.asaTam[1], passo: 5, mostra: porcento },
-      { tipo: 'opcoes', nome: 'acessorios', rotulo: 'Outros acessórios', detalhe: 'Combine quantos quiser. Toque de novo para tirar.', opcoes: ACESSORIOS, figuras: true, varias: true }
+      { tipo: 'opcoes', nome: 'acessorios', rotulo: 'Outros acessórios', detalhe: 'Combine quantos quiser. Toque de novo para tirar.', opcoes: ACESSORIOS, figuras: true, varias: true },
+      itens('mascote', 'Mascote', 'Flutua ao seu lado durante a corrida, em primeira ou terceira pessoa.')
     ], mudar);
     // Seletores de cor logo abaixo do item a que pertencem.
     const coresSob = (campo, id, titulo, cores) => {
@@ -5124,15 +6167,20 @@ const camarim = {
       return [e, montarCampos($(id), Object.entries(cores).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar)];
     };
     const [coresElmo, pintarElmo] = coresSob('elmo', 'bElmoCores', 'Cores do elmo', CORES_DO_ELMO), [coresChifre, pintarChifre] = coresSob('acessorios', 'bChifreCores', 'Cores dos chifres de fogo', CORES_DO_CHIFRE);
-    Object.assign(this, { coresElmo, coresChifre });
-    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, pintarElmo, pintarChifre, montarCampos($('bRosto'), [
+    const [coresChapeu, pintarChapeu] = coresSob('chapeu', 'bChapeuCores', 'Cores do chapéu', { chapeu1: 'Chapéu', chapeu2: 'Detalhe' }), [coresMascote, pintarMascote] = coresSob('mascote', 'bMascoteCores', 'Cores do mascote', { mascote1: 'Corpo', mascote2: 'Detalhe' });
+    const [coresCapa, pintarCapa] = coresSob('acessorios', 'bCapaCores', 'Cores da capa', { tecido: 'Capa', tecido2: 'Estampa' }), estampa = document.createElement('div'), fala = document.createElement('div');
+    estampa.id = 'bEstampa'; fala.id = 'bFala'; coresCapa.prepend(estampa); coresMascote.append(fala);
+    const pintarEstampa = montarCampos(estampa, [{ tipo: 'opcoes', nome: 'capaEstampa', rotulo: 'Estampa da capa', opcoes: o.capaEstampa }], mudar);
+    const pintarFala = montarCampos(fala, [{ tipo: 'opcoes', nome: 'mascoteFala', rotulo: 'Durante a corrida', opcoes: o.mascoteFala }], mudar);
+    Object.assign(this, { coresElmo, coresChifre, coresChapeu, coresMascote, coresCapa });
+    this.pintores = [this.camposDeCor, this.camposDoCorpo, this.camposDeAsa, pintarElmo, pintarChifre, pintarChapeu, pintarMascote, pintarCapa, pintarEstampa, pintarFala, montarCampos($('bRosto'), [
       { tipo: 'opcoes', nome: 'rosto', rotulo: 'Rosto', opcoes: o.rosto }, { tipo: 'opcoes', nome: 'penteado', rotulo: 'Cabelo', opcoes: o.penteado }
     ], mudar)];
     this.camposDaCamera = montarCampos($('bCamera'), [{ tipo: 'chave', nome: 'terceira', rotulo: 'Jogar em terceira pessoa', detalhe: '<span class="so-teclado">Ou aperte F3 a qualquer momento</span><span class="so-toque">Ou toque no botão da câmera durante o jogo</span>' }], (_, v) => terceira.definir(v));
     $('bConjuntos').innerHTML = CONJUNTOS.map(([nome], i) => `<button type="button" data-i="${i}"><canvas data-item="conjunto/${i}" width="120" height="132"></canvas><span>${nome}</span></button>`).join('');
     $('bConjuntos').addEventListener('click', e => {
       const b = e.target.closest('button');
-      if (b) { som.clique(); dados.personagem = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] }; this.aplicar(true); }
+      if (b) { som.clique(); dados.personagem = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1], ...this.soMascote() }; this.aplicar(true); }
     });
     $('bEmotes').innerHTML = Object.entries(EMOTES).map(([nome, e]) => `<button type="button" class="menor" data-emote="${nome}" aria-pressed="false">${e.nome}<kbd class="so-teclado">${e.tecla}</kbd></button>`).join('');
     $('bEmotes').addEventListener('click', e => {
@@ -5149,6 +6197,8 @@ const camarim = {
     this.aplicar();
   },
 
+  /* O mascote não faz parte da roupa: trocar de conjunto ou sortear não o manda embora. */
+  soMascote: () => Object.fromEntries(Object.entries(dados.personagem).filter(([c]) => c.startsWith('mascote'))),
   mostrarEmote() { $('bEmotes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.emote === this.danca.nome)); },
   mostrarCamera() { this.camposDaCamera({ terceira: dados.config.terceira }); },
 
@@ -5157,20 +6207,23 @@ const camarim = {
     this.pintores.forEach(pintar => pintar({ ...p, ...coresDoElmo(p) }));
     this.coresElmo.hidden = p.elmo === 'nenhum';
     this.camposDeAsa.linha('asaTam').hidden = p.asas === 'nenhuma';
+    this.coresChapeu.hidden = p.chapeu === 'nenhum'; this.coresMascote.hidden = p.mascote === 'nenhum'; this.coresCapa.hidden = !p.acessorios.split(' ').includes('capa');
+    $('bCapaCores-tecido2').closest('label').hidden = p.capaEstampa === 'lisa';
     $('bSemRosto').hidden = comRosto;
     // Só as cores que aparecem no personagem de agora.
     const tem = (...a) => a.some(x => p.acessorios.split(' ').includes(x)), pernas = [p.pernaD, p.pernaE], bracos = [p.bracoD, p.bracoE], deOsso = p.cabeca === 'caveira' || p.tronco === 'osso' || pernas.includes('espectral'), curta = pernas.includes('curta');
     const usada = {
       pele: comRosto || bracos.includes('normal') || pernas.includes('normal'), cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
       calca: p.tronco === 'normal' || pernas.includes('normal') || pernas.includes('espectral'), tenis: pernas.includes('normal') || bracos.includes('normal') || p.rosto === 'oculos',
-      osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol'),
+      osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol'), tecido2: tem('capa') && p.capaEstampa !== 'lisa',
+      chapeu1: p.chapeu !== 'nenhum', chapeu2: p.chapeu !== 'nenhum', mascote1: p.mascote !== 'nenhum', mascote2: p.mascote !== 'nenhum',
       ...Object.fromEntries(Object.keys(CORES_DO_ELMO).map(c => [c, p.elmo !== 'nenhum'])), ...Object.fromEntries(Object.keys(CORES_DO_CHIFRE).map(c => [c, tem('chifresFogo')]))
     };
     this.coresChifre.hidden = !tem('chifresFogo');
     for (const nome in usada) this.camposDeCor.linha(nome).hidden = !usada[nome];
     $('bConjuntos').querySelectorAll('button').forEach(b => {
       const c = { ...PERSONAGEM_PADRAO, ...CONJUNTOS[b.dataset.i][1] };
-      b.setAttribute('aria-pressed', Object.keys(c).every(k => c[k] === p[k]));
+      b.setAttribute('aria-pressed', Object.keys(c).every(k => k.startsWith('mascote') || c[k] === p[k]));
     });
     if (this.aberto()) this.boneco.vestir(p);
     terceira.vestir();
@@ -5185,11 +6238,13 @@ const camarim = {
     const um = lista => lista[Math.floor(Math.random() * lista.length)], p = { ...PERSONAGEM_PADRAO };
     for (const nome in OPCOES_PERSONAGEM) p[nome] = nome in PARTES_DO_CORPO && Math.random() < 0.6 ? 'normal' : um(Object.keys(OPCOES_PERSONAGEM[nome]));
     if (p.tronco === 'sem') p.tronco = 'normal';
-    p.acessorios = juntarAcessorios(Object.keys(ACESSORIOS).filter(() => Math.random() < 0.25));
+    Object.assign(p, p.chapeu !== 'nenhum' && comChapeu(p.chapeu), this.soMascote());
+    if (chapeuFirme(p)) p.elmo = 'nenhum';
+    p.acessorios = juntarAcessorios(Object.keys(ACESSORIOS).filter(a => Math.random() < 0.25 && !(a === 'chifresFogo' && chapeuFirme(p))));
     if (p.asas !== 'nenhuma') Object.assign(p, comAsas(p.asas));
     p.pele = um(['#f2c9a5', '#d99a6c', '#b87545', '#8a5232', '#5e3521']);
     p.cabelo = um(['#3a2430', '#1d1a22', '#7a4a2a', '#e0a84a', '#ff7fc2', '#35e3c8', '#efe8dc']);
-    for (const nome of ['camisa', 'calca', 'tenis', 'tecido']) p[nome] = um(['#ff7250', '#1f5563', '#fff3dc', '#2b2a35', '#ffb347', '#5d9c4e', '#7d1f22', '#4a4f8f', '#c48bff']);
+    for (const nome of ['camisa', 'calca', 'tenis', 'tecido', 'tecido2']) p[nome] = um(['#ff7250', '#1f5563', '#fff3dc', '#2b2a35', '#ffb347', '#5d9c4e', '#7d1f22', '#4a4f8f', '#c48bff']);
     for (const c in CORES_DO_ELMO) p[c] = um(Object.values(ELMOS))[Object.keys(CORES_DO_ELMO).indexOf(c)];
     p.chifreFogo = um(['#4ff3f0', '#ff7a2e', '#c04bff', '#7dff6a', '#ff4f8b', '#ffd84a']); p.chifreBase = um(['#2e2f33', '#3a1518', '#e4dcc4', '#1d3a2c']); p.chifrePonta = um(['#2466b5', '#b8322a', '#7a4fd0', '#3f8a4f', '#e8b440']);
     p.brilho = um(['#35e3c8', '#4fd2ff', '#ff8a3c', '#c04bff', '#7dff6a']);
@@ -5261,9 +6316,10 @@ const camarim = {
     else if (!emote && !poucoMovimento && !this.dedo && performance.now() - this.soltoEm > 2500) this.giro += dt * 0.5;
     this.boneco.vestir(p);
     this.boneco.animar(dt, { ...this.repouso, comFaca: dados.faca.mostrar && !emote, mao: dados.faca.lado, emote: emote ? danca : null });
+    this.mascote.mover(dt, { x: 0, y: emote ? 6 : -14, z: 0, yaw: 0, vel: 0, vivo: true, primeira: false, lado: 1, perto: 0.5 }, p);
     this.boneco.segurar(this.faca.raiz, dados.faca.lado); this.faca.raiz.visible = dados.faca.mostrar && !emote; this.faca.acompanhar();
     // Abre o quadro para caberem as asas e o elmo, sem tranco ao trocar de item.
-    const comAlto = /chifres|aureola/.test(p.acessorios), topo = Math.max(/chifresFogo/.test(p.acessorios) ? 99 : p.elmo === 'nenhum' ? comAlto ? 86 : 78 : 92, 47 + 36 * asa), alvo = { y: emote ? emote.y : (topo - 10) / 2, h: Math.max((topo + 14) / 2, emote ? emote.h : 0), w: Math.max(26, 47 * asa, emote ? emote.w : 0) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
+    const topo = Math.max(topoDoPersonagem(p), 47 + 36 * asa), alvo = { y: emote ? emote.y : (topo - 10) / 2, h: Math.max((topo + 14) / 2, emote ? emote.h : 0), w: Math.max(26, 47 * asa, emote ? emote.w : 0, p.mascote !== 'nenhum' ? 42 + 15 * asa : 0) }, k = this.quadro && !poucoMovimento ? 1 - Math.exp(-dt * 8) : 1;
     this.quadro ??= { ...alvo };
     for (const n in alvo) this.quadro[n] += (alvo[n] - this.quadro[n]) * k;
     this.enquadrar(this.giro, this.alto, this.quadro.y, this.quadro.h, this.quadro.w, larg / alt);
@@ -5276,15 +6332,18 @@ const camarim = {
   fotografar(destino) {
     const [tipo, qual] = destino.dataset.item.split('/'), { boneco } = this, manequim = this.manequim ??= criarBoneco();
     const base = { ...PERSONAGEM_PADRAO, camisa: '#2b7485', cabelo: '#4a3340' };
-    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, ...(qual === 'seu' && coresDoElmo({ ...dados.personagem, elmo: 'seu' })), [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)) };
+    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, ...(qual === 'seu' && coresDoElmo({ ...dados.personagem, elmo: 'seu' })), [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)), ...(tipo === 'chapeu' && qual !== 'nenhum' && comChapeu(qual)), ...(tipo === 'mascote' && qual !== 'nenhum' && comMascote(qual)) };
+    const bicho = tipo === 'mascote' && qual !== 'nenhum', modelo = bicho ? this.bicho ??= criarMascote() : manequim;
     const lado = tipo.endsWith('D') ? 1 : tipo.endsWith('E') ? -1 : 0;
     const [giro, alto, y, h, w] = {
+      chapeu: [0.5, 0.12, qual === 'mago' ? 78 : 73, qual === 'mago' ? 24 : 20, 24], mascote: bicho ? [0.5, 0.1, 0, 14, 16] : [0.4, 0.08, 62, 22, 24],
       conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.95, 0.1, 73, 19, 21], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], tronco: [0.4, 0.05, 45, 17, 20],
       braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.35, 0.03, 17.5, 18.5, 18], acessorios: qual === 'chifresFogo' ? [0.35, 0.06, 78, 25, 25] : qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
     }[tipo.replace(/[DE]$/, '')];
-    manequim.vestir(p);
-    for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
-    this.cena.remove(boneco.raiz); this.cena.add(manequim.raiz);
+    modelo.vestir(p);
+    if (bicho) modelo.raiz.visible = true; else for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
+    const comigo = this.mascote.raiz.visible;
+    this.mascote.raiz.visible = false; this.cena.remove(boneco.raiz); this.cena.add(modelo.raiz);
     this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto';
     renderer.setClearColor(tipo.startsWith('perna') ? aparencia.fichaClara : aparencia.ficha); // fundo claro: os ossos da perna são escuros
     this.enquadrar(giro, alto, y, h, w, destino.width / destino.height, tipo.startsWith('braco') ? lado * 11 : tipo.startsWith('perna') ? lado * 3 : 0);
@@ -5292,13 +6351,13 @@ const camarim = {
     desenharNoCanto(destino, Math.round(destino.width * k), Math.round(destino.height * k), () => renderer.render(this.cena, this.camera));
     renderer.setClearColor('#000000');
     this.ceu.visible = this.pedestal.visible = true;
-    this.cena.remove(manequim.raiz); this.cena.add(boneco.raiz);
+    this.cena.remove(modelo.raiz); this.cena.add(boneco.raiz); this.mascote.raiz.visible = comigo;
     if (!this.fila.length) { manequim.descartar(); this.manequim = null; }
   }
 };
 
 /* ==========================================================================
-   22. EDITOR DE FASES
+   26. EDITOR DE FASES
    Edita a mesma lista de passos das fases do jogo. Tudo fica salvo a cada
    mudança; Desfazer e Refazer guardam cópias da fase.
    ========================================================================== */
@@ -5415,7 +6474,7 @@ const editor = {
     $('eTestar').focus();
   },
   voltar() {
-    jogo.estado = 'editor'; jogo.tentativa++;
+    jogo.estado = 'editor'; jogo.tentativa++; ceu.aplicar();
     interface_.mostrar('editor');
     this.pintar(); this.dizer();
   },
@@ -5423,6 +6482,7 @@ const editor = {
     this.assentar(); salvarDados();
     this.contorno.visible = this.arco.visible = false;
     jogo.estado = 'menu';
+    ceu.aplicar(); // o céu da aba Efeitos, guardado durante a edição, volta a valer
     this.listar();
     canivete.definirModo('vitrine');
     visao.tempoMenu = 0;
@@ -5695,7 +6755,215 @@ const editor = {
 };
 
 /* ==========================================================================
-   23. ONLINE E ADMIN
+   27. ABA EFEITOS
+   Liga os módulos ao jogo e cuida do painel. A tecla M abre e fecha no meio da
+   corrida. A prévia é um corredor sem fim, com o personagem pulando de verdade.
+   ========================================================================== */
+const efeitos = {
+  fx: criarEfeitos(cena), brilhoDaFaca: criarBrilhoDaFaca(canivete), parado: 0, mascote: criarMascote(), etiqueta: criarPlaquinha(56), tela: null,
+  base: { x: 0, z: 0 }, rapidoEm: -99, relogio: 0, sincronia: { ar: 0, ganho: 0 }, filtro: ['', ''], filtroNaTela: '|', emoteAntes: null,
+  palco: null, de: null, abertoEm: 0, pintores: {},
+
+  montar() {
+    cena.add(this.mascote.raiz, this.etiqueta.sprite);
+    this.tela = criarMostradores($('hExtras')); this.telaFalsa = criarMostradores($('xAmostra'));
+    for (const [nome, m] of Object.entries(EFEITOS)) {
+      const e = document.createElement('section');
+      e.className = `modulo${m.soTeclado ? ' so-teclado' : ''}`; e.id = `x-${nome}`; e.innerHTML = `<div class="opcoes-do-modulo" id="x-${nome}-o"></div>`;
+      $(m.grupo).append(e);
+      const mudar = (campo, valor, terminou) => {
+        const v = dados.efeitos[nome];
+        v[campo] = valor;
+        if (nome === 'clima' && campo === 'tipo') v.cor1 = COR_DO_CLIMA[valor];
+        this.aplicar(terminou);
+      };
+      const ligar = montarCampos(e, [{ tipo: 'chave', nome: 'ligado', rotulo: `<b>${m.nome}</b>`, detalhe: m.resumo }], mudar), opcoes = e.firstElementChild;
+      e.append(opcoes);
+      const campos = montarCampos(opcoes, Object.entries(m.campos).map(([c, f]) => ({ ...f, nome: c })), mudar);
+      this.pintores[nome] = v => {
+        ligar(v); campos(v); opcoes.hidden = !v.ligado;
+        for (const c of ['cor1', 'cor2']) if ('arcoiris' in v) campos.linha(c).hidden = v.arcoiris;
+        if (nome === 'rastro') campos.linha('largura').hidden = v.estilo === 'copias';
+      };
+    }
+    $('xProntos').innerHTML = COMBINACOES.map(([nome, cores], i) => `<button type="button" data-i="${i}"><i style="background:linear-gradient(100deg, ${cores.join(', ')})"></i><span>${nome}</span></button>`).join('');
+    $('xProntos').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      som.iniciar(); som.clique();
+      Object.assign(dados.efeitos, montarCombinacao(COMBINACOES[b.dataset.i][2]));
+      this.aplicar(true);
+    });
+    ligarAbas(document.querySelector('#painelEfeitos .abas'));
+    ao('xRestaurar', () => { dados.efeitos = validarEfeitos(null); this.aplicar(true); });
+    ao('pEfeitos', () => this.abrir('pausa'));
+    ao('wVoltar', () => this.voltar());
+    this.aplicar();
+  },
+
+  aplicar(guardar = false) {
+    const e = dados.efeitos;
+    for (const nome in EFEITOS) this.pintores[nome](e[nome]);
+    this.tela.ajustar(e); this.telaFalsa.ajustar(e);
+    $('mira').hidden = e.mira.ligado;
+    $('xEtiquetaVazia').hidden = !e.etiqueta.ligado;
+    $('xCeuPreso').hidden = !(e.ceu.ligado || e.neblina.ligado) || !(ceu.detodos || dados.ambiente);
+    this.filtro = filtroDeCor(e.filtro);
+    this.comEtiqueta = e.etiqueta.ligado && pintarEtiqueta(this.etiqueta, e.etiqueta);
+    if (jogo.mundo) ceu.aplicar();
+    $('xProntos').querySelectorAll('button').forEach(b => {
+      const c = montarCombinacao(COMBINACOES[b.dataset.i][2]);
+      b.setAttribute('aria-pressed', DE_COMBINACAO.every(n => c[n].ligado === e[n].ligado && (!e[n].ligado || Object.keys(c[n]).every(k => c[n][k] === e[n][k]))));
+    });
+    if (guardar) salvarDados();
+  },
+
+  /* --- o que acontece na corrida --- */
+  chaoSob(pos) {
+    let topo = -Infinity;
+    for (const p of jogo.fase.plataformas) {
+      if (p.topo > pos.y + 14 || p.topo < topo) continue;
+      const { a, l } = p.local(pos.x, pos.z);
+      if (Math.abs(a) <= p.comp / 2 + 16 && Math.abs(l) <= p.larg / 2 + 16) topo = p.topo;
+    }
+    return topo > pos.y - 90 ? topo : pos.y;
+  },
+  aFrente() { return terceira.ligada() ? null : { x: -Math.sin(olhar.yaw) * 120, z: -Math.cos(olhar.yaw) * 120 }; },
+  passou(j, velAntes, vel) { // um tick de corrida
+    if (!j.chao && (comando.lado || comando.frente)) { this.sincronia.ar++; if (vel > velAntes + 1e-4) this.sincronia.ganho++; }
+    if (!j.pulou && !j.pousou) return;
+    this.base.x = j.vel.x; this.base.z = j.vel.z;
+    if (j.pulou) this.tela.marcarPulo(dados.efeitos);
+    this.fx.pular(dados.efeitos, j.pos.x, j.pos.z, this.chaoSob(j.pos), this.base, j.pulou, this.aFrente());
+    if (vel > 720 && this.relogio - this.rapidoEm > 12) { this.rapidoEm = this.relogio; this.falar('rapido'); }
+  },
+  comemorar(momento, n) {
+    const j = jogo.jogador;
+    this.base.x = j.vel.x; this.base.z = j.vel.z;
+    this.fx.comemorar(dados.efeitos, j.pos.x, j.pos.z, this.chaoSob(j.pos), this.base, n, this.aFrente());
+    this.falar(momento);
+  },
+  falar(momento) { this.mascote.dizer(momento, dados.personagem); },
+  recomecou() { Object.assign(this.sincronia, { ar: 0, ganho: 0 }); this.tela.zerar(); this.rapidoEm = -99; this.falar('oi'); },
+  renasceu() { this.fx.limpar(); this.mascote.renascer(); },
+
+  /* Chamado a cada quadro, com a câmera já no lugar. */
+  mover(dt, noMenu) {
+    const e = dados.efeitos, j = jogo.jogador, noEditor = jogo.estado === 'editor', pausado = jogo.estado === 'pausado', d = pausado ? 0 : dt, { olhos, boneco } = terceira;
+    this.relogio += dt;
+    const filtro = noEditor ? '|' : this.filtro.join('|');
+    if (filtro !== this.filtroNaTela) { this.filtroNaTela = filtro; const [f, veu] = filtro.split('|'); tela.style.filter = f; $('veu').style.background = veu; $('veu').hidden = !veu; }
+
+    CHAO.uChao.value.set(e.chao.ligado && !noEditor ? TIPOS_DE_CHAO[e.chao.tipo] : 0, e.chao.forca / 100); CHAO.uRelogio.value = this.relogio % 1000;
+    this.esperarParado(dt, e.parado, j);
+
+    const { mundo } = jogo, contornar = e.contorno.ligado && !noEditor;
+    if (contornar && mundo.contorno?.userData.esp !== e.contorno.espessura) {
+      if (mundo.contorno) { mundo.grupo.remove(mundo.contorno); mundo.contorno.geometry.dispose(); }
+      mundo.grupo.add(mundo.contorno = criarContorno(jogo.fase.plataformas, e.contorno.espessura));
+    }
+    if (mundo.contorno) mundo.contorno.visible = contornar;
+    if (contornar) pintarContorno(e.contorno, this.relogio);
+
+    const vel = noMenu ? 0 : velHorizontal(j), q = this.quadro ??= { camera, alturaPx: 0 };
+    Object.assign(q, { x: olhos.x, y: olhos.y - FISICA.OLHOS, z: olhos.z, yaw: noMenu ? 0 : olhar.yaw, vel, vivo: !noMenu, boneco: boneco.raiz, alturaPx: tela.height, leve: toque.ativo, primeira: !terceira.ligada(), lado: dados.faca.lado === 'esquerda' ? -1 : 1, abertura: Math.tan(camera.fov * PI / 360) * camera.aspect });
+    if (noEditor) { e.clima.ligado ? this.fx.mover(0, q, { ...e, clima: { ligado: false } }) : this.fx.mover(0, q, e); } else this.fx.mover(d, q, e);
+    this.mascote.mover(d, q, dados.personagem);
+    const { nome } = terceira.danca;
+    if (nome !== this.emoteAntes) { this.emoteAntes = nome; if (nome) this.falar('emote'); }
+
+    const { sprite } = this.etiqueta;
+    sprite.visible = this.comEtiqueta && !noMenu && boneco.raiz.visible;
+    sprite.position.set(q.x, q.y + topoDoPersonagem(dados.personagem) + 7, q.z);
+    if (!noMenu) this.tela.mover(dt, { aperta: k => jogo.estado === 'jogando' && entrada.teclas.has(k), giro: movimento.giroX, vel, sincronia: this.sincronia.ar ? this.sincronia.ganho / this.sincronia.ar : null }, e);
+  },
+  /* Depois de um tempo sem andar, o personagem faz um emote. Só para quem já joga em terceira pessoa: a câmera não muda sozinha. */
+  esperarParado(dt, e, j) {
+    const quieto = e.ligado && dados.config.terceira && jogo.estado === 'jogando' && !jogo.esperandoMouse && !terceira.danca.nome && !ajustes.voando && !visao.mirando && j.chao && velHorizontal(j) < 5 && !comando.frente && !comando.lado;
+    this.parado = quieto ? this.parado + dt : 0;
+    if (this.parado < e.espera) return;
+    this.parado = 0;
+    const nomes = Object.keys(EMOTES);
+    terceira.emote(e.emote === 'sorteio' ? nomes[Math.floor(Math.random() * nomes.length)] : e.emote);
+  },
+  /* Depois que a faca já está na pose do quadro. */
+  moverFaca(dt) { this.brilhoDaFaca.mover(jogo.estado === 'pausado' ? 0 : dt, dados.efeitos.faca, jogo.estado !== 'editor' && !terceira.semFacaNaTela() && (jogo.estado === 'menu' ? canivete.vitrine.visible : dados.faca.mostrar), this.relogio); },
+  /* A prévia da aba Faca muda a pose de lugar por um instante; o fogo ficaria para trás. */
+  semBrilhoNaFaca(desenhar) { const { grupo } = this.brilhoDaFaca, antes = grupo.visible; if (jogo.estado === 'menu') grupo.visible = false; desenhar(); grupo.visible = antes; },
+  /* Quanto a câmera em terceira pessoa sobe para olhar por cima do chapéu e da etiqueta. */
+  folga() { return { nenhum: 0, cone: 8, coroa: 4, cartola: 12, mago: 14, bone: 2, faixa: 0, fones: 3 }[dados.personagem.chapeu] + (this.comEtiqueta ? 14 : 0); },
+
+  /* --- painel --- */
+  aberto: () => interface_.atual === 'ajusteEfeitos' || (interface_.atual === 'menu' && !$('vEfeitos').hidden),
+  tecla() {
+    if (interface_.atual === 'ajusteEfeitos') { if (performance.now() - this.abertoEm > 300) this.voltar(); return; }
+    if (rede.banido || jogo.esperandoMouse) return;
+    if (jogo.estado === 'jogando') { pausar(); this.abrir('jogo'); } else if (interface_.atual === 'pausa') this.abrir('pausa'); else if (interface_.atual === 'menu') $('abaEfeitos').click();
+  },
+  abrir(de) {
+    this.de = de; this.abertoEm = performance.now();
+    $('wEspaco').append($('painelEfeitos'));
+    $('wVoltar').textContent = de === 'jogo' ? 'Voltar ao jogo' : 'Voltar';
+    interface_.mostrar('ajusteEfeitos'); $('ajusteEfeitos').scrollTop = 0; $('wVoltar').focus({ preventScroll: true });
+  },
+  voltar() {
+    $('vEfeitos').append($('painelEfeitos'));
+    if (this.de === 'jogo') entrarEmJogo(); else { interface_.mostrar('pausa'); $('pEfeitos').focus(); }
+  },
+
+  /* --- prévia --- */
+  montarPalco() {
+    const palco = new THREE.Scene(), sol = new THREE.DirectionalLight('#fff0dc', 0.85), PASSO = 315; // um pulo a 420 u/s anda 315: cai sempre no meio da próxima
+    const plataformas = Array.from({ length: 15 }, (_, i) => ({ x: 0, z: (5 - i) * PASSO, topo: 0, alt: 26, comp: 200, larg: 230, frente: { x: 0, z: -1 }, direita: { x: 1, z: 0 } }));
+    const m = new Malha(), s = sorteador(9), borda = cor(CORES.borda), tons = ['#d9634a', '#c98a55', '#b4553c'].map(cor);
+    plataformas.forEach((p, i) => {
+      const q = (a, l, y) => pontoEm(p, a, l, y), c = [p.x, -13, p.z], tom = tons[i % 3], A = 100, L = 115, B = 90, M = 105, quina = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
+      m.quad(q(B, M, 0), q(B, -M, 0), q(-B, -M, 0), q(-B, M, 0), tom, c);
+      quina.forEach(([a1, l1], k) => { const [a2, l2] = quina[(k + 1) % 4]; m.quad(q(a1 * A, l1 * L, 0), q(a2 * A, l2 * L, 0), q(a2 * B, l2 * M, 0), q(a1 * B, l1 * M, 0), borda, c); m.quad(q(a1 * A, l1 * L, 0), q(a2 * A, l2 * L, 0), q(a2 * A, l2 * L, -26), q(a1 * A, l1 * L, -26), variar(tom, s, 0.1).multiplyScalar(0.62), c); });
+    });
+    palco.fog = new THREE.Fog('#ffffff', 1, 2); sol.position.set(0.5, 0.8, 0.6);
+    const pista = new THREE.Group(), boneco = criarBoneco(), mascote = criarMascote();
+    pista.add(m.criar(MATERIAL_MUNDO));
+    palco.add(sol, new THREE.HemisphereLight('#ffe9dc', '#5d7f8a', 0.75), criarCeu(), pista, boneco.raiz, mascote.raiz);
+    const etiqueta = new THREE.Sprite(this.etiqueta.sprite.material); etiqueta.scale.copy(this.etiqueta.sprite.scale); palco.add(etiqueta);
+    return { palco, PASSO, plataformas, pista, boneco, mascote, etiqueta, fx: criarEfeitos(palco), camera: new THREE.PerspectiveCamera(44, 1, 4, 42000), t: 0, z: 0, x: 0, yaw: 0, ciclo: -1, contorno: null };
+  },
+  desenharPrevia(dt) {
+    const destino = $('xPrevia'), larg = destino.clientWidth, alt = destino.clientHeight, e = dados.efeitos, p = this.palco ??= this.montarPalco();
+    if (!larg || !alt) return;
+    const razao = Math.min(2, devicePixelRatio || 1, tela.width / larg, tela.height / alt), w = Math.round(larg * razao), h = Math.round(alt * razao), VEL = 420, T = 0.75;
+    p.t += Math.min(dt, 0.1); p.z = -p.t * VEL;
+    const noPulo = (p.t / T + 0.5) % 1, ciclo = Math.floor(p.t / T + 0.5), y = 300 * noPulo * T - 400 * (noPulo * T) ** 2, antes = p.x; // parte do meio do pulo
+    p.x = Math.sin(p.t * 1.9) * 62;
+    const vx = (p.x - antes) / Math.max(dt, 1e-3), giro = (Math.atan2(-vx, VEL) - p.yaw) * 0.2;
+    p.yaw += giro;
+    const ponto = { x: p.x, y, z: p.z, yaw: p.yaw, vel: VEL, vivo: true, camera: p.camera, boneco: p.boneco.raiz, alturaPx: h, leve: true, primeira: false, lado: 1, embalo: 720 };
+    if (ciclo !== p.ciclo) {
+      const primeiro = p.ciclo < 0;
+      p.ciclo = ciclo;
+      if (!primeiro) { p.fx.pular(e, p.x, p.z, 0, { x: 0, z: -VEL }); this.telaFalsa.marcarPulo(e); if (ciclo % 8 === 4) p.fx.comemorar({ ...e, pulo: { ligado: false } }, p.x, p.z, 0, { x: 0, z: -VEL }, 50); }
+    }
+    const c = p.camera;
+    c.aspect = larg / alt * (e.esticada.ligado ? PROPORCOES[e.esticada.proporcao] / (16 / 9) : 1); c.fov = larg > alt ? 44 : 54; c.position.set(p.x * 0.35 + 96, 104, p.z - 176); c.lookAt(p.x * 0.5 - 8, 44, p.z + 50); // de frente: o rastro inteiro cabe na imagem c.updateProjectionMatrix(); c.updateMatrixWorld();
+    p.boneco.vestir(dados.personagem);
+    p.boneco.raiz.position.set(p.x, y, p.z); p.boneco.raiz.rotation.y = p.yaw;
+    p.boneco.animar(dt, { vel: VEL, velY: 300 - 800 * noPulo * T, noChao: false, desvio: 0, giro: giro * 20, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita', emote: null });
+    p.pista.position.z = Math.round(p.z / p.PASSO) * p.PASSO;
+    if (e.contorno.ligado && p.contorno?.userData.esp !== e.contorno.espessura) { if (p.contorno) { p.pista.remove(p.contorno); p.contorno.geometry.dispose(); } p.pista.add(p.contorno = criarContorno(p.plataformas, e.contorno.espessura)); }
+    if (p.contorno) p.contorno.visible = e.contorno.ligado;
+    if (e.contorno.ligado) pintarContorno(e.contorno, this.relogio);
+    p.fx.mover(dt, ponto, e);
+    p.mascote.mover(dt, ponto, dados.personagem);
+    p.etiqueta.visible = this.comEtiqueta; p.etiqueta.position.set(p.x, y + topoDoPersonagem(dados.personagem) + 7, p.z);
+    this.telaFalsa.mover(dt, { aperta: k => k === 'Space' || k === (vx < 0 ? 'KeyA' : 'KeyD'), giro: -vx * 0.01, vel: VEL + Math.sin(p.t * 2.2) * 60 + noPulo * 25, sincronia: 0.84 }, e);
+    desenharNoCanto(destino, w, h, () => renderer.render(p.palco, c));
+    const [f, veu] = this.filtro;
+    destino.style.filter = f; $('xVeu').style.background = veu;
+  }
+};
+
+/* ==========================================================================
+   28. ONLINE E ADMIN
    O jogo funciona sozinho. Quando a página está hospedada no Claude, `window.claude`
    oferece quem é a pessoa, quem está com o jogo aberto e um banco em que só quem
    administra escreve: é isso que faz o banimento valer para os outros.
@@ -5948,6 +7216,7 @@ oficina.montar();
 camarim.montar();
 terceira.montar();
 terceira.mostrar();
+efeitos.montar();
 editor.montar();
 admin.montar();
 canivete.definirModo('vitrine');
