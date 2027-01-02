@@ -314,6 +314,7 @@ dialog .janela { width: 100%; }
 #hBussola em { font-style: normal; white-space: nowrap; } .backrooms .placa.meio { width: max-content; } #hSeta { width: 24px; height: 24px; flex: none; } #hSeta path { fill: var(--ouro); }
 .backrooms :is(#tCheck) { display: none; } .backrooms #modoAdmin { top: 124px; }
 #perigo { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 42%, rgb(70 0 4 / .55) 78%, rgb(30 0 2 / .92) 100%); } .toque #perigo { inset: calc(-1 * var(--mt)) 0 calc(-1 * var(--mb)) 0; }
+#brNivel { margin-top: 6px; } #brNivel fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } #brNivel legend { float: left; margin: 0; font-size: 15px; } #brResumo { display: block; margin-top: 5px; font-size: 14px; color: var(--suave); }
 .m-backrooms path { fill: none; stroke: #e0c75a; stroke-width: 1.6; } .m-backrooms circle { fill: var(--ouro); } .m-backrooms .m-olho { fill: var(--tinta); }
 #modoAdmin { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); background: var(--ouro); color: var(--ouro-tinta); font-weight: 700; font-size: 15px; padding: 5px 18px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); white-space: nowrap; }
 #clarao { position: absolute; inset: 0; background: #ffd9a8; opacity: 0; }
@@ -448,7 +449,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
   .toque #hVel { font-size: 54px; } .toque #velocidade { bottom: 10px; } .toque #hGanho { height: 24px; font-size: 20px; } .toque.terceira #hVel { font-size: 44px; }
   .toque #dica { top: 74px; font-size: 16px; padding: 8px 22px; max-width: min(560px, calc(100% - 200px)); }
   .toque #aviso { font-size: 22px; } .toque #modoAdmin { top: 62px; left: 0; transform: none; font-size: 13px; }
-  .toque #modoAdmin:not([hidden]) ~ #dica { top: 98px; } .toque.backrooms #dica { top: 104px; } .toque.backrooms #aviso { top: 44%; }
+  .toque #modoAdmin:not([hidden]) ~ #dica { top: 98px; } .toque.backrooms #dica { top: 104px; max-width: min(560px, calc(100% - 320px)); } .toque.backrooms #aviso { top: 44%; }
   .toque .janela { padding: 18px 26px; gap: 12px; } .toque .janela h2 { font-size: 28px; }
   .toque .janela:not(.larga) { width: min(100%, 620px); }
   .toque #hud .q-medidores { top: 134px; width: 156px; padding-block: 5px; } .toque #hud .q-medidores canvas { height: 34px; }
@@ -1273,20 +1274,20 @@ function querPular(j, cmd, segurando, toque) {
 
 /* --- partes que matam --- */
 /* Cada perigo é uma ou mais hastes deitadas: segmento, raio e faixa de altura. Encostou, morreu.
-   Medidas em coordenadas da peça (a = à frente, l = à direita, y acima do topo). */
+   Medidas em coordenadas da peça (a = à frente, l = à direita, y acima do topo). `porte` encolhe espinhos e serras. */
 const PERIGOS = { espinhos: 'Espinhos', barra: 'Barra que gira', serra: 'Serra que anda' };
 const CORPO_PERIGO = 11; // meia largura do corpo para os perigos: menor que a da colisão, perdoa raspão
 
 function hastesDoPerigo(p, t) {
-  const volta = t / p.ritmo + p.indice * 0.29, L = p.larg / 2;
-  if (p.perigo === 'espinhos') return (p.comp >= 620 ? [-p.comp / 4, p.comp / 4] : [0]).map(a => ({ a1: a, l1: -L, a2: a, l2: L, raio: 15, baixo: -4, alto: 24 }));
+  const volta = t / p.ritmo + p.indice * 0.29, L = p.larg / 2, k = p.porte || 1;
+  if (p.perigo === 'espinhos') return (p.comp >= 620 ? [-p.comp / 4, p.comp / 4] : [0]).map(a => ({ a1: a, l1: -L, a2: a, l2: L, raio: 15 * k, baixo: -4, alto: 24 * k }));
   if (p.perigo === 'barra') {
     const r = Math.min(p.comp, p.larg) / 2 - 10, g = volta * 2 * Math.PI * (p.indice % 2 ? -1 : 1), a = Math.cos(g) * r, l = Math.sin(g) * r;
     return [{ a1: -a, l1: -l, a2: a, l2: l, raio: 7, baixo: 12, alto: 28, giro: g, meia: r }];
   }
   return (p.comp >= 520 ? [-p.comp / 5, p.comp / 5] : [0]).map((a, i) => {
     const l = Math.sin((volta + i / 2) * 2 * Math.PI) * (L - 36);
-    return { a1: a, l1: l - 30, a2: a, l2: l + 30, raio: 5, baixo: -4, alto: 38, centro: l };
+    return { a1: a, l1: l - 30 * k, a2: a, l2: l + 30 * k, raio: 5, baixo: -4, alto: 38 * k, centro: l };
   });
 }
 /* O jogador, com os pés em `pos`, encosta no perigo da peça no instante `t`? */
@@ -1413,7 +1414,12 @@ const FASES = [
 ];
 
 /* Modo à parte, sem pista: o labirinto é sorteado em backrooms. Aqui fica só o que o menu e os recordes usam. */
-const DEF_BACKROOMS = { id: 'backrooms', nome: 'Backrooms', nivel: 'Labirinto', resumo: 'Ache as 3 chaves e fuja do monstro', passos: [] };
+const DIFICULDADES = { // cada uma tem um monstro a mais; `pressa` multiplica a velocidade deles
+  facil: { rotulo: 'Fácil', monstros: 1, pressa: 1, perigos: false, resumo: 'Um monstro, com metade da sua velocidade.' },
+  medio: { rotulo: 'Médio', monstros: 2, pressa: 1, perigos: false, resumo: 'Dois monstros, que tentam cercar você.' },
+  dificil: { rotulo: 'Difícil', monstros: 3, pressa: 1.2, perigos: true, resumo: 'Três monstros, 20% mais rápidos, e partes que matam.' }
+};
+for (const [nome, d] of Object.entries(DIFICULDADES)) d.def = { id: nome === 'facil' ? 'backrooms' : `backrooms-${nome}`, nome: `Backrooms ${d.rotulo.toLowerCase()}`, nivel: 'Labirinto', resumo: 'Ache as 3 chaves e fuja', passos: [] }; // o fácil guarda o recorde de quando só havia ele
 
 const RECUO_SAIDA = 90;   // distância da borda de trás em que o jogador nasce
 const LIMITE_QUEDA = 260; // quanto cai abaixo das plataformas vizinhas antes de voltar
@@ -2204,7 +2210,7 @@ function lerDados() {
   let salvo = {};
   try { salvo = JSON.parse(localStorage.getItem(CHAVE)) || {}; }
   catch { /* sem armazenamento ou conteúdo corrompido: começa do zero */ }
-  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true, bhop: salvo.config?.bhop === 'classico' ? 'classico' : 'facil', fps: LIMITES_DE_FPS.includes(salvo.config?.fps) ? salvo.config.fps : 0, resolucao: resolucaoSalva(salvo), kitFaca: salvo.config?.kitFaca !== false };
+  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true, bhop: salvo.config?.bhop === 'classico' ? 'classico' : 'facil', fps: LIMITES_DE_FPS.includes(salvo.config?.fps) ? salvo.config.fps : 0, resolucao: resolucaoSalva(salvo), kitFaca: salvo.config?.kitFaca !== false, backrooms: typeof salvo.config?.backrooms === 'string' && Object.hasOwn(DIFICULDADES, salvo.config.backrooms) ? salvo.config.backrooms : 'facil' };
   for (const [nome, [min, max, padrao]] of Object.entries(LIMITES)) {
     const v = salvo.config?.[nome];
     config[nome] = typeof v === 'number' && Number.isFinite(v) ? limitar(v, min, max) : padrao;
@@ -2215,7 +2221,7 @@ function lerDados() {
     if (def && !minhas.some(f => f.id === def.id)) minhas.push(def);
   }
   const recordes = {};
-  for (const id of [...FASES, DEF_BACKROOMS, ...minhas].flatMap(f => [f.id, f.id + SUFIXO_FACIL])) {
+  for (const id of [...FASES, ...Object.values(DIFICULDADES).map(d => d.def), ...minhas].flatMap(f => [f.id, f.id + SUFIXO_FACIL])) {
     const r = salvo.recordes?.[id];
     if (r && Number.isFinite(r.ms) && r.ms > 0) {
       recordes[id] = { ms: r.ms, parciais: Array.isArray(r.parciais) ? r.parciais.map(v => Number.isFinite(v) ? v : null) : [] };
@@ -2741,7 +2747,8 @@ function criarPerigo(p, grupo, chapa) {
         base.forEach((b, k) => { const w = (k + 1) % 4; m.quad(b, base[w], meio[w], meio[k], variar(k % 2 ? VERMELHO : VERMELHO_ESCURO.clone().lerp(VERMELHO, 0.5), sorte, 0.08), dentro); m.tri(meio[k], meio[w], em(a + d, l, alto), PONTA, dentro); });
       }
     }
-    grupo.add(m.criar(MATERIAL_PERIGO));
+    const malha = m.criar(MATERIAL_PERIGO);
+    malha.scale.set(1, p.porte || 1, p.porte || 1); grupo.add(malha);
     return () => {};
   }
   if (p.perigo === 'barra') {
@@ -2762,9 +2769,9 @@ function criarPerigo(p, grupo, chapa) {
   }
   const serras = hastes.map(({ a1: a }) => {
     chapa.quad(em(a - 7, -L + 8, 0.5), em(a + 7, -L + 8, 0.5), em(a + 7, L - 8, 0.5), em(a - 7, L - 8, 0.5), cor('#0b0f18'), [0, -50, 0]);
-    const s = disco.criar(MATERIAL_PERIGO); s.position.z = -a; grupo.add(s); return s;
+    const s = disco.criar(MATERIAL_PERIGO); s.position.z = -a; s.scale.setScalar(p.porte || 1); grupo.add(s); return s;
   });
-  return hs => serras.forEach((s, i) => { s.position.x = hs[i].centro; s.rotation.z = -hs[i].centro / 11; });
+  return hs => serras.forEach((s, i) => { s.position.x = hs[i].centro; s.rotation.z = -hs[i].centro / 11 / (p.porte || 1); });
 }
 
 /* Setas que correm rampa acima. */
@@ -5548,9 +5555,10 @@ function filtroDeCor({ ligado, tipo, forca }) {
    ========================================================================== */
 const PRETO_DO_TERROR = '#060406', DENTE = '#ddd3a8', GARRA = '#2a2420';
 /* Roupas apagadas, pele de cera. Os brilhos continuam vivos. */
-function deformarPersonagem(p) {
+function deformarPersonagem(p, { tinta, quanto } = {}) { // com `tinta`, o corpo inteiro puxa para uma cor: distingue um monstro do outro
   const q = { ...p, mascote: 'nenhum', terror: true }, apaga = (c, k) => mesclarHex(mesclarHex(c, '#77714f', 0.25), '#0a0907', k);
   for (const c in q) if (COR_HEX.test(q[c]) && !['brilho', 'chifreFogo'].includes(c)) q[c] = c === 'pele' ? mesclarHex(mesclarHex(q[c], '#b4b49a', 0.62), '#0a0907', 0.1) : ['bola', 'osso'].includes(c) ? mesclarHex(q[c], '#3a3626', 0.14) : apaga(q[c], c === 'sorriso' ? 0.1 : 0.42);
+  if (tinta) for (const c in q) if (COR_HEX.test(q[c]) && !['brilho', 'chifreFogo', 'sorriso'].includes(c)) q[c] = mesclarHex(q[c], tinta, quanto);
   return q;
 }
 const peitoAberto = p => p.cabeca === 'sem' && p.elmo === 'nenhum' && ['normal', 'terno'].includes(p.tronco); // sem cabeça, o rosto fica no peito
@@ -6042,7 +6050,7 @@ const DICAS = {
   alternar: () => 'Na reta, alterne a cada pulo: A com mouse à esquerda, D com mouse à direita',
   velocidade: () => 'O número embaixo é a sua velocidade. Se ele sobe, tecla e mouse estão juntos',
   final: () => 'Último vão: chegue embalado',
-  backrooms: () => 'Ache 3 chaves e a saída. O monstro é você, deformado: ele também dá bhop, com metade da velocidade. Não pare de pular!'
+  backrooms: () => backrooms.dica() || 'Ache 3 chaves e a saída. O monstro é você, deformado: ele também dá bhop, com metade da velocidade. Não pare de pular!'
 };
 
 const DICAS_TOQUE = {
@@ -6054,7 +6062,7 @@ const DICAS_TOQUE = {
   alternar: () => 'Na reta, alterne a cada pulo: deslize um pouco à esquerda, depois à direita',
   velocidade: () => 'O número embaixo é a sua velocidade. Curvas lentas e contínuas fazem ele subir',
   final: () => 'Último vão: chegue embalado',
-  backrooms: () => 'Ache 3 chaves e a saída. O monstro é você, deformado, e pula com metade da velocidade. Não solte o PULAR!'
+  backrooms: () => backrooms.dica() || 'Ache 3 chaves e a saída. O monstro é você, deformado, e pula com metade da velocidade. Não solte o PULAR!'
 };
 
 /* No bhop fácil a curva se faz só com a câmera: muda o que as dicas ensinam. */
@@ -6159,7 +6167,7 @@ const interface_ = {
   },
 
   atualizarRecordes() {
-    document.querySelectorAll('[data-recorde]').forEach(e => { const def = e.dataset.recorde === DEF_BACKROOMS.id ? DEF_BACKROOMS : fases.find(f => f.def.id === e.dataset.recorde)?.def, r = def && recordeDe(def); e.textContent = r ? formatarTempo(r.ms) : '—'; });
+    document.querySelectorAll('[data-recorde]').forEach(e => { const def = [...fases, ...Object.values(DIFICULDADES)].find(f => f.def.id === e.dataset.recorde)?.def, r = def && recordeDe(def); e.textContent = r ? formatarTempo(r.ms) : '—'; });
   },
 
   mostrar(nome) {
@@ -6613,7 +6621,8 @@ function concluir() {
   $('fDiferenca').hidden = !antes && !jogo.semRecorde;
   if (jogo.semRecorde) $('fDiferenca').textContent = jogo.teste ? 'Corrida de teste: não conta recorde.' : 'Com voo, gravidade alterada ou troca de bhop no meio, a corrida não conta recorde.';
   else if (antes) $('fDiferenca').textContent = `${segundos(Math.abs(ms - antes.ms))} ${novo ? 'mais rápido que antes' : 'acima do recorde'}`;
-  const ultima = jogo.teste || !!jogo.fase.def.propria || !!jogo.fase.backrooms || jogo.indice === FASES.length - 1;
+  const acima = jogo.fase.backrooms ? backrooms.acima() : null, ultima = jogo.teste || !!jogo.fase.def.propria || (jogo.fase.backrooms ? !acima : jogo.indice === FASES.length - 1);
+  $('fProxima').textContent = acima ? `Jogar no ${DIFICULDADES[acima].rotulo.toLowerCase()}` : 'Próxima fase';
   $('fProxima').hidden = ultima;
   $('fDeNovo').classList.toggle('principal', ultima);
 
@@ -6665,7 +6674,8 @@ function passo(yaw) {
   jogo.velMax = Math.max(jogo.velMax, vel);
   efeitos.passou(j, velAntes, vel);
 
-  if (jogo.fase.perigos.some(p => tocaPerigo(p, j.pos, jogo.tickPecas * DT))) { voltarAoCheckpoint(true); return; }
+  const mortal = jogo.fase.perigos.find(p => tocaPerigo(p, j.pos, jogo.tickPecas * DT));
+  if (mortal) { if (jogo.fase.backrooms) backrooms.morrer(j, mortal); else voltarAoCheckpoint(true); return; }
 
   if (j.pulou) {
     entrada.bufferPulo = 0;
@@ -6852,7 +6862,7 @@ ao('pContinuar', entrarEmJogo);
 ao('pCheckpoint', () => { renascer(); entrarEmJogo(); });
 ao('pReiniciar', () => { reiniciar(); entrarEmJogo(); });
 ao('pMenu', irAoMenu);
-ao('fProxima', () => iniciarFase(jogo.indice + 1));
+ao('fProxima', () => { if (!jogo.fase.backrooms) iniciarFase(jogo.indice + 1); else { backrooms.escolher(backrooms.acima()); backrooms.jogar(); } });
 ao('fDeNovo', () => { reiniciar(); entrarEmJogo(); });
 ao('fMenu', irAoMenu);
 
@@ -8657,6 +8667,7 @@ const rodaEmotes = {
    Um labirinto de salas amarelas, sorteado a cada partida. Ache as chaves e a
    saída antes que o monstro alcance você: é o seu personagem, deformado. Ele
    dá bhop com o mesmo pulo e a mesma gravidade, só que na metade da velocidade.
+   Cada dificuldade soma um monstro; na última eles correm mais e há partes que matam.
    ========================================================================== */
 const SALAS = Object.freeze({
   LADO: 13, TAMANHO: 380,   // salas por lado e medida de cada uma
@@ -8664,25 +8675,29 @@ const SALAS = Object.freeze({
   CHAVES: 3, ALCANCE: 58    // distância em que a chave é pega e a porta se abre
 });
 const MONSTRO = Object.freeze({
-  RITMO: 0.5,               // 50% mais lento: a fração da velocidade que o mesmo embalo daria a você
+  RITMO: 0.5,               // 50% mais lento (vezes a `pressa` da dificuldade): a fração da velocidade que o mesmo embalo daria a você
   EMBALO: [250, 640],       // correndo e no auge do bhop; metade disso é o que ele anda: de 125 a 320
   AUGE_CLASSICO: 520,       // no bhop clássico, em que embalar é mais difícil, ele também embala menos
   GANHO: 34,                // embalo a mais por pulo
   CURVA: 300,               // embalo perdido por segundo nas viradas fechadas
   GIRO: 6.5,                // rad/s
-  SONO: 4,                  // segundos de vantagem no começo
+  SONO: 4, ATRASO: 7,       // segundos de vantagem no começo, e quanto cada monstro a mais demora além disso
   VISTA: 1700,              // até onde enxerga, se não houver parede no meio
-  FOLEGO: 6,                // segundos sem ver você até desistir da perseguição
+  FOLEGO: [6, 3],           // segundos sem ver você até desistir da perseguição: o primeiro monstro e os outros
+  RONDA: [[2, 5], [4, 8]],  // a quantas salas de você eles rondam: o primeiro e os outros
   BOTE: 40                  // distância em que ele pega
 });
+/* Todos são você, mas não iguais: o segundo é pequeno e pálido, o terceiro, queimado. */
+const VARIACOES = [{ escala: 1 }, { escala: 0.82, tinta: '#cfd0c4', quanto: 0.5 }, { escala: 0.93, tinta: '#170d12', quanto: 0.66 }];
+const ARMADILHAS = { espinhos: 8, serra: 5, barra: 3 }; // quantas de cada no labirinto difícil
 const AMBIENTE_BACKROOMS = { ...copiarAmbiente('tempestade'), topo: '#cdbf83', meio: '#4a4120', horizonte: '#1f1a0b', sol: '#1f1a0b', neblina: 124, nuvens: 0, estrelas: 0, luz: 92, luzes: ['#fff3c4', '#d9c887', '#4d431f'] };
 
 /* --- o labirinto --- */
-/* Distância, em salas, de cada sala até `de`, andando pelas passagens. */
-function distanciasDe(vizinhas, de) {
+/* Distância, em salas, de cada sala até `de`, andando pelas passagens. `fechada`: uma sala por onde não se passa. */
+function distanciasDe(vizinhas, de, fechada = -1) {
   const d = new Int16Array(vizinhas.length).fill(-1), fila = [de];
   d[de] = 0;
-  for (let k = 0; k < fila.length; k++) for (const v of vizinhas[fila[k]]) if (d[v] < 0) { d[v] = d[fila[k]] + 1; fila.push(v); }
+  for (let k = 0; k < fila.length; k++) for (const v of vizinhas[fila[k]]) if (d[v] < 0 && v !== fechada) { d[v] = d[fila[k]] + 1; fila.push(v); }
   return d;
 }
 function sortearLabirinto(sorte) {
@@ -8738,8 +8753,36 @@ function erguerMuros({ n, leste, sul }, sorte) {
   return muros;
 }
 
-/* Uma partida inteira: paredes, largada, chaves, saída e de onde o monstro parte. */
-function montarBackrooms(semente) {
+/* Partes que matam: espinhos e serras nas passagens, barras que giram no meio das salas. Todas dá para
+   pular. Ficam longe da largada, e as salas das chaves e da saída não têm barra. */
+function espalharArmadilhas({ n, vizinhas }, sorte, daLargada, semBarra) {
+  const pecas = [], cheia = new Uint8Array(vizinhas.length), T = SALAS.TAMANHO, vao = T - SALAS.PAREDE;
+  const embaralhar = lista => { for (let i = lista.length - 1; i > 0; i--) { const k = Math.floor(sorte() * (i + 1)); [lista[i], lista[k]] = [lista[k], lista[i]]; } return lista; };
+  const por = (perigo, x, z, rumo, comp, larg, ritmo) => pecas.push(new Plataforma({ tipo: 'normal', perigo, x, z, topo: 0, alt: 1, rumo, comp, larg, ritmo, indice: pecas.length, porte: 0.64 }));
+  const salas = embaralhar(Array.from(vizinhas, (_, i) => i).filter(i => daLargada[i] > 1 && !semBarra.includes(i)));
+  for (const i of salas) {
+    if (pecas.length >= ARMADILHAS.barra) break;
+    const o = centroDaSala(i);
+    if (pecas.some(p => Math.hypot(p.x - o.x, p.z - o.z) < T * 2.1)) continue; // espalhadas: nunca duas seguidas
+    cheia[i] = 2; por('barra', o.x, o.z, 0, 236, 236, 4.6 + sorte() * 1.6);
+  }
+  const passagens = embaralhar(vizinhas.flatMap((v, i) => v.filter(k => k > i && daLargada[i] > 1 && daLargada[k] > 1).map(k => [i, k])));
+  let faltam = ARMADILHAS.espinhos + ARMADILHAS.serra;
+  for (const [i, k] of passagens) {
+    if (!faltam) break;
+    if (cheia[i] > 1 || cheia[k] > 1) continue; // no máximo duas por sala
+    cheia[i]++; cheia[k]++;
+    const a = centroDaSala(i), b = centroDaSala(k), deitada = k === i + 1, serra = faltam-- <= ARMADILHAS.serra, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
+    if (serra) { por('serra', x, z, deitada ? PI / 2 : 0, 60, vao - 8, 3.4 + sorte() * 1.2); continue; }
+    // Algumas fileiras fecham a passagem inteira; a maioria deixa um vão em um dos lados.
+    const larg = sorte() < 0.25 ? vao : 200, lado = larg === vao ? 0 : (sorte() < 0.5 ? -1 : 1) * (vao - larg) / 2;
+    por('espinhos', x + (deitada ? 0 : lado), z + (deitada ? lado : 0), deitada ? PI / 2 : 0, 60, larg, 1);
+  }
+  return pecas;
+}
+
+/* Uma partida inteira: paredes, largada, chaves, saída, de onde os monstros partem e as partes que matam. */
+function montarBackrooms(semente, dificuldade = DIFICULDADES.facil) {
   const sorte = sorteador(semente), lab = sortearLabirinto(sorte), { n, total, vizinhas, sortear } = lab, T = SALAS.TAMANHO, lado = n * T + SALAS.PAREDE;
   const muros = erguerMuros(lab, sorte), chapa = (topo, alt) => new Plataforma({ tipo: 'normal', x: 0, z: 0, larg: lado, comp: lado, topo, alt, rumo: 0 });
   const piso = chapa(0, 60), teto = chapa(SALAS.TETO + 60, 60), salas = Array.from({ length: total }, (_, i) => i);
@@ -8763,7 +8806,14 @@ function montarBackrooms(semente) {
 
   // A colisão só confere o que está por perto.
   const todos = [...muros, piso, teto], vizinhanca = salas.map(i => { const s = centroDaSala(i), a = T / 2 + 120; return todos.filter(b => b.min.x < s.x + a && b.max.x > s.x - a && b.min.z < s.z + a && b.max.z > s.z - a); });
-  return { def: DEF_BACKROOMS, backrooms: true, lab, muros, plataformas: todos, perto: pos => vizinhanca[salaEm(pos)], checkpoints: [inicio], moveis: [], perigos: [], largada, chaves, saida, monstroEm, mundo: null };
+  // Os outros monstros nascem longe de você e uns dos outros.
+  const covis = [monstroEm];
+  while (covis.length < dificuldade.monstros) {
+    const mapas = [daLargada, ...covis.map(i => distanciasDe(vizinhas, i))], nota = i => Math.min(...mapas.map(d => d[i])), ordem = salas.filter(i => i !== porta && daLargada[i] > 5).sort((a, b) => nota(b) - nota(a));
+    covis.push(ordem[Math.floor(sorte() * 9)]);
+  }
+  const perigos = dificuldade.perigos ? espalharArmadilhas(lab, sorte, daLargada, [porta, ...chaves]) : [];
+  return { def: dificuldade.def, backrooms: true, lab, muros, plataformas: todos, perto: pos => vizinhanca[salaEm(pos)], checkpoints: [inicio], moveis: [], perigos, largada, chaves, saida, monstroEm, covis, mundo: null };
 }
 
 /* Mapa do cartão no menu: um pedaço de labirinto com a porta. */
@@ -8871,7 +8921,12 @@ function criarPorta({ x, z, yaw }) {
 }
 function montarCenarioBackrooms(fase) {
   const grupo = new THREE.Group(), chaves = fase.chaves.map(sala => { const c = criarChave(), o = centroDaSala(sala); c.grupo.position.set(o.x, 0, o.z); grupo.add(c.grupo); return { ...c, ...o, sala, pega: false }; });
-  const porta = criarPorta(fase.saida);
+  const porta = criarPorta(fase.saida), pecas = fase.perigos.map(p => {
+    const g = new THREE.Group(), chapa = new Malha(), andar = criarPerigo(p, g, chapa);
+    if (chapa.posicoes.length) g.add(chapa.criar(MATERIAL_ENFEITE));
+    grupo.add(g);
+    return { p, grupo: g, andar };
+  });
   grupo.add(criarSalas(fase.muros), porta.grupo);
   // No menu, a câmera passeia da largada até a porta.
   const volta = distanciasDe(fase.lab.vizinhas, fase.saida.sala), caminho = [fase.largada];
@@ -8879,7 +8934,7 @@ function montarCenarioBackrooms(fase) {
   const trilho = new THREE.CatmullRomCurve3(caminho.map(s => { const o = centroDaSala(s); return new THREE.Vector3(o.x, 0, o.z); }), false, 'catmullrom', 0.35);
   const nuvens = new THREE.Mesh(new THREE.BufferGeometry(), MATERIAL_NUVEM);
   nuvens.userData.cortes = new Array(TOTAL_NUVENS + 1).fill(0);
-  return { grupo, pecas: [], marcos: [], conjunto: grupo, nuvens, trilho, comprimento: trilho.getLength(), passeio: [84, 300], chaves, porta };
+  return { grupo, pecas, marcos: [], conjunto: grupo, nuvens, trilho, comprimento: trilho.getLength(), passeio: [84, 300], chaves, porta };
 }
 
 /* --- o monstro --- */
@@ -8902,9 +8957,9 @@ function criarMonstro() {
   });
 
   let relogio = 0, tique = 0, torto = 0.34, fome = 0, tipo = '', comBracos = false;
-  function vestir(de) {
-    const p = deformarPersonagem(de), noPeito = peitoAberto(p), naBola = p.cabeca === 'esfera', [R, CY] = medidasDaBola(p);
-    boneco.vestir(p);
+  function vestir(de, variacao = VARIACOES[0]) {
+    const p = deformarPersonagem(de, variacao), noPeito = peitoAberto(p), naBola = p.cabeca === 'esfera', [R, CY] = medidasDaBola(p);
+    boneco.vestir(p); raiz.scale.setScalar(variacao.escala);
     tipo = noPeito ? 'peito' : p.cabeca === 'normal' ? TERROR.boca(p) : p.cabeca;
     const k = { esfera: 1.28, abobora: 1.3, sem: 1.22 }[p.cabeca] || 1.3;
     cabeca.scale.set(k, tipo === 'comprida' ? k * 1.1 : k, k); cabeca.position.y = naBola ? 24.6 : p.cabeca === 'abobora' ? 25.6 : p.cabeca === 'sem' ? 23.4 : 26.6;
@@ -8945,20 +9000,48 @@ function criarMonstro() {
 
 /* --- a partida --- */
 const backrooms = {
-  fase: null, monstro: null, captura: null, ticks: 0, pegas: 0, sala: -1, distancias: null, avisou: 0, passoDaRonda: 0, bate: 0, perigo: 0,
+  fase: null, monstros: [], captura: null, ticks: 0, pegas: 0, sala: -1, distancias: null, avisou: 0, bate: 0, perigo: 0,
   brilho: new Float32Array(SALAS.LADO ** 2), lampadas: [],
 
   montar() {
-    const m = this.monstro = { ...criarMonstro(), pos: { x: 0, y: 0, z: 0 }, antes: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 } };
-    m.raiz.visible = false; cena.add(m.raiz);
-    const li = document.createElement('li');
-    li.innerHTML = `<button type="button" id="mBackrooms" class="jogar" disabled>${desenharLabirinto()}<span><strong>${DEF_BACKROOMS.nome}</strong><small>${DEF_BACKROOMS.nivel}. ${DEF_BACKROOMS.resumo}</small></span><span class="marca">Recorde<b data-recorde="${DEF_BACKROOMS.id}"></b></span></button>`;
+    const li = document.createElement('li'), { def } = this.dificuldade();
+    li.innerHTML = `<button type="button" id="mBackrooms" class="jogar" disabled>${desenharLabirinto()}<span><strong>Backrooms</strong><small>${def.nivel}. ${def.resumo}</small></span><span class="marca">Recorde<b data-recorde="${def.id}"></b></span></button><div id="brNivel"></div><small id="brResumo" role="status"></small>`;
     $('fases').append(li);
+    this.niveis = montarCampos($('brNivel'), [{ tipo: 'opcoes', nome: 'nivel', rotulo: 'Dificuldade', opcoes: Object.fromEntries(Object.entries(DIFICULDADES).map(([nome, d]) => [nome, d.rotulo])) }], (_, nome) => { som.iniciar(); som.clique(); this.escolher(nome); });
+    this.mostrarNivel();
     const prever = () => { if (jogo.estado === 'menu' && !jogo.fase.backrooms) { if (this.fase) usarFase(this.fase); else this.sortear(); visao.tempoMenu = 0; } };
     $('mBackrooms').addEventListener('click', () => this.jogar());
     for (const quando of ['pointerenter', 'focus']) $('mBackrooms').addEventListener(quando, prever);
+  },
+  /* O primeiro monstro: o único no fácil. */
+  get monstro() { return this.monstros[0] || this.criar(); },
+  get ativos() { return this.monstros.slice(0, this.fase ? this.fase.covis.length : 1); },
+  criar() {
+    const i = this.monstros.length, m = { ...criarMonstro(), i, variacao: VARIACOES[i % VARIACOES.length], pos: { x: 0, y: 0, z: 0 }, antes: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, modo: 'sono' };
+    m.raiz.visible = false; cena.add(m.raiz);
+    this.monstros.push(m);
+    return m;
+  },
+
+  /* --- dificuldade --- */
+  dificuldade: () => DIFICULDADES[dados.config.backrooms],
+  acima() { const nomes = Object.keys(DIFICULDADES); return nomes[nomes.indexOf(dados.config.backrooms) + 1] || null; },
+  escolher(nome) {
+    if (!nome || nome === dados.config.backrooms) return;
+    dados.config.backrooms = nome; salvarDados();
+    this.mostrarNivel();
+    if (jogo.fase.backrooms) this.sortear(); else if (this.fase) this.descartar(); // o labirinto de antes era de outra dificuldade
+  },
+  mostrarNivel() {
+    const { def, resumo } = this.dificuldade();
+    this.niveis({ nivel: dados.config.backrooms });
+    $('brResumo').textContent = resumo; $('mBackrooms').querySelector('[data-recorde]').dataset.recorde = def.id;
     interface_.atualizarRecordes();
   },
+  dica() {
+    return { medio: 'Ache 3 chaves e a saída. São 2 monstros: enquanto um persegue, o outro tenta fechar o caminho. Não pare de pular!', dificil: 'Ache 3 chaves e a saída. São 3 monstros, mais rápidos. Espinhos, serras e barras matam: pule por cima!' }[dados.config.backrooms] || '';
+  },
+
   jogar() {
     jogo.teste = false; jogo.indice = -1;
     if (!this.fase) this.sortear(); else if (jogo.fase !== this.fase) usarFase(this.fase);
@@ -8967,28 +9050,36 @@ const backrooms = {
 
   /* Outra partida, outro labirinto; o que a prévia do menu mostrou ainda não foi jogado, então vale. */
   novaPartida() { if (this.ticks) this.sortear(); else this.vestir(); },
-  vestir() { if (jogo.fase.backrooms) this.monstro.vestir(dados.personagem); },
+  vestir() { if (jogo.fase.backrooms) for (const m of this.ativos) m.vestir(dados.personagem, m.variacao); },
   /* Entrou ou saiu do labirinto. */
   trocou(dentro) {
     document.documentElement.classList.toggle('backrooms', dentro);
     agua.visible = !dentro;
-    if (!dentro) { this.captura = null; if (this.monstro) this.monstro.raiz.visible = false; }
+    if (!dentro) { this.captura = null; for (const m of this.monstros) m.raiz.visible = false; }
   },
 
   /* Sorteia outro labirinto e põe tudo no lugar. Chamado a cada partida. */
   sortear(semente = Math.floor(Math.random() * 2 ** 31)) {
-    const velha = this.fase, fase = this.fase = montarBackrooms(semente), m = this.monstro, sorte = sorteador(semente + 5);
+    const velha = this.fase, fase = this.fase = montarBackrooms(semente, this.dificuldade()), sorte = sorteador(semente + 5);
     fase.mundo = montarCenarioBackrooms(fase);
     usarFase(fase);
-    if (velha) { velha.mundo.porta.letreiro.material.map.dispose(); velha.mundo.porta.letreiro.material.dispose(); descartarMundo(velha.mundo); }
+    if (velha) this.descartar(velha);
     this.lampadas = Array.from(this.brilho, (_, i) => { const r = sorte(); return { forca: i === fase.largada ? 1 : r < 0.13 ? 0.05 : 0.82 + sorte() * 0.18, falha: r > 0.86 && i !== fase.largada, fase: sorte() * 90 }; });
     this.lampadas.forEach((l, i) => { this.brilho[i] = l.forca; });
     Object.assign(this, { captura: null, ticks: 0, pegas: 0, sala: -1, avisou: -1e9, bate: 0, perigo: 0 });
-    Object.assign(m.pos, centroDaSala(fase.monstroEm), { y: FISICA.FOLGA }); Object.assign(m.antes, m.pos); Object.assign(m.vel, { x: 0, y: 0, z: 0 });
-    Object.assign(m, { modo: 'sono', embalo: MONSTRO.EMBALO[0], yaw: sorte() * PI2, noChao: true, alvo: null, destino: -1, mapa: null, perdeu: 0, apressado: false, impacto: 0 });
-    m.vestir(dados.personagem);
+    while (this.monstros.length < fase.covis.length) this.criar();
+    for (const m of this.monstros) m.raiz.visible = false;
+    for (const m of this.ativos) {
+      Object.assign(m.pos, centroDaSala(fase.covis[m.i]), { y: FISICA.FOLGA }); Object.assign(m.antes, m.pos); Object.assign(m.vel, { x: 0, y: 0, z: 0 });
+      Object.assign(m, { modo: 'sono', embalo: MONSTRO.EMBALO[0], yaw: sorte() * PI2, noChao: true, alvo: null, destino: -1, mapa: null, perdeu: 0, apressado: false, impacto: 0, passoDaRonda: 0 });
+      m.vestir(dados.personagem, m.variacao);
+    }
     MATERIAL_BACKROOMS.uniforms.uPorta.value.set(fase.saida.x, 150, fase.saida.z);
     this.pintarPorta();
+  },
+  descartar(fase = this.fase) {
+    fase.mundo.porta.letreiro.material.map.dispose(); fase.mundo.porta.letreiro.material.dispose(); descartarMundo(fase.mundo);
+    if (fase === this.fase) this.fase = null;
   },
   pintarPorta() {
     const aberta = this.pegas === SALAS.CHAVES;
@@ -9017,75 +9108,98 @@ const backrooms = {
   pegarChave(c) {
     c.pega = true; c.grupo.visible = false; this.pegas++;
     som.checkpoint(); efeitos.comemorar('check', 40);
-    const m = this.monstro;
-    if (this.faltam()) interface_.avisar(`Chave ${this.pegas} de ${SALAS.CHAVES}. Ele ouviu!`); else { som.destrancar(); interface_.avisar('A saída abriu! Corra!'); }
-    if (m.modo !== 'cacada') Object.assign(m, { modo: 'ronda', destino: c.sala, mapa: distanciasDe(this.fase.lab.vizinhas, c.sala), apressado: true }); // vem ver o que foi
+    const mapa = distanciasDe(this.fase.lab.vizinhas, c.sala), m = this.ativos.filter(o => o.modo !== 'cacada').sort((a, b) => mapa[salaEm(a.pos)] - mapa[salaEm(b.pos)])[0];
+    if (this.faltam()) interface_.avisar(`Chave ${this.pegas} de ${SALAS.CHAVES}. ${this.ativos.length > 1 ? 'Um deles' : 'Ele'} ouviu!`); else { som.destrancar(); interface_.avisar('A saída abriu! Corra!'); }
+    if (m) Object.assign(m, { modo: 'ronda', destino: c.sala, mapa, apressado: true }); // o mais perto vem ver o que foi
     this.pintarPorta(); mostrarProgresso();
   },
 
   /* Oito vezes por segundo: vê você? para onde ir? */
-  pensar(j) {
-    const m = this.monstro, { lab, muros } = this.fase, aqui = salaEm(m.pos), daqui = { x: m.pos.x, y: 60, z: m.pos.z }, voce = { x: j.pos.x, y: 60, z: j.pos.z };
+  pensar(j, m = this.monstro) {
+    const outro = m.i ? 1 : 0, [de, ate] = MONSTRO.RONDA[outro], { lab, muros } = this.fase, aqui = salaEm(m.pos), daqui = { x: m.pos.x, y: 60, z: m.pos.z }, voce = { x: j.pos.x, y: 60, z: j.pos.z };
     const perto = Math.hypot(voce.x - daqui.x, voce.z - daqui.z), salas = this.distancias[aqui], ve = !ajustes.voando && perto < MONSTRO.VISTA && caminhoLivre(muros, daqui, voce, 4) === 1;
-    if (m.modo === 'sono') { if (this.ticks < MONSTRO.SONO * FISICA.TICKS) return; m.modo = 'ronda'; }
-    if (m.modo === 'ronda' && (ve || (salas <= 1 && !ajustes.voando))) { Object.assign(m, { modo: 'cacada', perdeu: 0 }); this.longe(1400, () => som.grito()); }
+    if (m.modo === 'sono') { if (this.ticks < (MONSTRO.SONO + MONSTRO.ATRASO * m.i) * FISICA.TICKS) return; m.modo = 'ronda'; }
+    if (m.modo === 'ronda' && (ve || (salas <= 1 && !ajustes.voando))) { Object.assign(m, { modo: 'cacada', perdeu: 0 }); this.longe(m, 1400, () => som.grito()); }
     else if (m.modo === 'cacada') {
       if (!ajustes.voando && (ve || salas <= 2)) m.perdeu = 0;
-      else if ((m.perdeu += 1 / 8) > MONSTRO.FOLEGO) Object.assign(m, { modo: 'ronda', destino: -1, apressado: false });
+      else if ((m.perdeu += 1 / 8) > MONSTRO.FOLEGO[outro]) Object.assign(m, { modo: 'ronda', destino: -1, apressado: false });
     }
     if (m.modo === 'ronda' && (m.destino < 0 || aqui === m.destino)) { // ronda sempre por perto de você
-      const perto = this.distancias.reduce((l, d, i) => { if (d >= 2 && d <= 5 && i !== aqui) l.push(i); return l; }, []);
-      m.destino = lab.sortear(perto); m.mapa = distanciasDe(lab.vizinhas, m.destino); m.apressado = salas > 6;
+      const perto = this.distancias.reduce((l, d, i) => { if (d >= de && d <= ate && i !== aqui) l.push(i); return l; }, []);
+      m.destino = lab.sortear(perto);
+      if (this.ativos.length > 1) { // cada um ronda um lado
+        const folga = s => { const o = centroDaSala(s); return Math.min(...this.ativos.filter(x => x !== m).map(x => Math.hypot(x.pos.x - o.x, x.pos.z - o.z))); };
+        for (let k = 0; k < 3; k++) { const outra = lab.sortear(perto); if (folga(outra) > folga(m.destino)) m.destino = outra; }
+      }
+      m.mapa = distanciasDe(lab.vizinhas, m.destino); m.apressado = salas > ate + 1;
     }
     const livre = o => caminhoLivre(muros, daqui, { x: o.x, y: 60, z: o.z }, 21) === 1;
     if (m.modo === 'cacada' && (salas === 0 || ve) && (salas === 0 || livre(voce))) { m.alvo = voce; return; }
     // Vai reto até a sala mais adiante do caminho que dê para alcançar sem encostar em uma quina.
-    const mapa = m.modo === 'cacada' ? this.distancias : m.mapa;
+    let mapa = m.modo === 'cacada' ? this.distancias : m.mapa, adiante = 6;
+    if (m.modo === 'cacada') { // outro já vem por este caminho, mais perto de você: este dá a volta, para cercar
+      const naFrente = this.ativos.find(o => { const d = this.distancias[salaEm(o.pos)]; return o !== m && o.modo === 'cacada' && d > 0 && (d < salas || (d === salas && o.i < m.i)); });
+      const volta = naFrente && distanciasDe(lab.vizinhas, this.sala, salaEm(naFrente.pos));
+      if (volta && volta[aqui] > 0 && volta[aqui] <= salas + 4) { mapa = volta; adiante = 2; } // olhando mais longe, cortaria caminho pela sala do outro
+    }
     let s = aqui; m.alvo = centroDaSala(aqui);
-    for (let k = 0; k < 6 && mapa[s] > 0; k++) {
-      s = lab.vizinhas[s].find(v => mapa[v] < mapa[s]);
+    for (let k = 0; k < adiante && mapa[s] > 0; k++) {
+      s = lab.vizinhas[s].find(v => mapa[v] >= 0 && mapa[v] < mapa[s]);
       const o = centroDaSala(s);
       if (!livre(o)) break;
       m.alvo = o;
     }
   },
-  moverMonstro(j) {
-    const m = this.monstro, { RITMO, EMBALO, GANHO, CURVA, GIRO, BOTE } = MONSTRO, { pos, vel } = m;
+  moverMonstro(j) { for (const m of this.ativos) { this.andar(j, m); if (this.captura) return; } },
+  andar(j, m) {
+    const { RITMO, EMBALO, GANHO, CURVA, GIRO, BOTE } = MONSTRO, { pos, vel } = m;
     Object.assign(m.antes, pos);
-    if (this.ticks % 16 === 0) this.pensar(j);
+    if ((this.ticks + m.i * 5) % 16 === 0) this.pensar(j, m);
     if (!m.alvo || m.modo === 'sono') return;
     if (m.modo === 'cacada' && this.distancias[salaEm(pos)] === 0) m.alvo = j.pos;
     const pula = m.modo === 'cacada' || m.apressado, dx = m.alvo.x - pos.x, dz = m.alvo.z - pos.z, quer = Math.atan2(-dx, -dz), falta = Math.atan2(Math.sin(quer - m.yaw), Math.cos(quer - m.yaw)), torto = Math.abs(falta);
     m.yaw += limitar(falta, -GIRO * DT, GIRO * DT);
     if (!pula) m.embalo = Math.max(EMBALO[0], m.embalo - 200 * DT); else if (torto > 0.7) m.embalo = Math.max(EMBALO[0], m.embalo - CURVA * DT);
-    // Aqui entram os 50%: o embalo cresce como o seu, e ele anda metade.
-    const v = Math.hypot(dx, dz) < 6 ? 0 : RITMO * m.embalo * (torto > 1.2 ? 0.45 : 1), sobe = vel.y;
+    // Aqui entram os 50%: o embalo cresce como o seu, e ele anda metade. Colado em outro monstro, deixa o outro ir na frente.
+    const colado = this.ativos.some(o => o.i < m.i && Math.hypot(o.pos.x - pos.x, o.pos.z - pos.z) < 70);
+    const v = Math.hypot(dx, dz) < 6 ? 0 : RITMO * this.dificuldade().pressa * m.embalo * (torto > 1.2 ? 0.45 : 1) * (colado ? 0.5 : 1), sobe = vel.y;
     vel.x = -Math.sin(m.yaw) * v; vel.z = -Math.cos(m.yaw) * v; vel.y = 0;
     const blocos = this.fase.perto(pos);
     deslizar(blocos, pos, vel); pos.y = m.antes.y; desencravar(blocos, pos);
 
     vel.y = sobe;
-    if (m.noChao && pula) { m.noChao = false; vel.y = FISICA.PULO; this.longe(1500, () => som.puloDoMonstro()); }
+    if (m.noChao && pula) { m.noChao = false; vel.y = FISICA.PULO; this.longe(m, 1500, () => som.puloDoMonstro()); }
     if (!m.noChao) {
       pos.y += (vel.y - FISICA.GRAVIDADE * DT / 2) * DT; vel.y -= FISICA.GRAVIDADE * DT;
       if (pos.y <= FISICA.FOLGA) { m.impacto = -vel.y; pos.y = FISICA.FOLGA; vel.y = 0; m.noChao = true; m.embalo = Math.min(bhopFacil() ? EMBALO[1] : MONSTRO.AUGE_CLASSICO, m.embalo + GANHO); }
-    } else if ((this.passoDaRonda += DT) > 0.47) { this.passoDaRonda = 0; if (v) this.longe(1100, () => som.passoDoMonstro()); }
+    } else if ((m.passoDaRonda += DT) > 0.47) { m.passoDaRonda = 0; if (v) this.longe(m, 1100, () => som.passoDoMonstro()); }
 
-    if (!ajustes.voando && Math.hypot(pos.x - j.pos.x, pos.z - j.pos.z) < BOTE && Math.abs(pos.y - j.pos.y) < 66) this.capturar(j);
+    if (!ajustes.voando && Math.hypot(pos.x - j.pos.x, pos.z - j.pos.z) < BOTE && Math.abs(pos.y - j.pos.y) < 66) this.capturar(j, m);
   },
-  /* Toca um som do lugar onde o monstro está. */
-  longe(alcance, tocar) {
-    const { pos } = this.monstro, dx = pos.x - camera.position.x, dz = pos.z - camera.position.z, d = Math.hypot(dx, dz), a = Math.atan2(-dx, -dz) - olhar.yaw;
+  /* Toca um som do lugar onde o monstro `m` está. */
+  longe({ pos }, alcance, tocar) {
+    const dx = pos.x - camera.position.x, dz = pos.z - camera.position.z, d = Math.hypot(dx, dz), a = Math.atan2(-dx, -dz) - olhar.yaw;
     som.deLado(Math.max(0, 1 - d / alcance) ** 1.5, -Math.sin(a) * Math.min(1, d / 120) * 0.85, tocar);
   },
 
-  capturar(j) {
-    jogo.estado = 'fim'; jogo.tentativa++; jogo.ritmo = 0;
+  capturar(j, m = this.monstro) {
     $('hud').hidden = true;
-    soltarTudo(); terceira.danca.parar(); this.calar(); som.susto(); efeitos.falar('queda');
-    const m = this.monstro, yaw = Math.atan2(j.pos.x - m.pos.x, j.pos.z - m.pos.z);
-    this.captura = { t: 0, x: j.pos.x, y: Math.min(j.pos.y + FISICA.OLHOS, SALAS.TETO - 46), z: j.pos.z, yaw, de: olhar.yaw, pitch: olhar.pitch, dist: Math.max(60, Math.hypot(m.pos.x - j.pos.x, m.pos.z - j.pos.z)) };
-    $('fTitulo').textContent = 'Ele pegou você'; $('fRecorde').hidden = $('fProxima').hidden = $('fDiferenca').hidden = true;
+    som.susto();
+    const yaw = Math.atan2(j.pos.x - m.pos.x, j.pos.z - m.pos.z);
+    this.captura = { m, t: 0, x: j.pos.x, y: Math.min(j.pos.y + FISICA.OLHOS, SALAS.TETO - 46), z: j.pos.z, yaw, de: olhar.yaw, pitch: olhar.pitch, dist: Math.max(60, Math.hypot(m.pos.x - j.pos.x, m.pos.z - j.pos.z)) };
+    this.perder('Ele pegou você', 1500);
+  },
+  /* Encostou em uma parte que mata: aqui não há checkpoint, a partida acaba. */
+  morrer(j, { perigo }) {
+    som.morte(); $('clarao').classList.add('morte'); interface_.animar('clarao');
+    const v = Math.hypot(j.vel.x, j.vel.z), r = v > 40 ? 40 / v : 0; // cai um pouco para trás, para se ver o que foi
+    this.captura = { tombo: true, t: 0, x: j.pos.x, y: j.pos.y + FISICA.OLHOS, z: j.pos.z, rx: -j.vel.x * r, rz: -j.vel.z * r, de: olhar.yaw, pitch: olhar.pitch };
+    this.perder({ espinhos: 'Os espinhos pegaram você', serra: 'A serra pegou você', barra: 'A barra pegou você' }[perigo], 1100);
+  },
+  perder(titulo, espera) {
+    jogo.estado = 'fim'; jogo.tentativa++; jogo.ritmo = 0;
+    soltarTudo(); terceira.danca.parar(); this.calar(); efeitos.falar('queda');
+    $('fTitulo').textContent = titulo; $('fRecorde').hidden = $('fProxima').hidden = $('fDiferenca').hidden = true;
     $('fTempo').textContent = formatarTempo(msDeTicks(jogo.ticks)); $('fVel').textContent = `${Math.round(jogo.velMax)} u/s`; $('fPulos').textContent = jogo.pulos;
     $('fRotulo').textContent = 'Chaves'; $('fComparacao').textContent = `${this.pegas} de ${SALAS.CHAVES}`;
     $('fDeNovo').textContent = 'Tentar de novo'; $('fDeNovo').classList.add('principal');
@@ -9094,15 +9208,23 @@ const backrooms = {
       if (jogo.estado !== 'fim' || jogo.tentativa !== vez) return;
       if (document.pointerLockElement) document.exitPointerLock();
       interface_.mostrar('fim'); $('fDeNovo').focus();
-    }, 1500);
+    }, espera);
   },
   /* A câmera vira para ele, que chega com o rosto na altura dos seus olhos. */
   olharParaEle(dt) {
-    const c = this.captura, m = this.monstro, k = suave(0, 0.2, c.t), treme = poucoMovimento ? 0 : 1.6 * Math.exp(-c.t * 1.5), vira = Math.atan2(Math.sin(c.yaw - c.de), Math.cos(c.yaw - c.de)), d = misturar(c.dist, m.perto(), suave(0.05, 0.42, c.t));
+    const c = this.captura, { m } = c;
+    if (c.tombo) { // morreu no chão: a câmera cai de lado
+      const k = suave(0, poucoMovimento ? 0.01 : 0.55, c.t += dt);
+      camera.position.set(c.x + c.rx * k, misturar(c.y, 16, k * k), c.z + c.rz * k); camera.rotation.set(misturar(c.pitch, 0.1, k), c.de, k * 1.15);
+      terceira.boneco.raiz.visible = false; terceira.recuo = 0;
+      return;
+    }
+    const k = suave(0, 0.2, c.t), treme = poucoMovimento ? 0 : 1.6 * Math.exp(-c.t * 1.5), vira = Math.atan2(Math.sin(c.yaw - c.de), Math.cos(c.yaw - c.de)), d = misturar(c.dist, m.perto(), suave(0.05, 0.42, c.t));
     c.t += dt;
     camera.position.set(c.x + Math.sin(c.t * 61) * treme, c.y + Math.sin(c.t * 73) * treme, c.z + Math.sin(c.t * 67) * treme);
     camera.rotation.set(misturar(c.pitch, 0, k), c.de + vira * k, Math.sin(c.t * 47) * treme * 0.012);
-    m.raiz.visible = true; terceira.boneco.raiz.visible = false; terceira.recuo = 0;
+    for (const o of this.ativos) o.raiz.visible = o === m; // os outros não tapam o rosto dele
+    terceira.boneco.raiz.visible = false; terceira.recuo = 0;
     m.animar(dt, { vel: 0, velY: 0, noChao: true, cacando: true, bote: suave(0.05, 0.4, c.t) });
     m.raiz.rotation.y = c.yaw + PI; m.raiz.position.set(c.x - Math.sin(c.yaw) * d, 0, c.z - Math.cos(c.yaw) * d);
     m.raiz.updateMatrixWorld(true); m.foco.getWorldPosition(vAlvo);
@@ -9111,29 +9233,29 @@ const backrooms = {
 
   /* A cada quadro: lâmpadas, chaves, monstro, sons e avisos na tela. */
   mover(dt, noMenu) {
-    const m = this.monstro, { fase } = this, { estado } = jogo, pausado = estado === 'pausado', relogio = efeitos.relogio, t = limitar(jogo.acumulado / DT, 0, 1);
+    const { fase, ativos } = this, { estado } = jogo, pausado = estado === 'pausado', relogio = efeitos.relogio, t = limitar(jogo.acumulado / DT, 0, 1);
     for (const c of fase.mundo.chaves) if (!c.pega) { c.corpo.rotation.y += pausado ? 0 : dt * 1.8; c.corpo.position.y = 58 + Math.sin(relogio * 2 + c.sala) * 4; }
-    m.raiz.visible = !noMenu;
-    if (!this.captura) {
-      if (!noMenu) {
-        m.raiz.position.set(misturar(m.antes.x, m.pos.x, t), misturar(m.antes.y, m.pos.y, t), misturar(m.antes.z, m.pos.z, t)); m.raiz.rotation.y = m.yaw;
-        if (!pausado) m.animar(dt, { vel: Math.hypot(m.vel.x, m.vel.z), velY: m.vel.y, noChao: m.noChao, impacto: m.impacto, cacando: m.modo === 'cacada' });
-        m.impacto = 0;
-      }
+    const daCamera = (x, z) => Math.hypot(x - camera.position.x, z - camera.position.z);
+    for (const { p, grupo } of fase.mundo.pecas) grupo.visible = daCamera(p.x, p.z) < 1500; // além disso, a escuridão já esconde
+    if (noMenu || !this.captura || this.captura.tombo) for (const m of ativos) {
+      m.raiz.visible = !noMenu && daCamera(m.pos.x, m.pos.z) < 2600;
+      if (!m.raiz.visible) continue;
+      m.raiz.position.set(misturar(m.antes.x, m.pos.x, t), misturar(m.antes.y, m.pos.y, t), misturar(m.antes.z, m.pos.z, t)); m.raiz.rotation.y = m.yaw;
+      if (!pausado) m.animar(dt, { vel: Math.hypot(m.vel.x, m.vel.z), velY: m.vel.y, noChao: m.noChao, impacto: m.impacto, cacando: m.modo === 'cacada' });
+      m.impacto = 0;
     }
-    // Lâmpadas: algumas falham devagar, e todas enfraquecem perto dele.
+    // Lâmpadas: algumas falham devagar, e todas enfraquecem perto deles.
     const dadosDaLuz = LAMPADAS.image.data;
     this.lampadas.forEach((l, i) => {
       const o = centroDaSala(i), falha = l.falha && !poucoMovimento ? 0.35 + 0.65 * suave(-0.5, 0.1, Math.sin(relogio * 2.3 + l.fase) + 0.6 * Math.sin(relogio * 5.1 + l.fase * 2)) : 1;
-      const escuro = noMenu ? 1 : 0.16 + 0.84 * suave(120, 560, Math.hypot(o.x - m.pos.x, o.z - m.pos.z));
+      const escuro = noMenu ? 1 : 0.16 + 0.84 * suave(120, 560, Math.min(...ativos.map(m => Math.hypot(o.x - m.pos.x, o.z - m.pos.z))));
       this.brilho[i] += (l.forca * falha * escuro - this.brilho[i]) * (1 - Math.exp(-dt * 7));
       dadosDaLuz[i * 4] = Math.round(this.brilho[i] * 255);
     });
     LAMPADAS.needsUpdate = true;
     if (noMenu) return;
 
-    const perto = Math.hypot(m.pos.x - jogo.jogador.pos.x, m.pos.z - jogo.jogador.pos.z), acordado = estado === 'jogando' && m.modo !== 'sono';
-    this.perigo = acordado ? 1 - suave(160, m.modo === 'cacada' ? 1100 : 620, perto) : 0;
+    this.perigo = Math.max(0, ...ativos.filter(m => estado === 'jogando' && m.modo !== 'sono').map(m => 1 - suave(160, m.modo === 'cacada' ? 1100 : 620, Math.hypot(m.pos.x - jogo.jogador.pos.x, m.pos.z - jogo.jogador.pos.z))));
     const veu = estado === 'fim' ? 0 : Math.round(this.perigo * 20) / 20;
     if (veu !== this.veu) { this.veu = veu; $('perigo').style.opacity = veu * 0.9; }
     if (estado !== 'jogando') return;
