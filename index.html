@@ -135,7 +135,11 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .amostras button i { display: block; height: 30px; }
 .amostras button span { display: block; padding: 5px 8px 6px; }
 .amostras canvas, .figuras canvas { position: static; display: block; width: 100%; height: auto; }
-#bConjuntos { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } #bConjuntos button { width: auto; font-size: 13.5px; display: grid; align-content: start; } #bConjuntos canvas { aspect-ratio: 10 / 11; }
+:is(#bConjuntos, #kitsLista) { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } :is(#bConjuntos, #kitsLista) button { width: auto; font-size: 13.5px; display: grid; align-content: start; } :is(#bConjuntos, #kitsLista) canvas { aspect-ratio: 10 / 11; }
+#kits > * + * { margin-top: 10px; } #kits > legend + * { margin-top: 0; } .roupas, .roupas fieldset { min-width: 0; }
+#kitsLista i { height: 7px; } #kitsLista span { overflow-wrap: anywhere; } #kitsLista .mudado { border-color: var(--ouro); border-style: dashed; }
+#kitsNovo i { position: relative; height: auto; aspect-ratio: 10 / 11; } #kitsNovo i::before, #kitsNovo i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 38px; height: 8px; margin: -4px 0 0 -19px; background: var(--principal); } #kitsNovo i::after { transform: rotate(90deg); }
+#kitsNome { flex: 1 1 140px; width: auto; min-width: 0; } #kitsAviso { flex: 1 1 200px; font-size: 15px; color: var(--suave); } #kitsAviso:empty { display: none; } #kitsFala:not(:has(:not(:empty))) { display: none; }
 /* No computador, a prévia fica parada à esquerda enquanto a lista rola à direita. */
 @media (min-width: 761px) {
   html:not(.toque) #painelBoneco { grid-template-columns: 236px minmax(0, 1fr); gap: 16px 20px; } html:not(.toque) #painelBoneco > * { grid-column: 2; }
@@ -415,7 +419,7 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
 .toque .topo-faca { display: contents; }
 .toque .topo-faca figure { position: sticky; top: 0; z-index: 2; max-width: 330px; }
 .toque .topo-faca figcaption { display: none; }
-.toque #bPrevia { aspect-ratio: 5 / 4; } #bEstampa { flex: 1 1 100%; margin-bottom: 8px; } #bFala { flex: 1 1 100%; margin-top: 10px; } .toque #bConjuntos { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .toque #bConjuntos button { font-size: 12.5px; }
+.toque #bPrevia { aspect-ratio: 5 / 4; } #bEstampa { flex: 1 1 100%; margin-bottom: 8px; } #bFala { flex: 1 1 100%; margin-top: 10px; } .toque :is(#bConjuntos, #kitsLista) { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .toque :is(#bConjuntos, #kitsLista) button { font-size: 12.5px; }
 @media (orientation: landscape) { .so-empe { display: none; } }
 @media (orientation: portrait) {
   .toque .placa.dir { top: 84px; right: 0; padding-right: 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); }
@@ -556,7 +560,16 @@ html:not(.toque) .so-toque, .toque .so-teclado { display: none !important; }
       <div id="painelBoneco" class="grupo oficina">
         <div class="topo-faca">
           <figure><canvas id="bPrevia" tabindex="0" role="img" aria-label="Prévia do personagem. Arraste ou use as setas para girar. Clique em uma parte para ir às opções dela."></canvas><figcaption>Arraste para girar. Clique em uma parte do corpo ou acessório para trocar.</figcaption></figure>
-          <div id="bConjuntos" class="amostras" role="group" aria-label="Conjuntos prontos"></div>
+          <div class="roupas grupo">
+            <fieldset id="kits" class="so-cores"><legend>Meus kits</legend>
+              <p id="kitsVazio" class="vazio">Guarde o visual de agora, com roupa, cores, acessórios e faca, e volte a ele quando quiser.</p>
+              <div id="kitsLista" class="amostras" role="group" aria-label="Kits salvos"></div>
+              <div id="kitsBarra" class="linha" hidden><input id="kitsNome" type="text" aria-label="Nome do kit" autocomplete="off" spellcheck="false"><button id="kitsAtualizar" type="button" class="menor">Salvar mudanças</button><button id="kitsApagar" type="button" class="menor perigo">Apagar</button></div>
+              <div id="kitsFala" class="linha"><span id="kitsAviso" role="status"></span><button id="kitsVoltar" type="button" class="menor" hidden></button></div>
+              <div id="kitsFaca"></div>
+            </fieldset>
+            <fieldset class="so-cores"><legend>Conjuntos prontos</legend><div id="bConjuntos" class="amostras" role="group" aria-label="Conjuntos prontos"></div></fieldset>
+          </div>
         </div>
         <div id="bCamera"></div>
         <fieldset class="so-cores"><legend>Emotes</legend><div id="bEmotes" class="linha"></div>
@@ -2000,7 +2013,31 @@ const aparencia = {
 };
 
 /* ==========================================================================
-   9. EFEITOS VISUAIS: OS MÓDULOS
+   9. KITS: O QUE CADA UM GUARDA
+   Um kit é uma foto do visual: o personagem inteiro e a faca. As imagens da faca
+   são pesadas e ficam à parte; aqui vai só a chave de cada uma.
+   ========================================================================== */
+const MAX_KITS = 24, MAX_NOME_DO_KIT = 20;
+const limparNomeDoKit = nome => typeof nome === 'string' ? nome.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_NOME_DO_KIT).trim() : '';
+
+function validarKit(bruto) {
+  if (!bruto || typeof bruto !== 'object' || typeof bruto.id !== 'string' || !/^k[0-9a-z]{4,20}$/.test(bruto.id)) return null;
+  const kit = { id: bruto.id, nome: limparNomeDoKit(bruto.nome) || 'Kit', personagem: validarPersonagem(bruto.personagem), faca: validarFaca(bruto.faca) };
+  for (const peca of ['lamina', 'cabo']) if (typeof bruto[peca] === 'string' && /^[0-9a-z]{6,20}$/.test(bruto[peca])) kit[peca] = bruto[peca];
+  return kit;
+}
+function validarKits(brutos) {
+  const kits = [];
+  if (Array.isArray(brutos)) for (const bruto of brutos) {
+    const kit = validarKit(bruto);
+    if (kit && kits.length < MAX_KITS && !kits.some(k => k.id === kit.id)) kits.push(kit);
+  }
+  return kits;
+}
+
+
+/* ==========================================================================
+   10. EFEITOS VISUAIS: OS MÓDULOS
    Cada módulo liga e desliga sozinho e tem as próprias opções. Aqui ficam só a
    lista e os valores guardados; quem desenha são "Efeitos na cena" e "Efeitos na
    tela". Nada daqui chega à física, ao cronômetro ou aos recordes.
@@ -2134,7 +2171,7 @@ const COMBINACOES = [
 const montarCombinacao = receita => Object.fromEntries(DE_COMBINACAO.map(n => [n, { ...efeitoPadrao(n), ...receita[n], ligado: n in receita }]));
 
 /* ==========================================================================
-   10. RECORDES E CONFIGURAÇÕES
+   11. RECORDES E CONFIGURAÇÕES
    ========================================================================== */
 const CHAVE = 'franciscohop.v1';
 const LIMITES = { sensibilidade: [0.1, 10, 2], toque: [0.5, 10, 4], fov: [70, 120, 90], volume: [0, 100, 70], distancia: [110, 260, 170] }; // [mínimo, máximo, padrão]
@@ -2167,7 +2204,7 @@ function lerDados() {
   let salvo = {};
   try { salvo = JSON.parse(localStorage.getItem(CHAVE)) || {}; }
   catch { /* sem armazenamento ou conteúdo corrompido: começa do zero */ }
-  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true, bhop: salvo.config?.bhop === 'classico' ? 'classico' : 'facil', fps: LIMITES_DE_FPS.includes(salvo.config?.fps) ? salvo.config.fps : 0, resolucao: resolucaoSalva(salvo) };
+  const config = { autoPulo: salvo.config?.autoPulo !== false, strafeAuto: salvo.config?.strafeAuto !== false, terceira: salvo.config?.terceira === true, bhop: salvo.config?.bhop === 'classico' ? 'classico' : 'facil', fps: LIMITES_DE_FPS.includes(salvo.config?.fps) ? salvo.config.fps : 0, resolucao: resolucaoSalva(salvo), kitFaca: salvo.config?.kitFaca !== false };
   for (const [nome, [min, max, padrao]] of Object.entries(LIMITES)) {
     const v = salvo.config?.[nome];
     config[nome] = typeof v === 'number' && Number.isFinite(v) ? limitar(v, min, max) : padrao;
@@ -2185,7 +2222,8 @@ function lerDados() {
       if (typeof r.pista === 'string') recordes[id].pista = r.pista;
     }
   }
-  return { config, recordes, fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), interface: validarInterface(salvo.interface), efeitos: validarEfeitos(salvo.efeitos), ambiente: validarAmbiente(salvo.ambiente) };
+  const meusKits = validarKits(salvo.kits);
+  return { config, recordes, kits: meusKits, kit: meusKits.some(k => k.id === salvo.kit) ? salvo.kit : '', fases: minhas, faca: validarFaca(salvo.faca), personagem: validarPersonagem(salvo.personagem), interface: validarInterface(salvo.interface), efeitos: validarEfeitos(salvo.efeitos), ambiente: validarAmbiente(salvo.ambiente) };
 }
 
 const bhopFacil = () => dados.config.bhop !== 'classico';
@@ -2211,7 +2249,7 @@ const segundos = ms => `${(ms / 1000).toFixed(3).replace('.', ',')} s`;
 const formatarDiferenca = ms => (ms < 0 ? '−' : '+') + segundos(Math.abs(ms));
 
 /* ==========================================================================
-   11. SOM
+   12. SOM
    Tudo sintetizado na hora com Web Audio; nenhum arquivo é carregado.
    ========================================================================== */
 const som = {
@@ -2343,7 +2381,7 @@ const som = {
 };
 
 /* ==========================================================================
-   12. CENÁRIO
+   13. CENÁRIO
    Cânion low poly ao pôr do sol. Cada fase vira poucas malhas fundidas com
    cor por vértice, para gastar poucas chamadas de desenho.
    ========================================================================== */
@@ -2980,12 +3018,12 @@ function criarCiscos() {
 }
 
 /* ==========================================================================
-   13. IMAGENS NA FACA
+   14. IMAGENS NA FACA
    Cada peça tem uma folha: um desenho dela deitada, com a ponta para a direita.
    A imagem do jogador é desenhada na folha, e a folha veste a peça no jogo.
    Nada sai do aparelho: as imagens ficam no navegador, numa chave só delas.
    ========================================================================== */
-const CHAVE_IMAGENS = 'franciscohop.imagens';
+const CHAVE_IMAGENS = 'franciscohop.imagens', CHAVE_IMAGEM = 'franciscohop.imagem.'; // a segunda, mais a chave da imagem: as que os kits guardam
 const PECAS = { // nas unidades do canivete: comprimento, largura e centro da folha; os dois cabos dividem uma
   lamina: { comp: 11.7, larg: 2.2, meio: 5.22, cores: ['lamina1', 'lamina2'], degrade: [1, 10.4] },
   cabo: { comp: 11.7, larg: 2.6, meio: -5.18, cores: ['cabo1', 'cabo2'], degrade: [-0.4, -10.2] }
@@ -3025,10 +3063,26 @@ const imagens = {
     } finally { URL.revokeObjectURL(origem); }
   },
 
+  /* Nome curto tirado do conteúdo: a mesma imagem dá sempre a mesma chave. */
+  chaveDe(imagem) {
+    if (imagem.chave) return imagem.chave;
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < imagem.url.length; i++) { const c = imagem.url.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    return imagem.chave = (a >>> 0).toString(36).padStart(7, '0') + (b >>> 0).toString(36).padStart(7, '0');
+  },
+  /* Lê uma imagem guardada: o próprio desenho ou "kit:" e a chave dele. */
+  async recuperar(guardada) {
+    try {
+      const url = guardada?.startsWith?.('kit:') ? localStorage.getItem(CHAVE_IMAGEM + guardada.slice(4)) : guardada;
+      if (typeof url !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(url)) return null;
+      return { url, tela: this.desenhar(await this.abrir(url), 1024), numero: ++this.contagem };
+    } catch { return null; /* imagem estragada: fica a pintura */ }
+  },
+
   guardar() {
     try {
       const g = {};
-      for (const peca in PECAS) if (this[peca]) g[peca] = this[peca].url;
+      for (const peca in PECAS) if (this[peca]) g[peca] = localStorage.getItem(CHAVE_IMAGEM + this.chaveDe(this[peca])) === null ? this[peca].url : 'kit:' + this.chaveDe(this[peca]);
       if (Object.keys(g).length) localStorage.setItem(CHAVE_IMAGENS, JSON.stringify(g)); else localStorage.removeItem(CHAVE_IMAGENS);
       return true;
     } catch { return false; }
@@ -3036,11 +3090,7 @@ const imagens = {
   async lembrar() {
     let g = null;
     try { g = JSON.parse(localStorage.getItem(CHAVE_IMAGENS)); } catch { /* sem armazenamento: começa sem imagens */ }
-    await Promise.all(Object.keys(PECAS).map(async peca => {
-      const url = g?.[peca];
-      if (typeof url !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(url)) return;
-      try { this[peca] = { url, tela: this.desenhar(await this.abrir(url), 1024), numero: ++this.contagem }; } catch { /* imagem estragada: fica a pintura */ }
-    }));
+    await Promise.all(Object.keys(PECAS).map(async peca => { this[peca] = await this.recuperar(g?.[peca]); }));
   }
 };
 
@@ -3099,7 +3149,7 @@ function mapear(geometria, peca, desvio = 0) {
 }
 
 /* ==========================================================================
-   14. CANIVETE BORBOLETA
+   15. CANIVETE BORBOLETA
    Um treinador branco, de ponta redonda e sem fio, que flutua no canto da tela.
    Vive em uma cena própria, desenhada por cima do mundo, para nunca atravessar
    paredes nem deformar com o campo de visão. É só visual: não altera a física.
@@ -3647,7 +3697,7 @@ function criarCanivete(renderer) {
 }
 
 /* ==========================================================================
-   15. BONECO
+   16. BONECO
    O personagem visto em terceira pessoa. Só visual: a física continua sendo a
    caixa de 32 x 72. Olha para -z, com os pés na origem. Cada osso é um grupo com
    duas malhas, uma que recebe luz e outra que brilha sozinha; trocar um item
@@ -4439,7 +4489,7 @@ function criarBoneco() {
 }
 
 /* ==========================================================================
-   16. EMOTES
+   17. EMOTES
    Danças e acrobacias do personagem, feitas do zero para este jogo. É só aparência:
    a caixa de colisão fica parada no lugar.
 
@@ -4870,7 +4920,7 @@ function criarCarro() {
 }
 
 /* ==========================================================================
-   17. MASCOTE E PLAQUINHAS
+   18. MASCOTE E PLAQUINHAS
    Um companheiro que flutua por perto e comenta a corrida, e as plaquinhas de
    texto que aparecem na cena: o balão dele e a etiqueta com o nome do jogador.
    ========================================================================== */
@@ -5037,7 +5087,7 @@ function criarMascote() {
 }
 
 /* ==========================================================================
-   18. EFEITOS NA CENA
+   19. EFEITOS NA CENA
    Rastro, anéis, faíscas, clima e contorno. Cada tipo é uma malha só, refeita ou
    deslocada a cada quadro; desligado, não custa nada. O jogo e a prévia da aba
    Efeitos usam o mesmo código, cada um com o próprio conjunto.
@@ -5890,7 +5940,7 @@ const PARTES_DE_TERROR = {
 const CORTE_DA_BOLA = 0.6, EIXO_DA_BOLA = 0.72;
 
 /* ==========================================================================
-   19. INTERFACE
+   20. INTERFACE
    ========================================================================== */
 const $ = id => document.getElementById(id);
 const tela = $('tela');
@@ -5972,13 +6022,14 @@ function ligarAbas(lista, aoAbrir = () => {}) {
 function comCerteza(botao, acao, precisa = () => true) {
   const rotulo = botao.textContent;
   let tempo = 0;
+  const desistir = () => { clearTimeout(tempo); botao.classList.remove('certeza'); botao.textContent = rotulo; };
   botao.addEventListener('click', () => {
-    clearTimeout(tempo);
-    if (!precisa()) { acao(); return; }
-    if (botao.classList.contains('certeza')) { botao.classList.remove('certeza'); botao.textContent = rotulo; acao(); return; }
+    if (!precisa()) { desistir(); acao(); return; }
+    if (botao.classList.contains('certeza')) { desistir(); acao(); return; }
     botao.classList.add('certeza'); botao.textContent = 'Tem certeza?';
-    tempo = setTimeout(() => { botao.classList.remove('certeza'); botao.textContent = rotulo; }, 3000);
+    tempo = setTimeout(desistir, 3000);
   });
+  return desistir;
 }
 
 /* Dicas do tutorial. As duas primeiras mudam conforme o pulo automático. */
@@ -6207,7 +6258,7 @@ const interface_ = {
 };
 
 /* ==========================================================================
-   20. EFEITOS NA TELA
+   21. EFEITOS NA TELA
    Teclas, mira e medidores. O HUD do jogo e a prévia da aba Efeitos montam o
    mesmo conjunto, cada um na própria caixa.
    ========================================================================== */
@@ -6265,7 +6316,7 @@ function criarMostradores(caixa) {
 }
 
 /* ==========================================================================
-   21. JOGO
+   22. JOGO
    ========================================================================== */
 const fases = [...FASES, ...dados.fases].map(montarFase); // as três do jogo e, depois delas, as criadas no editor
 const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6967,7 +7018,7 @@ function quadro(agora) {
 
 
 /* ==========================================================================
-   22. TOQUE
+   23. TOQUE
    Celular e tablet: o polegar esquerdo anda, o direito olha. O botão de pular
    também gira a câmera quando o dedo desliza, então um polegar só faz o bhop.
    ========================================================================== */
@@ -7102,7 +7153,7 @@ const toque = {
 };
 
 /* ==========================================================================
-   23. ABA FACA
+   24. ABA FACA
    ========================================================================== */
 const oficina = {
   camera: new THREE.PerspectiveCamera(74, 16 / 9, 4, 42000),
@@ -7162,6 +7213,7 @@ const oficina = {
     });
     if (!$('kImagens').hidden) this.mostrarImagem();
     if (guardar) salvarDados();
+    kits.pintar();
   },
 
   /* --- aba Imagens --- */
@@ -7305,7 +7357,7 @@ const oficina = {
 };
 
 /* ==========================================================================
-   24. TERCEIRA PESSOA (F3)
+   25. TERCEIRA PESSOA (F3)
    Só muda de onde se vê: a física, a mira e os recordes são os mesmos.
    ========================================================================== */
 /* Até que fração do caminho de `a` a `b` uma esfera anda sem encostar em uma plataforma. */
@@ -7424,7 +7476,7 @@ const terceira = {
 };
 
 /* ==========================================================================
-   25. ABA PERSONAGEM
+   26. ABA PERSONAGEM
    Tem um cenário próprio e pequeno: um pedestal sob o céu da vez. A prévia e as
    miniaturas dos itens são o próprio boneco, desenhado no canto da tela.
    ========================================================================== */
@@ -7540,6 +7592,7 @@ const camarim = {
     });
     if (this.aberto()) this.boneco.vestir(p);
     terceira.vestir();
+    kits.pintar();
     if (guardar) {
       salvarDados();
       const c = document.querySelector('canvas[data-item="elmo/seu"]'); // a miniatura de "Suas cores" acompanha
@@ -7665,12 +7718,14 @@ const camarim = {
 
   /* Miniatura de um item ou conjunto, uma por quadro, com um manequim. */
   fotografar(destino) {
-    const [tipo, qual] = destino.dataset.item.split('/'), { boneco } = this, manequim = this.manequim ??= criarBoneco();
+    const [tipo, qual] = destino.dataset.item.split('/'), kit = tipo === 'kit' ? kits.achar(qual) : null, { boneco } = this, manequim = this.manequim ??= criarBoneco();
     const base = { ...PERSONAGEM_PADRAO, camisa: '#2b7485', cabelo: '#4a3340' };
-    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, ...(qual === 'seu' && coresDoElmo({ ...dados.personagem, elmo: 'seu' })), ...(tipo === 'tronco' && qual === 'terno' && DE_TERNO), [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)), ...(tipo === 'chapeu' && qual !== 'nenhum' && comChapeu(qual)), ...(tipo === 'mascote' && qual !== 'nenhum' && comMascote(qual)) };
+    if (tipo === 'kit' && !kit) return; // apagado antes da foto
+    const p = kit ? kit.personagem : tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, ...(qual === 'seu' && coresDoElmo({ ...dados.personagem, elmo: 'seu' })), ...(tipo === 'tronco' && qual === 'terno' && DE_TERNO), [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)), ...(tipo === 'chapeu' && qual !== 'nenhum' && comChapeu(qual)), ...(tipo === 'mascote' && qual !== 'nenhum' && comMascote(qual)) };
     const bicho = tipo === 'mascote' && qual !== 'nenhum', modelo = bicho ? this.bicho ??= criarMascote() : manequim;
     const lado = tipo.endsWith('D') ? 1 : tipo.endsWith('E') ? -1 : 0;
-    const [giro, alto, y, h, w] = {
+    const topo = Math.max(84, topoDoPersonagem(p)), [giro, alto, y, h, w] = {
+      kit: [0.45, 0.08, topo / 2, topo / 2 + 8, p.asas === 'nenhuma' ? 20 : 34],
       chapeu: [0.5, 0.12, qual === 'mago' ? 78 : 73, qual === 'mago' ? 24 : 20, 24], mascote: bicho ? [0.5, 0.1, 0, 14, 16] : [0.4, 0.08, 62, 22, 24],
       conjunto: [0.45, 0.08, 42, 50, p.asas === 'nenhuma' ? 20 : 34], elmo: [0.95, 0.1, 73, 19, 21], cabeca: [0.5, 0.08, 65, 15, 17], asas: [PI - 0.35, 0.1, 50, 38, 44], tronco: [0.4, 0.05, 45, 17, 20],
       braco: [lado * 0.75, 0.05, 42, 16, 18], perna: [lado * 0.35, 0.03, 17.5, 18.5, 18], acessorios: qual === 'chifresFogo' ? [0.35, 0.06, 78, 25, 25] : qual === 'capa' ? [PI - 0.5, 0.08, 42, 32, 32] : qual === 'ombreiras' ? [0.4, 0.1, 53, 17, 22] : qual === 'cachecol' ? [0.6, 0.1, 56, 18, 20] : [0.4, 0.08, 72, 20, 22]
@@ -7679,7 +7734,7 @@ const camarim = {
     if (bicho) modelo.raiz.visible = true; else for (let i = 0; i < 24; i++) manequim.animar(0.05, { ...this.repouso, noChao: tipo !== 'asas' });
     const comigo = this.mascote.raiz.visible;
     this.mascote.raiz.visible = false; this.cena.remove(boneco.raiz); this.cena.add(modelo.raiz);
-    this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto';
+    this.ceu.visible = false; this.pedestal.visible = tipo === 'conjunto' || !!kit;
     renderer.setClearColor(tipo.startsWith('perna') ? aparencia.fichaClara : aparencia.ficha); // fundo claro: os ossos da perna são escuros
     this.enquadrar(giro, alto, y, h, w, destino.width / destino.height, tipo.startsWith('braco') ? lado * 11 : tipo.startsWith('perna') ? lado * 3 : 0);
     const k = Math.min(2, devicePixelRatio || 1, tela.width / destino.width, tela.height / destino.height);
@@ -7692,7 +7747,189 @@ const camarim = {
 };
 
 /* ==========================================================================
-   26. EDITOR DE FASES
+   27. MEUS KITS
+   Ficam na aba Personagem. Salvar guarda o visual de agora; tocar em um kit veste.
+   ========================================================================== */
+const CHAVE_FOLGA = 'franciscohop.folga';
+const kits = {
+  cartoes: new Map(), soNaMemoria: new Map(), vez: 0, voltar: null, pronto: false,
+
+  montar() {
+    const novo = this.novo = document.createElement('button');
+    novo.type = 'button'; novo.id = 'kitsNovo'; novo.innerHTML = '<i aria-hidden="true"></i><span>Salvar visual de agora</span>';
+    novo.addEventListener('click', () => { som.iniciar(); som.clique(); this.salvarNovo(); });
+    $('kitsLista').addEventListener('click', e => {
+      const kit = this.achar(e.target.closest('[data-kit]')?.dataset.kit);
+      if (kit) { som.iniciar(); som.clique(); this.vestir(kit); }
+    });
+    const nome = $('kitsNome');
+    nome.maxLength = MAX_NOME_DO_KIT;
+    nome.addEventListener('input', () => { const kit = this.atual(); if (kit && limparNomeDoKit(nome.value)) { kit.nome = limparNomeDoKit(nome.value); this.pintar(); } });
+    nome.addEventListener('change', () => { nome.value = this.atual()?.nome || ''; this.guardar(); });
+    nome.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nome.blur(); } });
+    ao('kitsAtualizar', () => this.atualizar());
+    ao('kitsVoltar', () => { const voltar = this.voltar; this.voltar = null; voltar?.(); });
+    this.naoApagar = comCerteza($('kitsApagar'), () => { som.clique(); this.apagar(); });
+    this.chaveDaFaca = montarCampos($('kitsFaca'), [{ tipo: 'chave', nome: 'kitFaca', rotulo: 'Trocar a faca junto', detalhe: 'Desligado, o kit muda só o personagem.' }], (_, v) => { dados.config.kitFaca = v; salvarDados(); this.pintar(); });
+    this.pronto = true;
+    this.listar();
+    imagens.pronto.then(() => { this.varrer(); this.pintar(); });
+  },
+
+  achar: id => dados.kits.find(k => k.id === id),
+  atual() { return this.achar(dados.kit); },
+  /* O visual de agora é igual ao do kit? Com "Trocar a faca junto" desligado, a faca não conta. */
+  igual(kit) {
+    return Object.keys(PERSONAGEM_PADRAO).every(c => kit.personagem[c] === dados.personagem[c]) && (!dados.config.kitFaca ||
+      (Object.keys(FACA_PADRAO).every(c => kit.faca[c] === dados.faca[c]) && Object.keys(PECAS).every(p => (kit[p] || '') === (imagens[p] ? imagens.chaveDe(imagens[p]) : ''))));
+  },
+  copiar(kit, comFaca) {
+    kit.personagem = { ...dados.personagem };
+    if (!comFaca) return true;
+    kit.faca = { ...dados.faca };
+    return this.guardarImagens(kit);
+  },
+
+  /* --- salvar, vestir, apagar --- */
+  salvarNovo() {
+    const repetido = dados.kits.find(k => this.igual(k));
+    if (repetido) { dados.kit = repetido.id; this.guardar(); this.pintar(); this.dizer(`Este visual já está salvo em “${repetido.nome}”.`); return; }
+    if (dados.kits.length >= MAX_KITS) { this.dizer(`Cabem ${MAX_KITS} kits. Apague um para salvar outro.`); return; }
+    let n = 1;
+    while (dados.kits.some(k => k.nome === `Kit ${n}`)) n++;
+    const kit = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, '0'), nome: `Kit ${n}` }, coube = this.copiar(kit, true);
+    dados.kits.push(kit); dados.kit = kit.id;
+    this.listar(); this.fotografar(kit);
+    this.dizer(this.guardar(coube) || `“${kit.nome}” salvo. Dê o nome que quiser.`);
+    if (!toque.ativo) { $('kitsNome').focus(); $('kitsNome').select(); } // no celular, o teclado taparia metade da tela
+  },
+  atualizar() {
+    const kit = this.atual(), antes = { ...kit };
+    if (!kit) return;
+    const coube = this.copiar(kit, dados.config.kitFaca);
+    this.fotografar(kit); this.pintar();
+    this.dizer(this.guardar(coube) || `“${kit.nome}” agora é o visual que você está usando.`, 'Voltar o kit como era', () => {
+      const vivo = this.achar(antes.id);
+      if (!vivo) return;
+      for (const peca in PECAS) delete vivo[peca];
+      Object.assign(vivo, antes, { nome: vivo.nome });
+      this.fotografar(vivo); this.guardar(); this.pintar(); this.dizer(`“${vivo.nome}” voltou a ser como era.`);
+    });
+    $('kitsNome').focus({ preventScroll: true });
+  },
+  async vestir(kit) {
+    const vez = ++this.vez, comFaca = dados.config.kitFaca;
+    await imagens.pronto;
+    const novas = comFaca ? await this.carregarImagens(kit) : null;
+    if (vez !== this.vez || !this.achar(kit.id)) return; // outro kit foi escolhido enquanto a imagem abria
+    const antes = { personagem: dados.personagem, faca: dados.faca, lamina: imagens.lamina, cabo: imagens.cabo, kit: dados.kit }, perdido = !dados.kits.some(k => this.igual(k));
+    dados.kit = kit.id;
+    this.trocar({ personagem: { ...kit.personagem }, ...(comFaca && { faca: { ...kit.faca }, ...novas }) });
+    if (perdido) this.dizer(`Você vestiu “${kit.nome}”. O visual de antes não estava salvo.`, 'Voltar ao de antes', () => { this.vez++; dados.kit = antes.kit; this.trocar(antes); this.dizer('Visual de antes de volta.'); });
+    else this.dizer('');
+  },
+  trocar({ personagem, faca, lamina = null, cabo = null }) {
+    dados.personagem = personagem;
+    if (faca) { dados.faca = faca; imagens.lamina = lamina; imagens.cabo = cabo; imagens.guardar(); oficina.dizer(); oficina.aplicar(); }
+    camarim.aplicar(true);
+  },
+  apagar() {
+    const i = dados.kits.findIndex(k => k.id === dados.kit);
+    if (i < 0) return;
+    const [{ id, nome }] = dados.kits.splice(i, 1);
+    dados.kit = ''; this.vez++; this.cartoes.delete(id);
+    this.listar(); this.varrer(); this.guardar();
+    this.dizer(`“${nome}” apagado. Você continua com o visual de agora.`);
+    this.novo.focus();
+  },
+
+  /* --- imagens da faca: cada uma fica guardada uma vez só, mesmo usada por vários kits --- */
+  guardarImagens(kit) {
+    const usadas = Object.keys(PECAS).filter(p => imagens[p]);
+    for (const p in PECAS) delete kit[p];
+    for (const p of usadas) kit[p] = imagens.chaveDe(imagens[p]);
+    if (!usadas.length || this.gravarImagens(usadas)) return true;
+    this.varrer();
+    if (this.gravarImagens(usadas)) return true;
+    for (const p of usadas) this.soNaMemoria.set(kit[p], imagens[p].url);
+    return false;
+  },
+  gravarImagens(usadas) {
+    const novas = [];
+    try {
+      localStorage.removeItem(CHAVE_IMAGENS); // as de agora passam a apontar para esta cópia: não ocupam espaço duas vezes
+      for (const p of usadas) {
+        const chave = CHAVE_IMAGEM + imagens.chaveDe(imagens[p]);
+        if (localStorage.getItem(chave) === null) { novas.push(chave); localStorage.setItem(chave, imagens[p].url); }
+      }
+      localStorage.setItem(CHAVE_FOLGA, ' '.repeat(200000)); // sobra espaço para recordes e fases?
+      return true;
+    } catch {
+      try { novas.forEach(c => localStorage.removeItem(c)); } catch { /* sem armazenamento */ }
+      return false;
+    } finally {
+      try { localStorage.removeItem(CHAVE_FOLGA); } catch { /* sem armazenamento */ }
+      imagens.guardar();
+    }
+  },
+  async carregarImagens(kit) {
+    const novas = { lamina: null, cabo: null };
+    await Promise.all(Object.keys(PECAS).filter(p => kit[p]).map(async p => {
+      if (imagens[p] && imagens.chaveDe(imagens[p]) === kit[p]) { novas[p] = imagens[p]; return; }
+      novas[p] = await imagens.recuperar(this.soNaMemoria.get(kit[p]) ?? 'kit:' + kit[p]);
+      if (!novas[p]) delete kit[p]; // a imagem não está mais neste navegador: fica a pintura
+    }));
+    return novas;
+  },
+  /* Apaga as imagens que nenhum kit nem a faca de agora usa. */
+  varrer() {
+    try {
+      const emUso = JSON.stringify(dados.kits) + localStorage.getItem(CHAVE_IMAGENS);
+      for (const chave of Object.keys(localStorage)) if (chave.startsWith(CHAVE_IMAGEM) && !emUso.includes(chave.slice(CHAVE_IMAGEM.length))) localStorage.removeItem(chave);
+    } catch { /* sem armazenamento: não há o que apagar */ }
+  },
+
+  /* --- tela --- */
+  guardar(coube = true) { // devolve o aviso a mostrar, se algo não coube
+    if (!salvarDados()) return 'Este navegador não deixou salvar: os kits somem ao fechar a página.';
+    return coube ? '' : 'O kit foi salvo, mas a imagem da faca não coube neste navegador e some ao fechar a página.';
+  },
+  dizer(texto, rotulo = '', voltar = null) {
+    $('kitsAviso').textContent = texto; this.voltar = voltar; this.naoApagar(); // a pergunta era sobre o kit de antes
+    $('kitsVoltar').hidden = !voltar; $('kitsVoltar').textContent = rotulo;
+  },
+  cartao(kit) {
+    let b = this.cartoes.get(kit.id);
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.dataset.kit = kit.id;
+      b.innerHTML = `<canvas data-item="kit/${kit.id}" width="120" height="132"></canvas><i aria-hidden="true"></i><span></span>`;
+      this.cartoes.set(kit.id, b);
+    }
+    return b;
+  },
+  listar() { $('kitsLista').replaceChildren(this.novo, ...dados.kits.map(k => this.cartao(k))); this.pintar(); },
+  fotografar(kit) { const c = this.cartao(kit).querySelector('canvas'); if (camarim.fila && !camarim.fila.includes(c)) camarim.fila.unshift(c); },
+  pintar() {
+    if (!this.pronto) return;
+    const atual = this.atual(), nome = $('kitsNome');
+    for (const kit of dados.kits) {
+      const b = this.cartao(kit), f = kit.faca, faixa = b.querySelector('i');
+      b.querySelector('span').textContent = kit.nome;
+      b.setAttribute('aria-pressed', this.igual(kit)); b.classList.toggle('mudado', kit === atual && !this.igual(kit));
+      faixa.style.background = `linear-gradient(100deg, ${f.cabo2}, ${f.cabo1} 49%, ${f.lamina1} 51%, ${f.lamina2})`; faixa.hidden = !dados.config.kitFaca || !f.mostrar;
+    }
+    $('kitsVazio').hidden = dados.kits.length > 0; $('kitsFaca').hidden = !dados.kits.length;
+    $('kitsBarra').hidden = !atual;
+    if (atual && document.activeElement !== nome) nome.value = atual.nome;
+    $('kitsAtualizar').hidden = !atual || this.igual(atual);
+    this.chaveDaFaca({ kitFaca: dados.config.kitFaca });
+  }
+};
+
+
+/* ==========================================================================
+   28. EDITOR DE FASES
    Edita a mesma lista de passos das fases do jogo. Tudo fica salvo a cada
    mudança; Desfazer e Refazer guardam cópias da fase.
    ========================================================================== */
@@ -8105,7 +8342,7 @@ const editor = {
 };
 
 /* ==========================================================================
-   27. ABA EFEITOS
+   29. ABA EFEITOS
    Liga os módulos ao jogo e cuida do painel. A tecla M abre e fecha no meio da
    corrida. A prévia é um corredor sem fim, com o personagem pulando de verdade.
    ========================================================================== */
@@ -8416,7 +8653,7 @@ const rodaEmotes = {
 };
 
 /* ==========================================================================
-   28. BACKROOMS
+   30. BACKROOMS
    Um labirinto de salas amarelas, sorteado a cada partida. Ache as chaves e a
    saída antes que o monstro alcance você: é o seu personagem, deformado. Ele
    dá bhop com o mesmo pulo e a mesma gravidade, só que na metade da velocidade.
@@ -8916,7 +9153,7 @@ const backrooms = {
 };
 
 /* ==========================================================================
-   28. ONLINE E ADMIN
+   31. ONLINE E ADMIN
    O jogo funciona sozinho. Quando a página está hospedada no Claude, `window.claude`
    oferece quem é a pessoa, quem está com o jogo aberto e um banco em que só quem
    administra escreve: é isso que faz o banimento valer para os outros.
@@ -9170,6 +9407,7 @@ redimensionar();
 trocarMundo(0);
 oficina.montar();
 camarim.montar();
+kits.montar();
 rodaEmotes.montar();
 terceira.montar();
 terceira.mostrar();
