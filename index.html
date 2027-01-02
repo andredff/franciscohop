@@ -3737,6 +3737,24 @@ const RISCOS = [[-0.69, 0.34, -0.48, 0.24], [-0.79, 0.16, -0.65, 0.12], [-0.62, 
   [-0.06, -0.17, -0.24, -0.36], [-0.04, -0.32, -0.16, -0.48], [0.09, -0.12, 0.02, -0.45], [0.16, -0.35, 0.14, -0.51], [0.19, -0.14, 0.34, -0.38], [0.37, -0.27, 0.52, -0.44], [0.36, -0.16, 0.56, -0.29], [0.53, -0.19, 0.76, -0.32]];
 /* Óculos em quadradinhos: # é preto, o é o reflexo, ponto é vazio. */
 const OCULOS = ['########################', '##o#o######..###o#o#####', '.##o#o#####..####o#o###.', '..##o#o###....####o#o#..', '...######......######...'];
+/* Uma placa reta na frente, em quadradinhos, e uma haste de cada lado. `torto`: quanto ela pende para um lado. */
+function oculosDePixel(frente, brilho, p, mapa, torto = 0) {
+  const [R, CY] = medidasDaBola(p), m = new Malha(), a = new Malha();
+  const larg = R * 1.94 / 24, alt = 0.74, topo = CY + R * 0.18, z = -R - 1.1, preto = cor('#08080b'), lado = cor('#15151b'), branco = cor('#ffffff');
+  const cheio = (l, c) => (mapa[l]?.[c] ?? '.') !== '.';
+  mapa.forEach((linha, l) => [...linha].forEach((letra, c) => {
+    if (letra === '.') return;
+    const x1 = (12 - c) * larg, x2 = x1 - larg, y1 = topo - l * alt, y2 = y1 - alt, f = z + 0.9;
+    (letra === 'o' ? a : m).quad([x1, y1, z], [x2, y1, z], [x2, y2, z], [x1, y2, z], letra === 'o' ? branco : preto); // o reflexo brilha até no escuro
+    m.quad([x1, y1, f], [x2, y1, f], [x2, y2, f], [x1, y2, f], lado);
+    for (const [dl, dc, q, w] of [[-1, 0, [x1, y1], [x2, y1]], [1, 0, [x1, y2], [x2, y2]], [0, -1, [x1, y1], [x1, y2]], [0, 1, [x2, y1], [x2, y2]]]) if (!cheio(l + dl, c + dc)) m.quad([...q, z], [...w, z], [...w, f], [...q, f], lado);
+  }));
+  for (const l of [1, -1]) { const x = l * (12 * larg - 0.35), b = [x, topo - alt * 0.75, 0], q = [[-0.35, 0.74], [0.35, 0.74], [0.35, -0.74], [-0.35, -0.74]]; for (let k = 0; k < 4; k++) { const [o, w] = [q[k], q[(k + 1) % 4]], canto = (e, zz) => [b[0] + e[0], b[1] + e[1], zz]; m.quad(canto(o, z + 0.4), canto(w, z + 0.4), canto(w, 1.5), canto(o, 1.5), preto); } }
+  for (const [de, para] of [[m, frente], [a, brilho]]) {
+    for (let i = 0; i < de.posicoes.length; i += 3) { const [x, y, z] = de.posicoes.slice(i, i + 3), c = Math.cos(torto), n = Math.sin(torto), h = y - CY; para.posicoes.push(torto ? x * c - h * n : x, torto ? CY + x * n + h * c : y, z); }
+    para.cores.push(...de.cores);
+  }
+}
 const PARTES_DO_BONECO = {
   tronco(m, a, s, p) {
     PARTES_DO_BONECO.sobreOsOmbros(m, a, s, p);
@@ -4091,17 +4109,7 @@ const PARTES_DO_BONECO = {
         ponto(u, alto - j * h, 0.038, h, 1.024, variar(cor(borda ? fundo : claro ? mesclarHex(p.sorriso, '#ffc08c', claro) : mesclarHex(p.sorriso, '#170203', 0.16)), s, 0.1));
       }
     }
-    // Óculos: uma placa reta na frente e uma haste de cada lado.
-    const larg = R * 1.94 / 24, alt = 0.74, topo = CY + R * 0.18, z = -R - 1.1, preto = cor('#08080b'), lado = cor('#15151b'), branco = cor('#ffffff');
-    const cheio = (l, c) => (OCULOS[l]?.[c] ?? '.') !== '.';
-    OCULOS.forEach((linha, l) => [...linha].forEach((letra, c) => {
-      if (letra === '.') return;
-      const x1 = (12 - c) * larg, x2 = x1 - larg, y1 = topo - l * alt, y2 = y1 - alt, f = z + 0.9;
-      (letra === 'o' ? a : m).quad([x1, y1, z], [x2, y1, z], [x2, y2, z], [x1, y2, z], letra === 'o' ? branco : preto); // o reflexo brilha até no escuro
-      m.quad([x1, y1, f], [x2, y1, f], [x2, y2, f], [x1, y2, f], lado);
-      for (const [dl, dc, q, w] of [[-1, 0, [x1, y1], [x2, y1]], [1, 0, [x1, y2], [x2, y2]], [0, -1, [x1, y1], [x1, y2]], [0, 1, [x2, y1], [x2, y2]]]) if (!cheio(l + dl, c + dc)) m.quad([...q, z], [...w, z], [...w, f], [...q, f], lado);
-    }));
-    for (const l of [1, -1]) { const x = l * (12 * larg - 0.35), b = [x, topo - alt * 0.75, 0], q = [[-0.35, 0.74], [0.35, 0.74], [0.35, -0.74], [-0.35, -0.74]]; for (let k = 0; k < 4; k++) { const [o, w] = [q[k], q[(k + 1) % 4]], canto = (e, zz) => [b[0] + e[0], b[1] + e[1], zz]; m.quad(canto(o, z + 0.4), canto(w, z + 0.4), canto(w, 1.5), canto(o, 1.5), preto); } }
+    oculosDePixel(m, a, p, OCULOS);
   },
   abobora(m, a, s, p) {
     const casca = cor('#ef7d22'), sombra = cor('#c95c14');
@@ -4261,7 +4269,7 @@ function criarBoneco() {
   function refazer(o, peca, p, semente) {
     o.fosco.geometry.dispose(); o.aceso.geometry.dispose();
     const m = new Malha(), a = new Malha(), v = new Malha();
-    if (peca) PARTES_DO_BONECO[peca](m, a, sorteador(semente), p, v);
+    if (peca) (p.terror && PARTES_DE_TERROR[peca] ? PARTES_DE_TERROR : PARTES_DO_BONECO)[peca](m, a, sorteador(semente), p, v);
     for (const [malha, massa] of [[o.fosco, m], [o.aceso, a], ...(o.vidro ? [[o.vidro, v]] : [])]) {
       malha.visible = massa.posicoes.length > 0;
       malha.geometry = malha.visible ? massa.criar(null).geometry : new THREE.BufferGeometry();
@@ -4273,10 +4281,10 @@ function criarBoneco() {
     if (marca === vestido) return;
     vestido = marca;
     refazer(tronco, 'tronco', p, 1); refazer(cabeca, 'cabeca', p, 2); refazer(cabelo, 'cabelo', p, 3); refazer(elmo, 'elmo', p, 4);
-    const emChamas = p.acessorios.split(' ').includes('chifresFogo'), [yFogo, zFogo] = BASE_DO_FOGO(p);
-    refazer(fogo, emChamas ? 'miolo' : null, p, 12); labaredas.vestir(emChamas && p.chifreFogo); fogo.position.set(0, yFogo + 2.6, zFogo); fogo.scale.set(1.25, 1.3, 1.25);
+    const noPescoco = p.terror && peitoAberto(p), comChifres = p.acessorios.split(' ').includes('chifresFogo'), emChamas = comChifres || noPescoco, [yFogo, zFogo] = noPescoco && !comChifres ? [-5, 0] : BASE_DO_FOGO(p), corDaChama = comChifres ? p.chifreFogo : p.brilho;
+    refazer(fogo, emChamas ? 'miolo' : null, { ...p, chifreFogo: corDaChama }, 12); labaredas.vestir(emChamas && corDaChama); fogo.position.set(0, yFogo + 2.6, zFogo); fogo.scale.set(1.25, 1.3, 1.25);
     refazer(alto, 'noAlto', p, 10); refazer(panos, 'panos', p, 11); refazer(chapeu, 'chapeu', p, 14); doCone = p.chapeu === 'cone';
-    solto = p.cabeca === 'sem'; ergue = ['abobora', 'esfera'].includes(p.cabeca) && p.elmo !== 'nenhum' ? 2.4 : 0; // para não tampar os olhos da abóbora nem os óculos
+    solto = p.cabeca === 'sem'; ergue = ['abobora', 'esfera'].includes(p.cabeca) && p.elmo !== 'nenhum' ? 2.4 : p.terror && p.elmo !== 'nenhum' ? 3.4 : 0; // para não tampar os olhos da abóbora nem os óculos
     for (const d of lados) {
       const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], terno: ['mangaDeTerno', 'punhoDeTerno'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
       const perna = { normal: ['coxa', 'canela', 'pe'], terno: ['coxaDeTerno', 'canelaDeTerno', 'sapato'], curta: d.l > 0 ? ['ossoGrande', 'pontaDoOssoGrande'] : ['ossoPequeno'], espectral: ['coxaDeOsso', 'canelaDeOsso', 'peDeOsso'], sem: [] }[p['perna' + L]];
@@ -4427,7 +4435,7 @@ function criarBoneco() {
     return raio.intersectObjects(malhas, false)[0]?.object.userData.parte;
   }
   function descartar() { raiz.traverse(o => o.geometry?.dispose()); }
-  return { raiz, vestir, animar, segurar, parteEm, descartar, rig: { quadril, tronco, cabeca, lados } };
+  return { raiz, vestir, animar, segurar, parteEm, descartar, osso, refazer, rig: { quadril, tronco, cabeca, lados } };
 }
 
 /* ==========================================================================
@@ -5480,6 +5488,406 @@ function filtroDeCor({ ligado, tipo, forca }) {
     pb: [`grayscale(${n(f)}) contrast(${n(1 + 0.18 * f)})`, '']
   }[tipo];
 }
+
+/* ==========================================================================
+   15b. VERSÕES DE TERROR
+   O monstro das Backrooms é o personagem de quem joga, refeito peça por peça.
+   Cada escolha tem a sua versão: rosto, cabeça, tronco, braços, pernas, asas e
+   chapéus. Assim qualquer mistura sai diferente. O que não estiver aqui usa a
+   peça normal. `v` recebe o que brilha até no meio da neblina: os olhos.
+   ========================================================================== */
+const PRETO_DO_TERROR = '#060406', DENTE = '#ddd3a8', GARRA = '#2a2420';
+/* Roupas apagadas, pele de cera. Os brilhos continuam vivos. */
+function deformarPersonagem(p) {
+  const q = { ...p, mascote: 'nenhum', terror: true }, apaga = (c, k) => mesclarHex(mesclarHex(c, '#77714f', 0.25), '#0a0907', k);
+  for (const c in q) if (COR_HEX.test(q[c]) && !['brilho', 'chifreFogo'].includes(c)) q[c] = c === 'pele' ? mesclarHex(mesclarHex(q[c], '#b4b49a', 0.62), '#0a0907', 0.1) : ['bola', 'osso'].includes(c) ? mesclarHex(q[c], '#3a3626', 0.14) : apaga(q[c], c === 'sorriso' ? 0.1 : 0.42);
+  return q;
+}
+const peitoAberto = p => p.cabeca === 'sem' && p.elmo === 'nenhum' && ['normal', 'terno'].includes(p.tronco); // sem cabeça, o rosto fica no peito
+const TERROR = { // o que cada escolha vira no rosto
+  olhos: p => p.asas === 'borboleta' ? 'inseto' : p.chapeu === 'coroa' ? 'tapados' : p.rosto === 'oculos' ? 'visor' : ['bone', 'cartola'].includes(p.chapeu) ? 'sombra' : { serio: 'vazios', bravo: 'brasa', mascara: 'fendas' }[p.rosto] || 'arregalados',
+  boca: p => p.asas === 'borboleta' ? 'mandibulas' : p.rosto === 'oculos' || p.asas === 'mecanica' ? 'metal' : { serio: 'comprida', bravo: 'presas', mascara: 'mascara' }[p.rosto] || 'sorriso'
+};
+const PEITO_MAGRO = [[1.2, 6.2, 4.1], [6, 6.6, 4.6], [13, 9.6, 6], [18, 11, 6.2], [21, 6, 4.6]], PEITO_DE_TERNO = [[1.6, 8, 5.2], [6, 7.9, 5.3], [13, 10.2, 6.2], [18.6, 11.3, 6], [21.2, 7, 4.5]];
+const fundoDoPeito = (aneis, y) => { let i = 0; while (i < aneis.length - 2 && y > aneis[i + 1][0]) i++; const [b, c] = [aneis[i], aneis[i + 1]]; return misturar(b[2], c[2], limitar((y - b[0]) / (c[0] - b[0]), 0, 1)); };
+
+/* --- traços --- */
+const mancha = (m, x, y, rx, ry, z, tom, n = 9, giro = 0) => { const p = k => [x + Math.cos(k * PI2 / n + giro) * rx, y + Math.sin(k * PI2 / n + giro) * ry, typeof z === 'function' ? z(y + Math.sin(k * PI2 / n + giro) * ry) : z]; for (let i = 0; i < n; i++) m.tri([x, y, typeof z === 'function' ? z(y) : z], p(i + 1), p(i), tom); };
+/* Risco fino que afina até a ponta, visto de frente. */
+function rachar(m, pontos, larg, tom) {
+  for (let i = 0; i < pontos.length - 1; i++) {
+    const [a, b] = [pontos[i], pontos[i + 1]], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = k => larg * (1 - k / (pontos.length - 1)) + 0.05, [x, y] = [-(b[1] - a[1]) / n, (b[0] - a[0]) / n];
+    m.quad([a[0] + x * f(i), a[1] + y * f(i), a[2]], [b[0] + x * f(i + 1), b[1] + y * f(i + 1), b[2]], [b[0] - x * f(i + 1), b[1] - y * f(i + 1), b[2]], [a[0] - x * f(i), a[1] - y * f(i), a[2]], tom);
+  }
+}
+const espinho = (m, s, a, b, r, tom) => prisma(m, s, a, b, r, 0.03, 4, tom);
+/* Fileira de dentes em arco na frente da boca. `d`: +1 para cima, -1 para baixo. */
+function dentada(m, s, { n, y, z, rx, rz, abre = 1.15, comp, r = 0.62, d, tom }) {
+  for (let i = 0; i < n; i++) {
+    const t = ((i + 0.5) / n * 2 - 1) * abre, x = Math.sin(t) * rx, zz = z - Math.cos(t) * rz, c = (typeof comp === 'function' ? comp(Math.abs(t) / abre, i) : comp) * (0.8 + s() * 0.4);
+    espinho(m, s, [x, y, zz], [x * (0.93 + (s() - 0.5) * 0.1), y + d * c, zz + 0.3], r * (0.85 + s() * 0.3), variar(tom, s, 0.12));
+  }
+}
+/* Mão comprida, de quatro garras com duas juntas. */
+function garras(m, s, y, pele, comp = 1) {
+  const unha = cor(GARRA);
+  tora(m, s, [[y + 1, 1.3, 1.5], [y - 0.6, 1.7, 2.4], [y - 2.2, 1.6, 2.6]], pele);
+  [-2, -0.7, 0.7, 2].forEach((z, i) => {
+    const c = comp * (i === 1 || i === 2 ? 1.15 : 0.95), a = [0, y - 2, z], b = [-0.2, y - 2 - 3.4 * c, z * 1.35], e = [-0.1, y - 2 - 6.4 * c, z * 1.3 - 0.8 * c];
+    prisma(m, s, a, b, 0.62, 0.52, 5, pele); prisma(m, s, b, e, 0.52, 0.34, 5, pele); espinho(m, s, e, [0, e[1] - 2.5 * c, e[2] - 1.3 * c], 0.36, unha);
+  });
+  prisma(m, s, [0, y - 0.8, -2.2], [-0.2, y - 3.6, -4], 0.6, 0.4, 5, pele); espinho(m, s, [-0.2, y - 3.6, -4], [-0.2, y - 5.8, -4.6], 0.38, unha);
+}
+/* Barra rasgada em volta de um membro ou da cintura. */
+function farrapos(m, s, y, w, d, n, comp, tom) {
+  for (let i = 0; i < n; i++) {
+    const t = i / n * PI2, u = (i + 1) / n * PI2, k = (t + u) / 2, p = (x, yy, f = 1) => [Math.cos(x) * w * f, yy, Math.sin(x) * d * f];
+    m.tri(p(t, y), p(u, y), p(k + (s() - 0.5) * 0.3, y - comp * (0.35 + s() * 0.65), 1.06), variar(tom, s, 0.12));
+  }
+}
+
+const PARTES_DE_TERROR = {
+  /* --- tronco --- */
+  tronco(m, a, s, p, v) {
+    const preto = cor(PRETO_DO_TERROR);
+    PARTES_DO_BONECO.sobreOsOmbros(m, a, s, p);
+    if (p.tronco === 'sem') return;
+    const funda = corDoPescoco(p) ?? cor(mesclarHex(p.pele, '#0a0709', 0.5)), comCabeca = p.cabeca !== 'sem';
+    if (p.tronco === 'osso') return PARTES_DE_TERROR.costelasAbertas(m, a, s, p);
+    const terno = p.tronco === 'terno', aneis = terno ? PEITO_DE_TERNO : PEITO_MAGRO, z = (k = 0.14) => y => -fundoDoPeito(aneis, y) - k;
+    if (comCabeca) { // pescoço comprido, com os tendões marcados
+      tora(m, s, [[20, 3.1, 2.9], [22.6, 1.9, 1.9], [25, 2, 2], [27.4, 2.9, 2.9]], funda);
+      for (const x of [-1.2, 1.2]) prisma(m, s, [x * 1.7, 21, -1.9], [x, 27, -1.8], 0.55, 0.5, 4, variar(funda, s, 0.2));
+    }
+    if (terno) { PARTES_DO_BONECO.paleto(m, a, s, p); farrapos(m, s, -3.2, 8.4, 5.6, 11, 6.5, cor(mesclarHex(p.terno, '#000000', 0.25))); }
+    else {
+      const camisa = cor(p.camisa);
+      tora(m, s, [[-3, 6.6, 4.4], [1.4, 6.4, 4.2]], cor(mesclarHex(p.calca, '#000000', 0.35)));
+      tora(m, s, aneis, camisa); farrapos(m, s, 1.8, 6.7, 4.7, 11, 6, cor(mesclarHex(p.camisa, '#000000', 0.18)));
+      if (comCabeca) { // rasgo no peito: lá dentro é escuro e as costelas aparecem
+        const rasgo = [[-5.2, 12.6], [-2.6, 13.6], [0.6, 12.2], [2.2, 9.4], [0.4, 6.2], [-2.4, 4.6], [-4.4, 7], [-5.5, 10]], c = [-1.8, 9.2], em = ([x, y], k) => [x, y, z(k)(y)];
+        rasgo.forEach((q, i) => m.tri(em(c, 0.14), em(q, 0.14), em(rasgo[(i + 1) % rasgo.length], 0.14), preto));
+        for (const [y, x1, x2] of [[11.3, -5, 1], [9, -5, 1.9], [6.8, -4, 0.7]]) prisma(m, s, em([x1, y - 0.5], 0.3), em([x2, y + 0.5], 0.5), 0.62, 0.5, 5, cor(mesclarHex(p.osso, '#6a6048', 0.25)));
+      }
+      if (p.asas === 'nenhuma' && !p.acessorios.split(' ').includes('capa')) for (let y = 3; y < 21; y += 2.9) { const k = Math.sin((y - 1) / 21 * PI); espinho(m, s, [0, y, fundoDoPeito(aneis, y) - 0.8], [(s() - 0.5) * 1.6, y + 2.6, fundoDoPeito(aneis, y) + 3 + 5.5 * k], 1.3, cor(mesclarHex(p.osso, '#3a3222', 0.3))); } // a espinha sai pelas costas
+    }
+    if (p.asas === 'fogo') for (const risco of [[[-7, 17], [-4, 14], [-4.6, 11], [-1, 8], [-1.6, 4]], [[6, 18], [4.6, 15], [5.4, 12], [3, 9]], [[2, 19], [1, 16], [2.6, 13.6]]]) { rachar(m, risco.map(([x, y]) => [x, y, z(0.16)(y)]), 0.85, preto); rachar(a, risco.map(([x, y]) => [x, y, z(0.26)(y)]), 0.45, cor('#ff7a22')); } // brasa por dentro
+    if (peitoAberto(p)) for (const [x, y, r] of [[-4.5, 15.6, 2.9], [4.2, 16.2, 2.3]]) { mancha(m, x, y, r, r * 1.15, z(0.16), preto); mancha(v, x, y, r * 0.42, r * 0.5, z(0.4), cor(p.brilho), 7); mancha(v, x, y, r * 0.16, r * 0.4, z(0.5), preto, 6); }
+  },
+  /* Sem cabeça, a boca abre na barriga. Cresce na vertical quando ele dá o bote. */
+  bocaDoPeito(m, a, s, p) {
+    const aneis = p.tronco === 'terno' ? PEITO_DE_TERNO : PEITO_MAGRO, z = k => y => -fundoDoPeito(aneis, y + 7.6) - k;
+    mancha(m, 0, 0, 6.3, 5, z(0.3), cor(PRETO_DO_TERROR), 14); mancha(a, 0, -0.6, 3, 1.8, z(0.4), cor(mesclarHex(p.brilho, '#050304', 0.72)), 10);
+    for (let i = 0; i < 9; i++) for (const d of [1, -1]) { const x = (i - 4) * 1.3, y = d * 5 * Math.sqrt(1 - (x / 6.4) ** 2); espinho(m, s, [x, y * 1.06, z(0.2)(y)], [x * 0.96, y - d * (1.8 + s() * 1.9), z(0.9)(y)], 0.66, cor(DENTE)); }
+  },
+  costelasAbertas(m, a, s, p) {
+    const osso = cor(p.osso);
+    PARTES_DO_BONECO.costelas(m, a, s, p);
+    if (p.cabeca !== 'sem') for (let y = 21.6; y < 27.5; y += 2) tora(m, s, [[y, 1.3, 1.4], [y + 1.5, 1.6, 1.7]], variar(osso, s, 0.15));
+    for (const l of [1, -1]) [[9.4, 7], [12, 8.2], [14.6, 8.4], [17, 7.4]].forEach(([y, w], i) => { const c = [l * (w + 1.4), y - 1.4, -6.5 - i * 0.6]; prisma(m, s, [l * w, y, -1.2], c, 0.8, 0.6, 5, osso); espinho(m, s, c, [l * (w * 0.45), y - 3.6, -12.5 - i], 0.62, osso); }); // abertas para a frente, como dedos
+    lasca(a, s, [0, 6, -1.6], [0, 18.4, -1.6], 2.7, cor(p.brilho), 0.5);
+  },
+  /* Capa em tiras, cada uma rasgada em uma altura. */
+  panos(m, a, s, p) {
+    const tem = n => p.acessorios.split(' ').includes(n);
+    if (tem('cachecol')) PARTES_DO_BONECO.panos(m, a, s, { ...p, acessorios: 'cachecol' });
+    if (!tem('capa')) return;
+    for (let i = 0; i < 9; i++) {
+      const t = i / 4 - 1, comp = 19 + s() * 19, c = cor(mesclarHex(p.capaEstampa !== 'lisa' && i % 3 === 1 ? p.tecido2 : p.tecido, '#08060a', 0.15 + s() * 0.3)), em = (k, d) => [(t + d) * misturar(7.8, 12.6, k), -comp * k, 1.9 * Math.sin(k * 2.6) + (i % 2 ? 1.1 : 0) + k * 1.4];
+      for (let j = 0; j < 4; j++) { const [k1, k2] = [j / 4, (j + 1) / 4], w = k => 0.135 * (k > 0.8 ? 0.35 : 1); m.quad(em(k1, -w(k1)), em(k1, w(k1)), em(k2, w(k2)), em(k2, -w(k2)), variar(c, s, 0.1)); }
+    }
+  },
+
+  /* --- braços e pernas --- */
+  braco(m, a, s, p) {
+    const pele = cor(p.pele);
+    tora(m, s, [[2, 2.7, 2.9], [-1, 3, 3.2], [-4, 2.7, 2.8]], cor(p.camisa)); farrapos(m, s, -3.8, 2.75, 2.85, 7, 4, cor(mesclarHex(p.camisa, '#000000', 0.2)));
+    tora(m, s, [[-3.6, 1.7, 1.8], [-8.4, 1.25, 1.35], [-10.2, 1.8, 1.9], [-11.2, 1.5, 1.6]], pele);
+  },
+  antebraco(m, a, s, p) { const pele = cor(p.pele); tora(m, s, [[0.6, 1.5, 1.6], [-3, 1.45, 1.6], [-8.4, 1, 1.15]], pele); garras(m, s, -8.8, pele); },
+  mangaDeTerno(m, a, s, p) { tora(m, s, [[2.4, 2.3, 2.7], [0.8, 3, 3.2], [-3, 2.9, 3], [-10.9, 2, 2.1]], cor(p.terno)); },
+  punhoDeTerno(m, a, s, p) {
+    tora(m, s, [[0.7, 2, 2.1], [-4, 1.9, 2], [-6.4, 1.8, 1.9]], cor(p.terno)); farrapos(m, s, -6.2, 1.85, 1.95, 6, 3.4, cor(mesclarHex(p.terno, '#000000', 0.2)));
+    tora(m, s, [[-6, 1.2, 1.3], [-8.6, 1, 1.15]], cor(p.pele)); garras(m, s, -8.8, cor(p.pele), 1.25);
+  },
+  antebracoDeOsso(m, a, s, p) {
+    const osso = cor(p.osso);
+    for (const x of [-0.95, 0.95]) tora(m, s, [[0, 0.75, 0.8, x], [-4.4, 0.5, 0.6, x * 1.2], [-8.2, 0.75, 0.8, x]], osso);
+    espinho(m, s, [0, -0.6, 1], [0, 2.6, 6.5], 1, osso); garras(m, s, -8.8, osso, 1.2);
+  },
+  coxa(m, a, s, p) { tora(m, s, [[1.5, 3.4, 3.9], [-3, 3.5, 3.9], [-15, 2.3, 2.5]], cor(p.calca)); },
+  canela(m, a, s, p) {
+    const pele = cor(p.pele);
+    tora(m, s, [[0.9, 2.4, 2.6], [-6, 2.2, 2.4]], cor(p.calca)); farrapos(m, s, -5.8, 2.3, 2.5, 7, 4.6, cor(mesclarHex(p.calca, '#000000', 0.2)));
+    tora(m, s, [[-5.5, 1.5, 1.7], [-10, 1.05, 1.25], [-13, 1.35, 1.5]], pele);
+  },
+  /* Tênis estourado na frente, com as garras para fora. */
+  pe(m, a, s, p) { PARTES_DE_TERROR.calcado(m, s, cor(p.tenis), cor(mesclarHex(p.tenis, '#0a0907', 0.55)), cor(p.pele)); },
+  sapato(m, a, s, p) { PARTES_DE_TERROR.calcado(m, s, cor(mesclarHex(p.terno, '#000000', 0.35)), cor(mesclarHex(p.terno, '#8a6a48', 0.25)), cor(p.pele)); },
+  calcado(m, s, couro, sola, pele) {
+    tora(m, s, [[0.9, 2.3, 2.6, 0, 0.2], [-1, 2.9, 3.9, 0, -0.3], [-2.5, 3.1, 4.3, 0, -0.6]], couro); tora(m, s, [[-2.5, 3.2, 4.5, 0, -0.6], [-3.5, 3.1, 4.4, 0, -0.6]], sola);
+    for (const x of [-2, 0, 2]) { prisma(m, s, [x * 0.9, -1.9, -3.4], [x * 1.25, -2.6, -7.6], 0.95, 0.7, 5, pele); espinho(m, s, [x * 1.25, -2.4, -7.4], [x * 1.4, -3.5, -11], 0.62, cor(GARRA)); }
+  },
+  canelaDeTerno(m, a, s, p) { tora(m, s, [[0.8, 2.7, 2.9], [-7, 2.3, 2.5]], cor(p.terno)); farrapos(m, s, -6.8, 2.35, 2.55, 7, 5, cor(mesclarHex(p.terno, '#000000', 0.2))); tora(m, s, [[-6.5, 1.4, 1.6], [-13, 1.25, 1.4]], cor(p.pele)); },
+
+  /* --- cabeça --- */
+  cabeca(m, a, s, p, v) {
+    if (p.cabeca === 'sem') { if (!peitoAberto(p)) PARTES_DE_TERROR.sombra(m, a, s, p, v); return; }
+    if (p.cabeca !== 'normal') return PARTES_DE_TERROR[p.cabeca](m, a, s, p, v);
+    const pele = cor(p.pele), funda = cor(mesclarHex(p.pele, '#0c070b', 0.6)), preto = cor(PRETO_DO_TERROR), olhos = TERROR.olhos(p), boca = TERROR.boca(p);
+    tora(m, s, [[4.8, 6.2, 6.5, 0, 0.3], [6.4, 7.2, 7.4], [9, 7.9, 8], [14, 7.7, 7.8], [16.6, 5.2, 5.4]], pele);
+    tora(m, s, [[-3.4, 2.5, 2.4, 0, 2.6], [2, 4, 3.2, 0, 3.2], [5.4, 6, 4, 0, 2.6]], funda);
+    tora(m, s, [[-5, 3, 2.4, 0, -0.4], [0, 4.7, 4.4, 0, -1], [4.9, 5.7, 6, 0, -0.3]], preto); // a garganta
+    for (const l of [1, -1]) { // maçãs do rosto saltadas e o osso da testa
+      prisma(m, s, [l * 2.6, 5.9, -7.7], [l * 7.4, 7.2, -4.6], 1, 0.8, 5, pele);
+      if (!['visor', 'sombra', 'inseto'].includes(olhos)) prisma(m, s, [l * 0.8, olhos === 'brasa' ? 10 : 11.8, -8], [l * 6.6, olhos === 'brasa' ? 13 : 12, -6.9], 1.05, 0.75, 5, pele);
+      if (boca !== 'metal') m.tri([l * 0.25, 7.5, -8.05], [l * 1.25, 6, -7.95], [l * 0.3, 5.9, -8], preto); // nariz
+    }
+    PARTES_DE_TERROR.olhosDe[olhos](m, a, s, p, v);
+    PARTES_DE_TERROR.bocaDe[boca](m, a, s, p, v);
+    if (p.asas === 'fogo') for (const risco of [[[-2, 16, -6.6], [-3, 14, -8], [-5.6, 12.6, -7.4], [-6.6, 9.6, -6.9]], [[5, 15, -6.9], [3.4, 13.4, -8.1], [0.6, 13, -8.2], [0, 10, -8.25]], [[6.8, 7.4, -6.2], [4.4, 6.8, -8.2], [4, 5.2, -7.6]]]) { rachar(m, risco.map(q => somar(q, [0, 0, -0.1])), 0.7, preto); rachar(a, risco.map(q => somar(q, [0, 0, -0.2])), 0.36, cor('#ff7a22')); }
+  },
+  /* A mandíbula gira em um eixo perto da orelha. Cada boca tem a sua. */
+  queixo(m, a, s, p) {
+    const preto = cor(PRETO_DO_TERROR);
+    if (p.cabeca === 'esfera') return PARTES_DE_TERROR.metadeDeBaixo(m, a, s, p);
+    if (p.cabeca === 'abobora') return PARTES_DE_TERROR.fundoDaAbobora(m, a, s, p);
+    if (p.cabeca === 'sem') { if (!peitoAberto(p)) { tora(m, s, [[-7, 0.4, 0.4, 0.6, -5], [-4, 3, 3, 0, -5.4], [-1.2, 5.2, 5.4, 0, -4.6]], preto); dentada(m, s, { n: 9, y: -1.2, z: -4.4, rx: 4.8, rz: 5.4, comp: 3, d: 1, tom: cor(DENTE) }); } return; }
+    const boca = p.cabeca === 'caveira' ? 'caveira' : TERROR.boca(p);
+    if (boca === 'mandibulas') return;
+    const tom = boca === 'caveira' ? cor(p.osso) : boca === 'metal' ? cor('#4b4f55') : boca === 'mascara' ? cor(p.camisa) : cor(p.pele), fina = boca === 'comprida' ? 0.8 : 1;
+    tora(m, s, [[-7.2, 2.7 * fina, 2.4, 0, -8.4], [-5.2, 4.5 * fina, 4.4, 0, -7], [-2.6, 5.8 * fina, 6.2, 0, -5.2], [-1, 6.2 * fina, 6.9, 0, -4.5]], tom);
+    for (const l of [1, -1]) prisma(m, s, [l * 6.1, 0.9, -0.2], [l * 5.6 * fina, -2.4, -3.2], 1.5, 1.5, 5, tom);
+    m.quad([-4.6 * fina, -0.9, -10.6], [4.6 * fina, -0.9, -10.6], [5.2 * fina, -0.9, 0.6], [-5.2 * fina, -0.9, 0.6], preto);
+    const arco = { y: -1.1, z: -4.5, rx: 5.4 * fina, rz: 6.3, d: 1, tom: cor(DENTE) };
+    if (boca === 'metal') {
+      for (let i = 0; i < 13; i++) { const t = ((i + 0.5) / 13 * 2 - 1) * 1.2, x = Math.sin(t) * 5.9, z = -4.5 - Math.cos(t) * 6.7; m.tri([x - 0.55, -1.2, z], [x + 0.55, -1.2, z], [x * 1.02, 1.5, z + 0.1], variar(cor('#9aa1a8'), s, 0.2)); } // serra
+      for (const l of [1, -1]) { prisma(m, s, [l * 7.3, 0.6, -0.4], [l * 8.2, 0.6, -0.4], 1.7, 1.7, 7, cor('#2b2e33')); prisma(a, s, [l * 8.2, 0.6, -0.4], [l * 8.4, 0.6, -0.4], 0.7, 0.7, 6, cor('#ff3326')); prisma(m, s, [l * 6.8, -1.4, -2.4], [l * 3.6, -6, -9.4], 0.5, 0.5, 5, cor('#1b1d20')); }
+    } else if (boca === 'presas') { dentada(m, s, { ...arco, n: 9, comp: (t, i) => i === 2 || i === 6 ? 5.4 : 1.8, r: 0.72 }); }
+    else if (boca === 'comprida') dentada(m, s, { ...arco, n: 8, comp: 3.6, r: 0.42 });
+    else if (boca === 'caveira') dentada(m, s, { ...arco, n: 10, comp: 3.2, r: 0.8 });
+    else dentada(m, s, { ...arco, n: 12, comp: 3, r: 0.66 });
+    if (boca === 'sorriso') { const lingua = cor('#4a2a3c'); tora(m, s, [[-0.4, 1.7, 0.5, 0, -6], [-0.9, 1.9, 4.6, 0, -6]], lingua); tora(m, s, [[-0.2, 1.7, 0.5, 0, -11.6], [-4, 1.5, 0.45, 0.3, -12.4], [-8, 1.1, 0.4, 0.8, -12], [-10.6, 0.2, 0.2, 1, -11.2]], lingua); } // língua comprida
+    if (boca === 'mascara') farrapos(m, s, -5.6, 4.6, 4.6, 8, 6, tom);
+  },
+  /* Inseto: no lugar da mandíbula, uma pinça de cada lado. Desenhada para a direita. */
+  pinca(m, a, s, p) {
+    const casca = cor(mesclarHex(mesclarHex(p.asa1, '#8a6a3a', 0.45), '#0a0806', 0.12)), ponta = cor('#d9c98e'), q = [[0, 0, 0], [4.6, -2, -4.4], [4.4, -5, -9.6], [-1.6, -7.4, -13]];
+    prisma(m, s, q[0], q[1], 1.9, 1.7, 6, casca); prisma(m, s, q[1], q[2], 1.7, 1.25, 6, casca); espinho(m, s, q[2], q[3], 1.25, ponta);
+    for (const [b, d] of [[q[1], [1, -3.4, -6.6]], [[4.5, -3.8, -7.4], [0.8, -5.2, -9.2]]]) espinho(m, s, b, d, 0.85, ponta);
+  },
+
+  olhosDe: {
+    /* Arregalados: brancos demais, com a pupila do tamanho de um alfinete. */
+    arregalados(m, a, s, p, v) { for (const [x, y, r] of [[-3.8, 9.2, 2.7], [3.8, 8.8, 2.2]]) { mancha(m, x, y, r * 1.12, r * 1.24, -8.2, cor(PRETO_DO_TERROR), 10); mancha(v, x, y, r * 0.72, r * 0.8, -8.36, cor('#e9e2c4'), 10); mancha(v, x + 0.2, y - 0.1, 0.42, 0.5, -8.5, cor(PRETO_DO_TERROR), 7); } },
+    /* Buracos compridos que escorrem até o queixo. */
+    vazios(m, a, s, p, v) {
+      const preto = cor(PRETO_DO_TERROR);
+      for (const l of [1, -1]) {
+        mancha(m, l * 3.7, 9, 2.3, 3.6, -8.2, preto, 10); mancha(v, l * 3.6, 8.2, 0.42, 0.55, -8.4, cor('#f2eddc'), 7);
+        for (const [dx, y2, w] of [[-1, 2.4, 0.55], [0.3, -1.5, 0.75], [1.2, 3.4, 0.4]]) rachar(m, [[l * (3.7 + dx), 6.8, -8.35], [l * (3.8 + dx), 5, -8.1], [l * (3.7 + dx), y2, -7.9]], w, preto);
+      }
+    },
+    /* Duas fendas em brasa, inclinadas. */
+    brasa(m, a, s, p, v) {
+      const fogo = cor('#ff8a2a'), claro = cor('#ffe08a');
+      for (const l of [1, -1]) { m.quad([l * 1, 8.9, -8.2], [l * 6.2, 11.8, -7.9], [l * 6, 8.4, -7.9], [l * 2.6, 6.8, -8.2], cor(PRETO_DO_TERROR)); v.quad([l * 1.8, 8.7, -8.4], [l * 5.6, 10.8, -8.15], [l * 5.3, 8.8, -8.15], [l * 2.9, 7.6, -8.4], fogo); v.tri([l * 2.8, 8.6, -8.55], [l * 4.8, 9.6, -8.35], [l * 4, 8.3, -8.45], claro); }
+    },
+    fendas(m, a, s, p, v) { for (const l of [1, -1]) { mancha(m, l * 3.8, 9.2, 2.9, 2.3, -8.2, cor(PRETO_DO_TERROR), 9); v.tri([l * 1.9, 9, -8.4], [l * 5.9, 9.7, -8.3], [l * 3.8, 8.1, -8.4], cor('#f4ecd0')); } },
+    /* Viseira quebrada: de um lado o vidro estalado, do outro um olho vermelho no buraco. */
+    visor(m, a, s, p, v) {
+      const preto = cor('#121016'), vidro = cor(mesclarHex(p.tenis, '#0a0a10', 0.35)), luz = cor('#ff3a2c');
+      tora(m, s, [[6, 7.9, 0.7, 0, -8.4], [11.4, 8.3, 0.7, 0, -8.4]], preto, 0.2);
+      placaDeRosto(m, 0.9, 6.9, 6.6, 10.6, -9.2, vidro);
+      for (const r of [[[2.6, 8.4], [4.2, 10.6]], [[2.6, 8.4], [6.4, 9]], [[2.6, 8.4], [1, 10.2]], [[2.6, 8.4], [5.2, 7]], [[2.6, 8.4], [1.2, 7.2]]]) rachar(a, r.map(([x, y]) => [x, y, -9.32]), 0.18, cor('#c9fff6'));
+      mancha(m, -4, 8.8, 3.5, 3.1, -9.25, cor(PRETO_DO_TERROR), 7, 0.3); // o lado que se partiu
+      mancha(v, -4, 8.8, 1.5, 1.5, -9.4, cor('#5a0c08'), 9); mancha(v, -4, 8.8, 0.95, 0.95, -9.5, luz, 9); mancha(v, -4, 8.8, 0.32, 0.32, -9.6, cor('#fff0e6'), 6);
+      for (const [x, y, b] of [[-7.4, 11.4, -2], [-1.2, 11.2, 0], [-6.6, 6.2, -1]]) m.tri([x - 0.9, y, -9.3], [x + 0.9, y, -9.3], [x - b * 0.6, y + (y > 9 ? -2 : 2), -9.7], vidro); // cacos
+    },
+    /* A aba do chapéu esconde tudo, menos duas luas acesas. */
+    sombra(m, a, s, p, v) {
+      const preto = cor(PRETO_DO_TERROR);
+      m.quad([-5.2, 14.4, -7.9], [5.2, 14.4, -7.9], [5.3, 7, -8.15], [-5.3, 7, -8.15], preto);
+      for (const l of [1, -1]) { m.quad([l * 5.2, 14.4, -7.9], [l * 7.95, 14, -5.1], [l * 8, 8, -5.2], [l * 5.3, 7, -8.15], preto); for (let i = 0; i < 6; i++) { const q = (k, r) => { const t = PI * (0.08 + 0.84 * k / 6); return [l * 3.9 + Math.cos(t) * r, 8.6 + Math.sin(t) * r * 0.9, -8.45]; }; v.quad(q(i, 2), q(i + 1, 2), q(i + 1, 1.15 - 0.25 * Math.sin(i / 5 * PI)), q(i, 1.15 - 0.25 * Math.sin(i / 5 * PI)), cor('#ffe9a8')); } }
+    },
+    /* A coroa desceu e cobre os olhos; só escorre o escuro por baixo. */
+    tapados(m, a, s, p) { const preto = cor(PRETO_DO_TERROR); for (const [x, y, w] of [[-5, 1, 0.6], [-3.6, -2, 0.9], [-2.2, 3, 0.5], [2.6, 0, 0.8], [4, -1.5, 0.7], [5.4, 3, 0.5]]) rachar(m, [[x, 9, -8.3], [x * 1.03, 6, -8.3], [x, y, -8]], w, preto); },
+    /* Olhos de mosca, feitos de muitas facetas, e mais quatro pequenos na testa. */
+    inseto(m, a, s, p, v) {
+      const base = mesclarHex(p.asa1, '#0c0a08', 0.5), aneis = [[3.9, 0], [3.3, -1.6], [1.9, -2.7], [0.1, -3.1]];
+      for (const l of [1, -1]) for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) { const q = (k, g) => [l * 4.7 + Math.cos(k * PI2 / 9) * aneis[g][0] * 0.86, 9.4 + Math.sin(k * PI2 / 9) * aneis[g][0], -6.9 + aneis[g][1] + Math.cos(k * PI2 / 9) * l * 0.7]; const acesa = (i * 5 + j * 3) % 7 === 0; (acesa ? v : m).quad(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), variar(cor(acesa ? '#d8ffb0' : base), s, 0.25), [l * 4.7, 9.4, -5]); }
+      for (const [x, y, r] of [[-1.4, 12.6, 0.62], [1.4, 12.6, 0.62], [0, 10.6, 0.5], [0, 14, 0.45]]) { mancha(m, x, y, r * 1.5, r * 1.5, -8.3, cor(PRETO_DO_TERROR), 7); mancha(v, x, y, r, r, -8.45, cor('#d8ffb0'), 7); }
+      for (const l of [1, -1]) { const q = [[l * 2.6, 15.4, -4.5], [l * 5.6, 22, -9.5], [l * 9.6, 24.6, -15], [l * 11.6, 22, -18.6]]; for (let i = 0; i < 3; i++) prisma(m, s, q[i], q[i + 1], 0.55 - i * 0.12, 0.45 - i * 0.12, 5, cor(mesclarHex(p.asa2, '#0a0806', 0.4))); } // antenas
+    }
+  },
+  /* A parte de cima da boca; a de baixo é o queixo. */
+  bocaDe: {
+    sorriso(m, a, s, p) {
+      const preto = cor(PRETO_DO_TERROR), dente = cor(DENTE);
+      dentada(m, s, { n: 13, y: 5.2, z: 0.3, rx: 5.7, rz: 7.2, comp: 3.1, d: -1, tom: dente });
+      for (const l of [1, -1]) { // o sorriso sobe até as orelhas
+        const c = [[5, 5.4, -7.9], [6.8, 6.3, -6.9], [7.9, 8, -5.2], [8.3, 10.4, -2.4]].map(([x, y, z]) => [l * x, y, z]), e = [1.5, 1.35, 0.9, 0.1];
+        for (let i = 0; i < 3; i++) m.quad(somar(c[i], [0, e[i], 0]), somar(c[i + 1], [0, e[i + 1], 0]), somar(c[i + 1], [0, -e[i + 1], 0]), somar(c[i], [0, -e[i], 0]), preto);
+        for (let i = 0; i < 6; i++) { const t = i / 6 * 2.7, k = Math.floor(t), q = entre(c[k], c[k + 1], t - k), h = misturar(e[k], e[k + 1], t - k), f = [l * 0.16, 0, -0.16]; for (const d of [1, -1]) m.tri(somar(somar(q, [0, d * h, 0]), f), somar(somar(q, [l * 0.5, d * h, 0.5]), f), somar(somar(q, [l * 0.2, -d * h * 0.15, 0.2]), f), dente); }
+      }
+    },
+    comprida(m, a, s, p) { dentada(m, s, { n: 9, y: 5.2, z: 0.3, rx: 4.9, rz: 7.1, comp: 3.8, r: 0.42, d: -1, tom: cor(DENTE) }); },
+    presas(m, a, s, p) { dentada(m, s, { n: 10, y: 5.2, z: 0.3, rx: 5.6, rz: 7.2, comp: (t, i) => i === 2 || i === 7 ? 6.4 : 2, r: 0.75, d: -1, tom: cor(DENTE) }); },
+    metal(m, a, s, p) { dentada(m, s, { n: 11, y: 5.2, z: 0.3, rx: 5.6, rz: 7.2, comp: 2.2, d: -1, tom: cor('#b7bcc0') }); tora(m, s, [[4.4, 6.5, 6.9, 0, 0], [5.8, 7.2, 7.5]], cor('#3f4349')); },
+    /* Resto da máscara preso no nariz, com os dentes rasgando o pano. */
+    mascara(m, a, s, p) { tora(m, s, [[4.6, 6.6, 7, 0, 0.1], [7.4, 7.9, 8.2]], cor(p.camisa)); farrapos(m, s, 4.9, 6.7, 7.1, 12, 4, cor(mesclarHex(p.camisa, '#000000', 0.25))); dentada(m, s, { n: 11, y: 5, z: 0.1, rx: 5.6, rz: 7.2, comp: 3.6, d: -1, tom: cor(DENTE) }); },
+    mandibulas(m, a, s, p) { const c = cor(mesclarHex(p.pele, '#14100c', 0.55)); tora(m, s, [[-1.6, 2.2, 2, 0, -4.4], [1.4, 3.6, 3.6, 0, -3.8], [4.9, 4.8, 5.2, 0, -2.4]], c); for (const x of [-1.8, -0.6, 0.6, 1.8]) espinho(m, s, [x, 0.6, -7.2], [x * 1.3, -3.8, -8.6], 0.5, cor(GARRA)); }
+  },
+  /* Sem nada dentro do elmo, só um vulto com dentes e dois olhos. */
+  sombra(m, a, s, p, v) {
+    const preto = cor('#0b0910'), luz = cor(p.brilho);
+    tora(m, s, [[3.4, 5, 5.2, 0, -0.2], [6, 7, 7], [11.5, 7.2, 7.2], [15.5, 4, 4.4]], preto);
+    for (let i = 0; i < 9; i++) { const t = (i / 9 - 0.1) * PI2, x = Math.cos(t) * 5, z = Math.sin(t) * 5; if (z > -3) tora(m, s, [[4.4, 1.5, 1.4, x, z], [-2 - s() * 4, 0.9, 0.9, x * 0.8, z * 0.8], [-8 - s() * 7, 0.05, 0.05, x * 0.5 + s() * 2, z * 0.6 + 2]], preto); } // fiapos de sombra
+    for (const l of [1, -1]) { v.tri([l * 1.4, 7.6, -7.5], [l * 5.8, 10.4, -6.9], [l * 5.2, 7.2, -7.1], luz); v.tri([l * 2.6, 7.9, -7.65], [l * 4.9, 9.3, -7.3], [l * 4.5, 7.8, -7.4], cor('#ffffff')); }
+    dentada(m, s, { n: 9, y: 4, z: 0, rx: 4.7, rz: 6.2, comp: 3.2, d: -1, tom: cor(DENTE) });
+  },
+  /* Crânio rachado, com um pedaço faltando e luz por dentro. */
+  caveira(m, a, s, p, v) {
+    const osso = cor(p.osso), preto = cor(PRETO_DO_TERROR), luz = cor(p.brilho);
+    tora(m, s, [[4.4, 5.8, 6.6], [7, 8.2, 8], [12, 8.7, 8.6], [16, 7.2, 7.4], [17.8, 4, 4.4]], osso);
+    tora(m, s, [[-5, 2.8, 2.4, 0, 0], [0, 4.4, 4, 0, 0], [4.6, 5.4, 5.8, 0, 0]], preto);
+    for (const l of [1, -1]) {
+      m.quad([l * 1.2, 7.6, -8.9], [l * 5.2, 5.6, -8.6], [l * 7, 9.4, -8.1], [l * 2.2, 11.4, -8.9], preto); m.tri([l * 2.2, 11.4, -8.9], [l * 7, 9.4, -8.1], [l * 5.6, 12, -8.5], preto);
+      mancha(v, l * 4, 8.6, 0.95, 1.1, -9.15, luz, 8); mancha(v, l * 4, 8.6, 0.4, 0.5, -9.3, cor('#ffffff'), 6);
+      prisma(m, s, [l * 2.4, 5.5, -8.1], [l * 7.9, 6.4, -4.4], 1, 0.9, 5, osso);
+    }
+    m.tri([-1.1, 5, -8.6], [1.1, 5, -8.6], [0, 7.4, -8.95], preto);
+    const falta = [[-6.8, 14.6, -5.8], [-4.2, 16.4, -6.6], [-1.4, 15.8, -7.9], [-1.8, 13.2, -8.75], [-4.4, 12.3, -8.75], [-6.9, 12.9, -7]];
+    falta.forEach((q, i) => { const n = falta[(i + 1) % falta.length], c = [-4.2, 14.2, -8.1]; m.tri(somar(q, [0, 0, -0.25]), somar(n, [0, 0, -0.25]), c, preto); });
+    lasca(a, s, [-5.6, 13.4, -8.2], [-2.6, 15, -8.2], 0.7, luz, 0.5);
+    for (const r of [[[-1.8, 13.4], [0.6, 12.4], [1, 10.4], [0.2, 8]], [[-4.4, 12.4], [-5, 11], [-4.2, 10.4]], [[-1.5, 15.4], [1.8, 14.6], [3.4, 13], [6, 13.4]]]) rachar(m, r.map(([x, y]) => [x, y, -8.95]), 0.42, preto);
+    dentada(m, s, { n: 10, y: 4.8, z: 0, rx: 5.2, rz: 7, comp: 3.4, r: 0.85, d: -1, tom: cor(mesclarHex(p.osso, '#5a5038', 0.2)) });
+  },
+  gomos(m, s, linhas) { for (let i = 0; i < 8; i++) { const t = i / 8 * PI2, x = Math.cos(t) * 4.8, z = Math.sin(t) * 4.8; tora(m, s, linhas.map(([y, r, k]) => [y, r, r, x * k, z * k]), cor(i % 2 ? '#8f4d1c' : '#6b3715'), 0.42); } },
+  /* Abóbora podre, partida ao meio na boca, acesa por dentro. */
+  abobora(m, a, s, p, v) {
+    const luz = cor('#ffb03a'), preto = cor(PRETO_DO_TERROR), casca = cor('#7d4218');
+    PARTES_DE_TERROR.gomos(m, s, [[5, 4.4, 1], [10.6, 4.8, 1], [14, 2.7, 0.75]]);
+    tora(a, s, [[3.9, 7.2, 7.2], [5.1, 7.4, 7.4]], cor('#c25a14')); tora(a, s, [[-2, 3, 3], [4, 5, 5]], cor('#ff8a1e'));
+    for (let i = 0; i < 11; i++) { const t = ((i + 0.5) / 11 * 2 - 1) * 1.35, x = Math.sin(t) * 9, z = -Math.cos(t) * 9; m.tri([x - 1.1 * Math.cos(t), 5.6, z - 1.1 * Math.sin(t)], [x + 1.1 * Math.cos(t), 5.6, z + 1.1 * Math.sin(t)], [x * 0.96, 1.6 + s() * 1.8, z * 0.96], variar(casca, s, 0.15)); }
+    for (const l of [1, -1]) { m.tri([l * 0.7, 7, -9.7], [l * 7, 8, -9.1], [l * 5.4, 13.4, -9.1], preto); v.tri([l * 1.5, 7.4, -9.85], [l * 6.1, 8.3, -9.4], [l * 5, 12, -9.4], luz); m.tri([l * 3.4, 8.2, -10], [l * 4.4, 8.4, -9.9], [l * 4.3, 10.8, -9.9], preto); }
+    for (const r of [[[2, 15, -6.6], [1.2, 12.6, -9.3], [-0.4, 11, -9.75], [0.2, 9, -9.8]], [[-6, 13.6, -7], [-7.2, 11, -7.6], [-6.6, 8.6, -8.6]]]) rachar(m, r, 0.4, preto);
+    const cipo = cor('#3c4a24'), q = [[0, 12.8, 0], [-1.4, 17, 0.8], [-4.4, 19.6, -1], [-7.8, 18.2, -4], [-10.4, 13.4, -6], [-10.9, 7, -5.6], [-9.8, 1.4, -6.4]];
+    for (let i = 0; i < 6; i++) prisma(m, s, q[i], q[i + 1], 1.7 - i * 0.24, 1.46 - i * 0.24, 5, cipo);
+    for (const [b, f] of [[q[2], [-2.6, 23.4, -2.4]], [q[4], [-14.6, 14.6, -8]], [q[5], [-14, 5, -8]]]) espinho(m, s, b, f, 0.7, cipo);
+  },
+  fundoDaAbobora(m, a, s, p) { // em torno do eixo, 4,4 acima da base e 5 para trás
+    const casca = cor('#7d4218'), c = new Malha(), T = ([x, y, z]) => [x, y - 4.4, z - 5];
+    PARTES_DE_TERROR.gomos(c, s, [[-1.4, 2.4, 0.7], [1.4, 4.3, 0.96], [3.4, 4.4, 1]]);
+    for (let i = 0; i < 10; i++) { const t = (i / 9 * 2 - 1) * 1.25, x = Math.sin(t) * 9, z = -Math.cos(t) * 9; c.tri([x - 1.1 * Math.cos(t), 3, z - 1.1 * Math.sin(t)], [x + 1.1 * Math.cos(t), 3, z + 1.1 * Math.sin(t)], [x * 0.97, 6 + s() * 1.6, z * 0.97], variar(casca, s, 0.15)); }
+    for (let i = 0; i < c.posicoes.length; i += 3) m.posicoes.push(...T(c.posicoes.slice(i, i + 3)));
+    m.cores.push(...c.cores);
+    tora(a, s, [[-1.6, 6.4, 6.4, 0, -5], [-0.9, 6.9, 6.9, 0, -5]], cor('#ff8a1e'));
+  },
+  /* Sorrisão: a bola se parte no sorriso e a metade de baixo cai como uma tampa. Óculos tortos, com uma lente
+     arrancada e um olho vermelho no lugar. As rachaduras acendem por dentro. */
+  esfera(m, a, s, p, v) {
+    const [R, CY] = medidasDaBola(p), corte = CORTE_DA_BOLA * PI, yc = CY + Math.cos(corte) * R * 0.97, rc = Math.sin(corte) * R, preto = cor(PRETO_DO_TERROR);
+    PARTES_DE_TERROR.calota(m, s, p, 0, CORTE_DA_BOLA, 9, [0, CY, 0]);
+    tora(a, s, [[yc - 0.5, rc * 0.84, rc * 0.84], [yc + 0.3, rc * 0.96, rc * 0.96]], cor(mesclarHex(p.sorriso, '#0c0203', 0.72)), 0.3);
+    tora(m, s, [[yc - 9, 2.6, 2.4, 0, 2.6], [yc, 5.6, 4, 0, 2.6]], preto);
+    PARTES_DE_TERROR.dentesDaBola(a, s, p, yc + 0.5, rc * 0.95, -1, 0);
+    const em = (u, w, k) => [-u * R * k, CY + (w * 0.92 + 0.07) * R * 0.97 * k, -Math.sqrt(Math.max(0.01, 1 - u * u - (w * 0.92 + 0.07) ** 2)) * R * k], fogo = cor(mesclarHex(p.sorriso, '#ff5a30', 0.6));
+    for (const [u1, v1, u2, v2] of RISCOS) {
+      if (v1 < -0.4 || v2 < -0.4) continue;
+      const fora = Math.hypot(u1, v1) > Math.hypot(u2, v2), [x1, y1, x2, y2] = fora ? [u2, v2, u1, v1] : [u1, v1, u2, v2], k = 1.16, c = [[x1, y1], [misturar(x1, x2, 0.5) + 0.03, misturar(y1, y2, 0.5) - 0.02], [Math.min(0.92, Math.max(-0.92, x2 * k)), Math.max(-0.38, y2 * k)]];
+      rachar(m, c.map(([u, w]) => em(u, w, 1.02)), 0.5, preto); rachar(a, c.slice(0, 2).map(([u, w]) => em(u, w, 1.035)), 0.2, fogo);
+    }
+    oculosDePixel(m, a, p, ['########################', '##o#o######..####..#####', '.##o#o#####..###....#.#.', '..##o#o###.....#........', '...######...............'], -0.13);
+    mancha(m, -4.9, CY + 0.5, 3.2, 3.1, -R * 1.02, preto, 10); // o buraco da lente que falta
+    mancha(v, -4.9, CY + 0.3, 2, 2, -R * 1.02 - 0.2, cor('#7d120c'), 10); mancha(v, -4.9, CY + 0.3, 1.35, 1.35, -R * 1.02 - 0.3, cor('#ff3b26'), 10); mancha(v, -4.9, CY + 0.3, 0.3, 1.1, -R * 1.02 - 0.4, preto, 6);
+  },
+  /* Fatia da bola, de um ângulo a outro a partir do alto (em voltas de PI). */
+  calota(m, s, p, de, ate, H, [cx, cy, cz]) {
+    const [R] = medidasDaBola(p), V = 18, em = (i, j) => { const t = i / V * PI2, f = misturar(de, ate, j / H) * PI; return [cx + Math.sin(t) * Math.sin(f) * R, cy + Math.cos(f) * R * 0.97, cz + Math.cos(t) * Math.sin(f) * R]; };
+    for (let j = 0; j < H; j++) for (let i = 0; i < V; i++) m.quad(em(i, j), em(i + 1, j), em(i + 1, j + 1), em(i, j + 1), variar(cor(mesclarHex(p.bola, '#2c2f30', 0.5 * suave(0.45, 1, misturar(de, ate, (j + 0.5) / H)))), s, 0.05), [cx, cy, cz]);
+  },
+  /* Dentes de gente, largos e acesos, em volta de quase toda a bola. */
+  dentesDaBola(a, s, p, y, r, d, z0) {
+    const N = 26;
+    for (let i = 0; i < N; i++) {
+      const t = ((i + 0.5) / N * 2 - 1) * 2, w = 2 / N * 2 * r * 0.44, c = [Math.sin(t) * r, y, z0 - Math.cos(t) * r], l = [Math.cos(t) * w, 0, Math.sin(t) * w], h = (3.2 - 1.3 * Math.abs(t) / 2) * (0.85 + s() * 0.3), f = [Math.sin(t) * 0.5, 0, -Math.cos(t) * 0.5];
+      const claro = 1 - Math.abs(t) / 2.3, tom = variar(cor(mesclarHex(p.sorriso, '#ffc08c', 0.2 + 0.55 * claro * claro)), s, 0.12), escuro = cor(mesclarHex(p.sorriso, '#120203', 0.35)), P = (k, e, q = 1) => somar(somar(somar(c, l, k * q), [0, 1, 0], d * e), f);
+      a.quad(P(-1, 0), P(1, 0), P(1, h * 0.72), P(-1, h * 0.72), tom); a.quad(P(-1, h * 0.72), P(1, h * 0.72), P(1, h, 0.55), P(-1, h, 0.55), tom);
+      a.quad(somar(P(-1, 0), f, -0.5), somar(P(1, 0), f, -0.5), somar(P(1, h * 0.8), f, -0.5), somar(P(-1, h * 0.8), f, -0.5), escuro);
+    }
+  },
+  metadeDeBaixo(m, a, s, p) { // o eixo fica na borda de trás do corte
+    const [R] = medidasDaBola(p), corte = CORTE_DA_BOLA * PI, rc = Math.sin(corte) * R, z0 = -EIXO_DA_BOLA * R, topo = Math.cos(corte) * R * 0.97, lingua = cor(mesclarHex(p.sorriso, '#1a0408', 0.35));
+    PARTES_DE_TERROR.calota(m, s, p, CORTE_DA_BOLA, 1, 5, [0, -topo, z0]);
+    tora(a, s, [[-0.5, rc * 0.94, rc * 0.94, 0, z0], [0, rc * 0.96, rc * 0.96, 0, z0]], cor(mesclarHex(p.sorriso, '#0c0203', 0.6)), 0.3);
+    PARTES_DE_TERROR.dentesDaBola(a, s, p, -0.3, rc * 0.93, 1, z0);
+    tora(m, s, [[0.2, 2.6, rc * 0.7, 0, z0], [0.9, 2.1, rc * 0.64, 0, z0]], lingua);
+  },
+
+  cabelo(m, a, s, p) {
+    if (p.cabeca !== 'normal' || p.penteado === 'nenhum') return;
+    PARTES_DO_BONECO.cabelo(m, a, s, p);
+    const fio = cor(p.cabelo), mechas = p.penteado === 'longo' ? (p.elmo === 'nenhum' ? [[-7.2, 1.7, -12], [-5.6, 1.1, -3], [0.3, 0.9, 4.5], [5, 1, -2], [7.2, 1.7, -14]] : [[-7.4, 1.6, -11], [7.4, 1.6, -13], [5.2, 0.9, 2]]) : p.penteado === 'rabo' ? [[-6.6, 1.2, -4], [6.8, 1.1, -6]] : p.penteado === 'curto' && !chapeuFirme(p) ? [[-6.6, 1.3, 6], [-0.6, 1.1, 10.4], [6.6, 1.2, 5]] : [];
+    for (const [x, w, y] of mechas) tora(m, s, [[14.6, w, 0.5, x * 0.92, -8], [9, w * 0.9, 0.45, x, -9], [misturar(9, y, 0.6), w * 0.7, 0.4, x * 1.04, -9.1], [y, 0.1, 0.1, x * 0.98, -8.4]], variar(fio, s, 0.12)); // mechas sebosas na frente do rosto
+  },
+
+  /* --- chapéus --- */
+  chapeu(m, a, s, p, v) {
+    const c1 = cor(p.chapeu1), c2 = cor(p.chapeu2), preto = cor(PRETO_DO_TERROR);
+    if (p.cabeca === 'normal' && p.chapeu === 'coroa') { // pontas compridas; a faixa desceu até os olhos
+      const n = 12, r = 9.2, e = (i, q, y) => { const t = i / n * PI2; return [Math.cos(t) * r * q, y, Math.sin(t) * r * q]; };
+      for (let k = 0; k < n; k++) {
+        const claro = variar(c1, s, 0.14), alto = (k % 2 ? 9 : 17) * (0.8 + s() * 0.4), meio = e(k + 0.5, 1.1 + s() * 0.2, 11.6 + alto);
+        m.quad(e(k, 1, 7.6), e(k + 1, 1, 7.6), e(k + 1, 1.04, 12), e(k, 1.04, 12), claro); m.tri(e(k + 0.06, 1.04, 11.8), e(k + 0.94, 1.04, 11.8), meio, claro); m.tri(e(k + 0.06, 0.9, 11.8), e(k + 0.94, 0.9, 11.8), meio, cor(mesclarHex(p.chapeu1, '#000000', 0.4)));
+        espinho(m, s, e(k + 0.5, 1, 8.2), e(k + 0.5, 1.1, 4.2 + s()), 0.7, claro); // também descem
+      }
+      for (const l of [1, -1]) { const q = (x, y) => [l * x, y, -9.35 + Math.max(0, x - 4) * 0.5]; m.quad(q(1, 10.4), q(6, 11.4), q(5.8, 8.6), q(1.8, 8.6), preto); a.quad(q(2, 9.9), q(5, 10.5), q(4.8, 9.3), q(2.5, 9.2), c2); mancha(a, l * 3.5, 9.8, 0.5, 0.5, -9.6, cor('#ffd9c8'), 6); }
+    } else if (p.chapeu === 'mago') { // ponta quebrada que cai para o lado, com um olho no meio
+      const y = { normal: 14.6, caveira: 14, abobora: 13.6, sem: 11, esfera: 14.4 }[p.cabeca];
+      tora(m, s, [[y - 1, 15, 15], [y + 0.4, 14.4, 14.4]], c1, 0.5); farrapos(m, s, y - 0.6, 14.6, 14.6, 15, 5, c1);
+      tora(m, s, [[y, 9.3, 9.3], [y + 3, 8.6, 8.6]], c2, 0.45);
+      tora(m, s, [[y + 2.6, 8.5, 8.5], [y + 9, 6.4, 6.4, 0.6, 0.4], [y + 15, 4.6, 4.6, 2.6, 1], [y + 20, 3.2, 3.2, 6.4, 1.6], [y + 21.4, 2.3, 2.5, 10.6, 2]], [c1, c1, variar(c1, s, 0.3), c1], 0.42);
+      prisma(m, s, [10.2, y + 20.6, 2], [14.4, y + 13.6, 2.4], 2.2, 1.2, 6, c1); espinho(m, s, [14.4, y + 13.8, 2.4], [14.8, y + 7, 3], 1.25, c1);
+      mancha(m, 0.5, y + 8.2, 4, 3, -7.4, preto, 10); mancha(a, 0.5, y + 8.2, 3, 2, -7.6, c2, 10); mancha(m, 0.5, y + 8.2, 0.7, 1.9, -7.8, preto, 8);
+    } else if (p.chapeu === 'cartola') { // a cartola também morde
+      PARTES_DO_BONECO.chapeu(m, a, s, p, v);
+      const y = { normal: 14.6, caveira: 14, abobora: 13.6, sem: 11, esfera: 14.4 }[p.cabeca];
+      mancha(m, 0, y + 9, 6, 2.6, -9.6, preto, 12); for (let i = 0; i < 8; i++) for (const d of [1, -1]) { const x = (i - 3.5) * 1.35; m.tri([x - 0.6, y + 9 + d * 2.4 * Math.sqrt(1 - (x / 6.2) ** 2), -9.8], [x + 0.6, y + 9 + d * 2.4 * Math.sqrt(1 - (x / 6.2) ** 2), -9.8], [x, y + 9 + d * 0.3, -9.9], cor(DENTE)); }
+    } else PARTES_DO_BONECO.chapeu(m, a, s, p, v);
+  },
+  elmo(m, a, s, p) { // o mesmo elmo, rachado na testa
+    PARTES_DO_BONECO.elmo(m, a, s, p);
+    if (p.elmo !== 'nenhum') for (const r of [[[2.4, 18.6, -11.5], [1, 16.4, -11.9], [2.2, 14, -11.6], [0.6, 11.4, -11.95], [1.2, 9, -11.75]], [[2.2, 14, -11.6], [4.4, 13, -11.1], [5.4, 14.4, -10.7]], [[-4.6, 17, -11], [-3.4, 14.6, -11.3], [-5.4, 12.6, -10.7]]]) rachar(m, r.map(q => somar(q, [0, 0, -0.1])), 0.36, cor(PRETO_DO_TERROR));
+  },
+
+  /* --- asas: a direita, com a raiz na origem --- */
+  asa(m, a, s, p) {
+    const rumo = g => [Math.cos(g * PI / 180), Math.sin(g * PI / 180), 0], viraz = r => [-r[1], r[0], 0], osso = cor(mesclarHex(p.osso, '#5a5038', 0.15)), c1 = cor(p.asa1), c2 = cor(p.asa2);
+    if (p.asas === 'anjo') { // só o osso e as penas que sobraram, pretas na ponta
+      const braco = [[0, 0, 0], [8, 11, 1.4], [20, 17, 2.4], [33, 13, 2.4], [40, 4, 2]], ponto = t => { const k = Math.min(3, Math.floor(t * 4)); return entre(braco[k], braco[k + 1], t * 4 - k); };
+      for (let i = 0; i < 4; i++) { prisma(m, s, braco[i], braco[i + 1], 1.5 - i * 0.25, 1.3 - i * 0.3, 6, osso); tora(m, s, [[braco[i + 1][1] - 1.1, 1.3, 1.3, braco[i + 1][0], braco[i + 1][2]], [braco[i + 1][1] + 1.1, 1.3, 1.3, braco[i + 1][0], braco[i + 1][2]]], osso); }
+      const escura = cor(mesclarHex(p.asa1, '#0b090c', 0.62)), ponta = cor('#0d0b0f');
+      for (let i = 0; i < 13; i++) { const t = (i + 0.5) / 13, r = rumo(-112 + 62 * t + (s() - 0.5) * 22); if ([2, 6, 9].includes(i)) { espinho(m, s, ponto(t), somar(ponto(t), r, 7 + s() * 6), 0.5, osso); continue; } pena(m, s, somar(ponto(t), [0, 0, 0.9]), r, viraz(r), 14 + 15 * Math.sin(t * 2.6) * (0.7 + s() * 0.5), 4.6, i % 3 ? escura : c1, ponta); }
+    } else if (p.asas === 'dragao') { // membrana em tiras
+      const C = [15, 21, 2], F = [[47, 25, 3], [45, 3, 4], [32, -14, 4], [14, -20, 3], [3, -12, 1]];
+      prisma(m, s, [0, 0, 0], [6, 13, 1.5], 1.9, 1.5, 6, c1); prisma(m, s, [6, 13, 1.5], C, 1.5, 1.3, 6, c1); espinho(m, s, C, [18, 30, 1], 1.3, osso); espinho(m, s, [6, 13, 1.5], [1, 20, 2], 1, osso);
+      F.slice(0, 4).forEach(f => { prisma(m, s, C, f, 1, 0.4, 5, c1); espinho(m, s, f, somar(f, [(f[0] - C[0]) * 0.16, (f[1] - C[1]) * 0.16, 0]), 0.45, osso); });
+      for (let i = 0; i < 4; i++) for (let k = 0; k < 5; k++) { const q = t => entre(F[i], F[i + 1], t), t1 = k / 5, t2 = t1 + 0.16, longe = [0.98, 0.5, 0.72, 0.42, 0.9][(k + i * 2) % 5]; m.tri(C, entre(C, q(t1), longe * 0.94), entre(C, q((t1 + t2) / 2), longe), variar(c2, s, 0.2)); m.tri(C, entre(C, q((t1 + t2) / 2), longe), entre(C, q(t2), longe * 0.9), variar(c2, s, 0.2)); }
+    } else {
+      PARTES_DO_BONECO.asa(m, a, s, p);
+      if (p.asas === 'borboleta') for (const [x, y, r] of [[23, 16, 7.4], [17, -13.5, 5]]) for (const [z, d] of [[-0.5, -1], [3.4, 1]]) { // as manchas das asas são olhos
+        mancha(a, x, y, r, r * 0.8, z, cor('#e6dfb4'), 12); mancha(a, x, y, r * 0.58, r * 0.6, z + d * 0.3, cor(mesclarHex(p.asa1, '#c8ff3a', 0.5)), 10); mancha(a, x, y, r * 0.17, r * 0.56, z + d * 0.6, cor(PRETO_DO_TERROR), 8);
+      }
+      if (p.asas === 'fogo') for (let i = 0; i < 11; i++) { const r = rumo(88 - i * 15 + s() * 8), b = somar([1, 0, 0.9], r, 2 + s() * 3); pena(m, s, b, r, viraz(r), 17 + s() * 16, 5.5, cor('#1a100d'), cor('#0c0807')); } // penas queimadas por cima das brasas
+      if (p.asas === 'cristal') for (let i = 0; i < 9; i++) { const r = rumo(95 - i * 22 + s() * 14), b = somar([3, 1, 2.4], r, 5 + s() * 8); lasca(m, s, b, somar(b, [r[0], r[1], (s() - 0.5) * 0.9], 16 + s() * 15), 1.5, cor('#15121d'), 0.25); }
+      if (p.asas === 'mecanica') for (const [g, d] of [[66, 30], [36, 33], [8, 27], [-22, 19]]) { const r = rumo(g), b = somar([8, 5, 2], r, d); espinho(m, s, b, somar(b, rumo(g - 55), 11), 1.5, cor('#7d4a30')); prisma(a, s, somar(b, [0, 0, 1]), somar(b, [0, 0, 1.8]), 0.9, 0.9, 6, cor('#ff3326')); }
+    }
+  },
+  /* Um gomo dos tentáculos que saem das costas do terno. */
+  tentaculo(m, a, s, p) { const c = cor(mesclarHex(p.terno, '#000000', 0.5)), i = p.gomo; prisma(m, s, [0, 0, 0], [0, 11.6, 0], 1.9 - i * 0.33, i === 5 ? 0.03 : 1.57 - i * 0.33, 6, c); }
+};
+const CORTE_DA_BOLA = 0.6, EIXO_DA_BOLA = 0.72;
 
 /* ==========================================================================
    19. INTERFACE
@@ -8238,53 +8646,62 @@ function montarCenarioBackrooms(fase) {
 }
 
 /* --- o monstro --- */
-/* Mesmas roupas, partes do corpo e acessórios de quem joga, com as cores mortas. */
-function deformarPersonagem(p) {
-  const q = { ...p, mascote: 'nenhum' };
-  for (const c in q) if (COR_HEX.test(q[c])) q[c] = mesclarHex(mesclarHex(q[c], '#77714f', 0.3), '#0a0907', 0.42);
-  return q;
-}
+/* O corpo é o boneco com as peças de PARTES_DE_TERROR. Aqui ficam as proporções, a boca e o jeito de se mexer. */
 function criarMonstro() {
-  const boneco = criarBoneco(), { raiz, rig } = boneco, { quadril, tronco, cabeca, lados } = rig, sorte = sorteador(13);
-  // Membros esticados e desiguais, tronco fino e comprido, cabeça grande demais.
-  tronco.scale.set(0.84, 1.26, 0.86); cabeca.scale.set(1.5, 1.34, 1.42);
-  lados[0].braco.scale.set(0.84, 1.78, 0.84); lados[0].antebraco.scale.set(0.9, 1.12, 0.9);
-  lados[1].braco.scale.set(0.95, 1.3, 0.95); lados[1].antebraco.scale.set(1.25, 1.05, 1.25);
-  for (const d of lados) d.coxa.scale.set(0.82, 1.42, 0.82);
+  const boneco = criarBoneco(), { raiz, rig, osso, refazer } = boneco, { quadril, tronco, cabeca, lados } = rig;
+  // Membros compridos e desiguais, tronco fino.
+  tronco.scale.set(0.88, 1.24, 0.9);
+  lados[0].braco.scale.set(0.95, 1.7, 0.95); lados[0].antebraco.scale.set(0.95, 1.16, 0.95);
+  lados[1].braco.scale.set(1, 1.36, 1); lados[1].antebraco.scale.set(1.2, 1.12, 1.2);
+  for (const d of lados) d.coxa.scale.set(0.88, 1.42, 0.88);
 
-  // O rosto por cima do seu: olhos acesos de tamanhos diferentes e uma boca que passa do queixo.
-  const rosto = new THREE.Group(), olhos = new Malha(), fundo = new Malha(), dentes = new Malha(), luz = new THREE.Color(1, 1, 0.92), preto = cor('#050304'), osso = cor('#cfc59a');
-  const disco = (m, x, y, rx, ry, z, tom) => { for (let i = 0; i < 9; i++) { const p = k => [x + Math.cos(k * PI2 / 9) * rx, y + Math.sin(k * PI2 / 9) * ry, z]; m.tri([x, y, z], p(i + 1), p(i), tom); } };
-  disco(fundo, -3.5, 9.6, 2.9, 3.3, -9.5, preto); disco(fundo, 3.7, 8.9, 2.3, 2.6, -9.5, preto);
-  disco(olhos, -3.4, 9.5, 1.05, 1.25, -9.7, luz); disco(olhos, 3.7, 9, 0.6, 0.7, -9.7, luz);
-  const boca = new THREE.Group(), dentro = new Malha();
-  disco(dentro, 0, -1.7, 4.8, 5.8, -9.55, preto); // cobre a boca de antes
-  for (let i = 0; i < 7; i++) {
-    const x = (i - 3) * 1.22, y = 5.8 * Math.sqrt(1 - (x / 4.8) ** 2) * 0.96;
-    for (const l of [1, -1]) dentes.tri([x - 0.54, -1.7 + l * y, -9.8], [x + 0.54, -1.7 + l * y, -9.8], [x + (sorte() - 0.5) * 0.5, -1.7 + l * (y - (l > 0 ? 1.6 : 1.3) - sorte() * 1.5), -9.9], osso);
+  const aceso = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }); // os olhos não somem na neblina
+  for (const o of [cabeca, tronco]) o.add(o.vidro = new THREE.Mesh(new THREE.BufferGeometry(), aceso));
+  const queixo = osso(cabeca, 0, 0, 0), pincas = [1, -1].map(l => { const o = osso(cabeca, l * 3.6, 3.4, -3.6); o.l = l; return o; }), barriga = osso(tronco, 0, 7.6, 0), foco = new THREE.Group();
+  const bracos = [[1, 15.5, 1], [-1, 16, 1.25], [1, 8.5, 2], [-1, 9, 2.2]].map(([l, y, abre], n) => { // tentáculos: seis gomos presos um no outro
+    const gomos = [osso(tronco, l * 2.6, y, 4.6)];
+    while (gomos.length < 6) gomos.push(osso(gomos[gomos.length - 1], 0, 11, 0));
+    return { l, n, abre, gomos };
+  });
+
+  let relogio = 0, tique = 0, torto = 0.34, fome = 0, tipo = '', comBracos = false;
+  function vestir(de) {
+    const p = deformarPersonagem(de), noPeito = peitoAberto(p), naBola = p.cabeca === 'esfera', [R, CY] = medidasDaBola(p);
+    boneco.vestir(p);
+    tipo = noPeito ? 'peito' : p.cabeca === 'normal' ? TERROR.boca(p) : p.cabeca;
+    const k = { esfera: 1.28, abobora: 1.3, sem: 1.22 }[p.cabeca] || 1.3;
+    cabeca.scale.set(k, tipo === 'comprida' ? k * 1.1 : k, k); cabeca.position.y = naBola ? 24.6 : p.cabeca === 'abobora' ? 25.6 : p.cabeca === 'sem' ? 23.4 : 26.6;
+    queixo.position.set(0, ...(naBola ? [CY + Math.cos(CORTE_DA_BOLA * PI) * R * 0.97, EIXO_DA_BOLA * R] : p.cabeca === 'abobora' ? [4.4, 5] : [4.6, 3.4])); queixo.scale.y = tipo === 'comprida' ? 1.7 : 1;
+    refazer(queixo, 'queixo', p, 21); refazer(barriga, noPeito ? 'bocaDoPeito' : null, p, 22);
+    for (const o of pincas) { refazer(o, tipo === 'mandibulas' ? 'pinca' : null, p, 23); o.scale.x = o.l; }
+    comBracos = p.tronco === 'terno' && p.asas === 'nenhuma';
+    for (const b of bracos) b.gomos.forEach((o, gomo) => refazer(o, comBracos ? 'tentaculo' : null, { ...p, gomo }, 24 + gomo));
+    (noPeito ? tronco : cabeca).add(foco); foco.position.set(0, noPeito ? 11.5 : naBola ? CY - 3 : 5.4, 0); // o que a câmera olha no susto
   }
-  const chapado = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }), sumido = comNeblina(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-  boca.add(dentro.criar(sumido), dentes.criar(sumido)); rosto.add(fundo.criar(sumido), olhos.criar(chapado), boca); // os olhos não somem na neblina
-  cabeca.add(rosto);
 
-  let relogio = 0, tique = 0, torto = 0.34, fome = 0;
   return {
-    raiz, cabeca, vestir: p => boneco.vestir(deformarPersonagem(p)),
+    raiz, cabeca, foco, vestir, perto: () => tipo === 'peito' ? 50 : 39, // até onde ele chega no susto
     /* `e`: o mesmo que `animar` do boneco recebe, mais `cacando` e `bote` (0 a 1). */
     animar(dt, e) {
+      const bote = e.bote || 0;
       relogio += dt;
       boneco.animar(dt, { desvio: 0, giro: 0, pitch: 0, impacto: 0, voando: false, festa: false, comFaca: false, mao: 'direita', emote: null, ...e });
       quadril.position.y += 13.6;
-      if (!poucoMovimento && (tique -= dt) < 0) { tique = 0.25 + Math.random() * 1.6; torto = Math.random() < 0.3 ? -0.75 : 0.2 + Math.random() * 0.45; } // a cabeça estala para um lado
+      if (!poucoMovimento && (tique -= dt) < 0) { tique = 0.25 + Math.random() * 1.6; torto = Math.random() < 0.3 ? -0.6 : 0.16 + Math.random() * 0.4; } // a cabeça estala para um lado
       fome += ((e.cacando ? 1 : 0) - fome) * (1 - Math.exp(-dt * 6));
-      cabeca.rotation.z += misturar(torto, torto * 0.35, e.bote || 0) + (poucoMovimento ? 0 : Math.sin(relogio * 23) * 0.025 * (1 + 2 * fome));
-      cabeca.rotation.x += 0.12 * fome; tronco.rotation.x -= 0.16 + 0.1 * Math.sin(relogio * 1.3); tronco.rotation.z += 0.09;
+      cabeca.rotation.z += misturar(torto, torto * 0.3, bote) + (poucoMovimento ? 0 : Math.sin(relogio * 23) * 0.022 * (1 + 2 * fome));
+      cabeca.rotation.x += 0.12 * fome + (tipo === 'peito' ? 0 : 0.16 * bote); tronco.rotation.x -= 0.16 + 0.1 * Math.sin(relogio * 1.3); tronco.rotation.z += 0.07;
+      if (tipo === 'peito') tronco.rotation.x += 0.2 * bote; // empina para mostrar a boca
       const treme = poucoMovimento ? 0 : Math.sin(relogio * 17) * 0.07;
       lados.forEach((d, i) => { // caçando, estende os braços para você
-        d.braco.rotation.x = misturar(d.braco.rotation.x * 0.5, 1.25 + (i ? 0.25 : 0) + treme * (i ? 1 : -1), fome); d.braco.rotation.z = misturar(d.braco.rotation.z, d.l * 0.2, fome);
+        d.braco.rotation.x = misturar(d.braco.rotation.x * 0.5, 1.2 + (i ? 0.25 : 0) + treme * (i ? 1 : -1), fome); d.braco.rotation.z = misturar(d.braco.rotation.z, d.l * (0.24 + 0.3 * bote), fome);
         d.antebraco.rotation.x = misturar(d.antebraco.rotation.x, 0.42 - i * 0.2, fome);
       });
-      boca.scale.y = 0.5 + 0.55 * fome + 0.5 * (e.bote || 0) + Math.sin(relogio * 9) * 0.06 * fome; boca.position.y = (1 - boca.scale.y) * 1;
+      // A boca: entreaberta rondando, aberta caçando e escancarada no bote.
+      const abre = limitar(0.14 + 0.3 * fome + 0.5 * bote + (poucoMovimento ? 0 : Math.sin(relogio * 11) * 0.05 * (fome + 0.3)), 0.04, 1);
+      queixo.rotation.x = -abre * ({ esfera: 0.82, abobora: 0.62, comprida: 0.72 }[tipo] || 0.95); barriga.scale.y = 0.35 + abre * 0.85;
+      for (const o of pincas) o.rotation.y = -o.l * (abre * 0.85 - 0.16);
+      if (comBracos) for (const b of bracos) b.gomos.forEach((o, i) => { const t = relogio * (poucoMovimento ? 0.3 : 1.5) + b.n * 1.7 - i * 0.62; o.rotation.z = i ? b.l * (0.2 - 0.13 * i * fome) + Math.sin(t) * 0.2 : -b.l * b.abre + Math.sin(t) * 0.12; o.rotation.x = i ? -0.16 * fome + Math.cos(t * 0.8) * 0.13 : 0.35 - 0.5 * fome; }); // chegam por cima dos ombros
     }
   };
 }
@@ -8444,15 +8861,15 @@ const backrooms = {
   },
   /* A câmera vira para ele, que chega com o rosto na altura dos seus olhos. */
   olharParaEle(dt) {
-    const c = this.captura, m = this.monstro, k = suave(0, 0.2, c.t), treme = poucoMovimento ? 0 : 1.6 * Math.exp(-c.t * 1.5), vira = Math.atan2(Math.sin(c.yaw - c.de), Math.cos(c.yaw - c.de)), d = misturar(c.dist, 46, suave(0.05, 0.42, c.t));
+    const c = this.captura, m = this.monstro, k = suave(0, 0.2, c.t), treme = poucoMovimento ? 0 : 1.6 * Math.exp(-c.t * 1.5), vira = Math.atan2(Math.sin(c.yaw - c.de), Math.cos(c.yaw - c.de)), d = misturar(c.dist, m.perto(), suave(0.05, 0.42, c.t));
     c.t += dt;
     camera.position.set(c.x + Math.sin(c.t * 61) * treme, c.y + Math.sin(c.t * 73) * treme, c.z + Math.sin(c.t * 67) * treme);
     camera.rotation.set(misturar(c.pitch, 0, k), c.de + vira * k, Math.sin(c.t * 47) * treme * 0.012);
     m.raiz.visible = true; terceira.boneco.raiz.visible = false; terceira.recuo = 0;
     m.animar(dt, { vel: 0, velY: 0, noChao: true, cacando: true, bote: suave(0.05, 0.4, c.t) });
     m.raiz.rotation.y = c.yaw + PI; m.raiz.position.set(c.x - Math.sin(c.yaw) * d, 0, c.z - Math.cos(c.yaw) * d);
-    m.raiz.updateMatrixWorld(true); m.cabeca.getWorldPosition(vAlvo);
-    m.raiz.position.y = c.y - vAlvo.y - 7; m.raiz.position.x += (c.x - Math.sin(c.yaw) * d - vAlvo.x) * k; m.raiz.position.z += (c.z - Math.cos(c.yaw) * d - vAlvo.z) * k; // o rosto no centro da tela
+    m.raiz.updateMatrixWorld(true); m.foco.getWorldPosition(vAlvo);
+    m.raiz.position.y = c.y - vAlvo.y; m.raiz.position.x += (c.x - Math.sin(c.yaw) * d - vAlvo.x) * k; m.raiz.position.z += (c.z - Math.cos(c.yaw) * d - vAlvo.z) * k; // o rosto no centro da tela
   },
 
   /* A cada quadro: lâmpadas, chaves, monstro, sons e avisos na tela. */
