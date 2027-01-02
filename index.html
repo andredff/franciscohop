@@ -1607,16 +1607,16 @@ function validarFaca(bruta) {
    6. PERSONAGEM: O QUE DÁ PARA PERSONALIZAR
    Todos os itens são desenhos próprios deste jogo.
    ========================================================================== */
-const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol', tecido2: 'Estampa da capa',
+const CORES_PERSONAGEM = { pele: 'Pele', cabelo: 'Cabelo', camisa: 'Camisa', calca: 'Calça', tenis: 'Tênis', bola: 'Cabeça redonda', sorriso: 'Sorrisão', terno: 'Terno', ternoCamisa: 'Terno, camisa', gravata: 'Gravata', osso: 'Ossos', ossoPerna: 'Perna de osso', brilho: 'Brilho dos ossos', asa1: 'Asas, base', asa2: 'Asas, pontas', tecido: 'Capa e cachecol', tecido2: 'Estampa da capa',
   chapeu1: 'Chapéu', chapeu2: 'Chapéu, detalhe', mascote1: 'Mascote', mascote2: 'Mascote, detalhe',
   elmoFaixa: 'Elmo, faixa', elmoBorda: 'Elmo, bordas', elmoPena1: 'Elmo, penas da frente', elmoPena2: 'Elmo, penas de trás', elmoPedra: 'Elmo, pedras',
   chifreFogo: 'Fogo dos chifres', chifreBase: 'Chifres de fogo, base', chifrePonta: 'Chifres de fogo, ponta', carro1: 'Carro', carro2: 'Carro, neon' };
 /* Cada parte do corpo se escolhe sozinha. É só aparência: o jogador continua sendo a mesma caixa. */
-const PERNAS = curta => ({ normal: 'Normal', curta, espectral: 'Espectral', sem: 'Sem perna' }), BRACOS = { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem braço' };
+const PERNAS = curta => ({ normal: 'Normal', terno: 'Terno', curta, espectral: 'Espectral', sem: 'Sem perna' }), BRACOS = { normal: 'Normal', terno: 'Terno', osso: 'Esqueleto', sem: 'Sem braço' };
 const PARTES_DO_CORPO = { cabeca: 'Cabeça', tronco: 'Tronco', bracoD: 'Braço direito', bracoE: 'Braço esquerdo', pernaD: 'Perna direita', pernaE: 'Perna esquerda' };
 const OPCOES_PERSONAGEM = {
-  cabeca: { normal: 'Normal', sem: 'Sem cabeça', caveira: 'Caveira', abobora: 'Abóbora' },
-  tronco: { normal: 'Normal', osso: 'Esqueleto', sem: 'Sem tronco' }, bracoD: BRACOS, bracoE: BRACOS, pernaD: PERNAS('Osso grande'), pernaE: PERNAS('Osso menor'),
+  cabeca: { normal: 'Normal', sem: 'Sem cabeça', caveira: 'Caveira', abobora: 'Abóbora', esfera: 'Sorrisão' },
+  tronco: { normal: 'Normal', terno: 'Terno', osso: 'Esqueleto', sem: 'Sem tronco' }, bracoD: BRACOS, bracoE: BRACOS, pernaD: PERNAS('Osso grande'), pernaE: PERNAS('Osso menor'),
   elmo: { nenhum: 'Nenhum', azul: 'Azul', ouro: 'Dourado', gelo: 'Gelo', brasa: 'Brasa', sombra: 'Sombrio', mata: 'Mata', aurora: 'Aurora', seu: 'Suas cores' },
   rosto: { sorriso: 'Sorriso', serio: 'Sério', bravo: 'Bravo', oculos: 'Óculos', mascara: 'Máscara' },
   penteado: { curto: 'Curto', espetado: 'Espetado', longo: 'Longo', rabo: 'Rabo de cavalo', nenhum: 'Sem cabelo' },
@@ -1656,7 +1656,7 @@ const LIMITES_PERSONAGEM = { asaTam: [60, 140, 100] }; // [mínimo, máximo, pad
 const PERSONAGEM_PADRAO = {
   cabeca: 'normal', tronco: 'normal', bracoD: 'normal', bracoE: 'normal', pernaD: 'normal', pernaE: 'normal',
   elmo: 'nenhum', asas: 'nenhuma', asaTam: 100, acessorios: '', rosto: 'sorriso', penteado: 'curto',
-  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f', tecido2: '#ffcb4a',
+  pele: '#d99a6c', cabelo: '#3a2430', camisa: '#ff7250', calca: '#1f5563', tenis: '#fff3dc', bola: '#d5d9d8', sorriso: '#b9261a', terno: '#1b1b21', ternoCamisa: '#f4f1ea', gravata: '#a3161c', osso: '#e4dcc4', ossoPerna: '#474a45', brilho: '#35e3c8', asa1: '#fffaf0', asa2: '#ffdf9a', tecido: '#c8352f', tecido2: '#ffcb4a',
   chapeu: 'nenhum', chapeu1: '#35e3c8', chapeu2: '#c04bff', capaEstampa: 'lisa', mascoteFala: 'sim', mascote: 'nenhum', mascote1: '#eef4ff', mascote2: '#7fd0ff',
   elmoFaixa: '#d8436f', elmoBorda: '#ffe3a3', elmoPena1: '#ffffff', elmoPena2: '#ffb3cb', elmoPedra: '#35e3c8',
   chifreFogo: '#4ff3f0', chifreBase: '#38393f', chifrePonta: '#2466b5', carro1: '#d5dbe4', carro2: '#35e3c8'
@@ -1666,6 +1666,7 @@ const foraDaRoupa = c => /^(mascote|carro)/.test(c); // trocar de conjunto não 
 const comPar = (nome, cores, tipo) => ({ [nome]: tipo, [nome + '1']: cores[tipo][0], [nome + '2']: cores[tipo][1] });
 const comChapeu = tipo => comPar('chapeu', CORES_DO_CHAPEU, tipo), comMascote = tipo => comPar('mascote', CORES_DO_MASCOTE, tipo);
 const comAsas = tipo => ({ asas: tipo, asa1: CORES_DAS_ASAS[tipo][0], asa2: CORES_DAS_ASAS[tipo][1] });
+const DE_TERNO = { tronco: 'terno', bracoD: 'terno', bracoE: 'terno', pernaD: 'terno', pernaE: 'terno' };
 const CONJUNTOS = [
   ['Saltador', {}],
   ['Guerreira alada', { elmo: 'ouro', penteado: 'longo', cabelo: '#e0a84a', rosto: 'serio', camisa: '#f4ead2', calca: '#a8743a', tenis: '#6b4423', ...comAsas('anjo') }],
@@ -1677,7 +1678,8 @@ const CONJUNTOS = [
   ['Magia', { ...comChapeu('mago'), rosto: 'serio', penteado: 'longo', cabelo: '#efe8dc', camisa: '#3b2f7d', calca: '#2a2257', tenis: '#ffd84a', acessorios: 'capa', tecido: '#4a3a9c', tecido2: '#ffd84a', capaEstampa: 'estrela' }],
   ['Realeza', { ...comChapeu('coroa'), penteado: 'curto', camisa: '#f4ead2', calca: '#5a1530', tenis: '#ffc23d', acessorios: 'capa', tecido: '#a81f3d', tecido2: '#ffc23d', capaEstampa: 'listras' }],
   ['Skatista', { ...comChapeu('bone'), penteado: 'curto', camisa: '#efe6d2', calca: '#3a4a6b', tenis: '#c8352f' }],
-  ['Piloto', { rosto: 'oculos', penteado: 'espetado', cabelo: '#25e8ff', camisa: '#2b323d', calca: '#1a1f27', tenis: '#35e3c8', ...comAsas('mecanica') }]
+  ['Piloto', { rosto: 'oculos', penteado: 'espetado', cabelo: '#25e8ff', camisa: '#2b323d', calca: '#1a1f27', tenis: '#35e3c8', ...comAsas('mecanica') }],
+  ['Sorrisão', { cabeca: 'esfera', pele: '#d6dad9', ...DE_TERNO }]
 ];
 
 function validarPersonagem(bruto) {
@@ -3694,6 +3696,7 @@ function lasca(m, sorte, a, b, raio, tom, barriga = 0.35) {
   p.forEach((q, i) => { const n = p[(i + 1) % 4]; m.tri(a, q, n, variar(tom, sorte, 0.2), c); m.tri(b, q, n, variar(tom, sorte, 0.2), c); });
 }
 /* Placa fina na frente de alguma coisa: olhos, boca, listras. */
+const corDoPescoco = p => ({ normal: cor(p.pele), esfera: cor(mesclarHex(p.bola, '#3c4248', 0.3)) })[p.cabeca];
 const placaDeRosto = (m, x0, y0, x1, y1, z, tom) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], tom);
 
 /* --- peças --- */
@@ -3701,7 +3704,7 @@ const JOELHO_DE_OSSO = [2.5, -12.7]; // onde a perna de osso grande dobra, a par
 /* Curva de um chifre de fogo, da raiz à ponta: [para o lado, altura, raio]. */
 const CHIFRE = [[2.6, 0.9, 1.95], [5.2, 2.6, 2.05], [7.8, 4, 2.05], [10.1, 5.8, 1.85], [11.7, 8.4, 1.55], [12.4, 11.6, 1.4], [12.1, 14.6, 1.18], [11.2, 17.4, 0.82], [9.6, 21, 0.03]];
 /* Onde os chifres de fogo se apoiam: altura e profundidade mudam com a cabeça e com o elmo, para não atravessar as penas. */
-const BASE_DO_FOGO = p => { const elmo = p.elmo !== 'nenhum'; return [{ abobora: elmo ? 12.2 : 14.4, caveira: 15.4 }[p.cabeca] ?? 16.2, elmo ? -4.6 : -1]; };
+const BASE_DO_FOGO = p => { const elmo = p.elmo !== 'nenhum'; return [{ abobora: elmo ? 12.2 : 14.4, caveira: 15.4, esfera: elmo ? 14 : 18 }[p.cabeca] ?? 16.2, elmo ? -4.6 : -1]; };
 
 /* Labaredas: gotas translúcidas que nascem embaixo, sobem encolhendo e recomeçam. Ficam todas em uma
    malha só, refeita a cada quadro (96 pontos). */
@@ -3726,17 +3729,53 @@ function criarLabaredas() {
   }
   return { malha, vestir, mover };
 }
+/* Cabeça redonda: [raio, altura do centro]. Encolhe um pouco debaixo de elmo ou chapéu, para caber neles. */
+const medidasDaBola = p => p.elmo !== 'nenhum' || chapeuFirme(p) ? [9.5, 8.9] : [10.5, 9.9];
+/* Riscos em volta do centro do rosto, de ponta a ponta: [x, y, x, y], com o raio da cabeça valendo 1. */
+const RISCOS = [[-0.69, 0.34, -0.48, 0.24], [-0.79, 0.16, -0.65, 0.12], [-0.62, 0.18, -0.43, 0.12], [-0.51, 0.32, -0.25, 0.15], [-0.45, 0.46, -0.28, 0.32], [-0.24, 0.4, -0.08, 0.2], [-0.15, 0.51, -0.1, 0.37], [0.01, 0.43, 0, 0.23],
+  [0.21, 0.51, 0.09, 0.37], [0.27, 0.39, 0.1, 0.21], [0.52, 0.46, 0.32, 0.29], [0.52, 0.32, 0.29, 0.18], [0.77, 0.32, 0.54, 0.21], [0.69, 0.18, 0.46, 0.12], [-0.69, -0.23, -0.49, -0.19], [-0.49, -0.29, -0.26, -0.19], [-0.3, -0.28, -0.53, -0.43],
+  [-0.06, -0.17, -0.24, -0.36], [-0.04, -0.32, -0.16, -0.48], [0.09, -0.12, 0.02, -0.45], [0.16, -0.35, 0.14, -0.51], [0.19, -0.14, 0.34, -0.38], [0.37, -0.27, 0.52, -0.44], [0.36, -0.16, 0.56, -0.29], [0.53, -0.19, 0.76, -0.32]];
+/* Óculos em quadradinhos: # é preto, o é o reflexo, ponto é vazio. */
+const OCULOS = ['########################', '##o#o######..###o#o#####', '.##o#o#####..####o#o###.', '..##o#o###....####o#o#..', '...######......######...'];
 const PARTES_DO_BONECO = {
   tronco(m, a, s, p) {
     PARTES_DO_BONECO.sobreOsOmbros(m, a, s, p);
     if (p.tronco === 'sem') return;
     if (p.tronco === 'osso') return PARTES_DO_BONECO.costelas(m, a, s, p);
+    if (p.tronco === 'terno') return PARTES_DO_BONECO.paleto(m, a, s, p);
     const camisa = cor(p.camisa), claro = cor(mesclarHex(p.camisa, '#fff3dc', 0.75));
     tora(m, s, [[-3, 7.4, 4.8], [1.2, 7.7, 5]], cor(mesclarHex(p.calca, '#000000', 0.35)));
     tora(m, s, [[1.2, 7.4, 4.7], [6, 7.8, 5.2], [13, 10, 6.1], [18, 10.6, 5.9], [21, 7.6, 4.6]], camisa);
-    tora(m, s, [[20.8, 3.4, 3.3], [23.4, 3, 3]], p.cabeca === 'normal' ? cor(p.pele) : cor(mesclarHex(p.camisa, '#000000', 0.45)));
+    tora(m, s, [[20.8, 3.4, 3.3], [23.4, 3, 3]], corDoPescoco(p) ?? cor(mesclarHex(p.camisa, '#000000', 0.45)));
     // Duas divisas nas costas, como as setas da pista.
     for (const y of [8.5, 12.5]) for (const l of [1, -1]) m.quad([0, y + 2.6, 6.45], [l * 4.6, y - 0.6, 6.45], [l * 4.6, y - 2.6, 6.45], [0, y + 0.6, 6.45], claro);
+  },
+  /* Paletó: ombros retos, lapelas, camisa com gravata, dois botões e um lenço no bolso. */
+  paleto(m, a, s, p) {
+    const pano = cor(p.terno), lapela = cor(mesclarHex(p.terno, '#ffffff', 0.13)), escuro = cor(mesclarHex(p.terno, '#000000', 0.45)), camisa = cor(p.ternoCamisa), sombra = cor(mesclarHex(p.ternoCamisa, '#5b6270', 0.3)), gravata = cor(p.gravata);
+    const aneis = [[-4, 9.1, 5.8], [1.6, 8, 5.2], [6, 7.9, 5.3], [13, 10.2, 6.2], [18.6, 11.3, 6], [21.2, 7, 4.5]];
+    tora(m, s, aneis, pano, 0.3);
+    tora(m, s, [[20.6, 3.9, 3.8], [22.7, 3.4, 3.4]], camisa);
+    tora(m, s, [[21, 3, 3], [23.6, 2.8, 2.8]], corDoPescoco(p) ?? escuro);
+    tora(m, s, [[20.4, 5.6, 2, 0, 2.9], [22, 4.6, 1.4, 0, 2.9]], lapela); // gola atrás do pescoço
+    // Tudo o que vai na frente acompanha a curva do peito, um pouco acima do pano.
+    const fundo = y => { let i = 0; while (i < aneis.length - 2 && y > aneis[i + 1][0]) i++; const [b, c] = [aneis[i], aneis[i + 1]]; return misturar(b[2], c[2], (y - b[0]) / (c[0] - b[0])); };
+    const P = ([x, y], k) => [x, y, -fundo(y) - k], faixa = (linhas, k, t) => { for (let i = 0; i < linhas.length - 1; i++) { const [y1, e1, d1] = linhas[i], [y2, e2, d2] = linhas[i + 1]; m.quad(P([e1, y1], k), P([d1, y1], k), P([d2, y2], k), P([e2, y2], k), t); } };
+    faixa([[21.2, -3.5, 3.5], [18.6, -3.3, 3.3], [13, -1.9, 1.9], [7.6, 0, 0]], 0.1, camisa);
+    faixa([[19.6, -1.25, 1.25], [18.6, -1.15, 1.15], [17.5, -0.7, 0.7]], 0.42, cor(mesclarHex(p.gravata, '#ffffff', 0.12))); // nó
+    faixa([[17.5, -0.65, 0.65], [13, -1.3, 1.3], [10.6, -0.95, 0.95], [7.9, 0, 0]], 0.3, gravata);
+    for (const l of [1, -1]) {
+      m.tri(P([l * 0.2, 20.9], 0.5), P([l * 3.9, 21.1], 0.4), P([l * 2.5, 18.5], 0.5), sombra); // pontas do colarinho
+      faixa([[21.2, l * 3.3, l * 4.6], [18.6, l * 3, l * 6.1], [17, l * 2.65, l * 6.4]], 0.36, lapela);
+      faixa([[16.5, l * 2.55, l * 5], [13, l * 1.75, l * 4.4], [7.2, l * -0.1, l * 0.5]], 0.36, lapela);
+      m.tri(P([l * 2.65, 17], 0.36), P([l * 4.6, 17], 0.36), P([l * 2.55, 16.5], 0.36), lapela);
+      m.quad(P([l * 4.4, 3.4], 0.1), P([l * 7, 3.7], 0.1), P([l * 7, 2.7], 0.1), P([l * 4.4, 2.4], 0.1), escuro); // bolsos
+    }
+    for (const y of [5.9, 2.9]) { const q = P([0.5, y], 0.2), z = q[2]; placaDeRosto(m, 0.05, y - 0.45, 0.95, y + 0.45, z, cor(mesclarHex(p.terno, '#ffffff', 0.4))); }
+    m.tri(P([0.1, 1.9], 0.12), P([1.7, -3.9], 0.12), P([-1.7, -3.9], 0.12), escuro); // a abertura embaixo dos botões
+    m.quad(P([-6.5, 14.5], 0.12), P([-4.5, 14.2], 0.12), P([-4.5, 13.5], 0.12), P([-6.5, 13.8], 0.12), escuro);
+    m.quad(P([-6.3, 14.5], 0.3), P([-4.7, 14.25], 0.3), P([-4.9, 14.8], 0.3), P([-6.2, 15.6], 0.3), camisa);
+    for (const [y1, y2, w] of [[20.4, 1.6, 0.14], [1.6, -3.9, 0.3]]) m.quad([-w, y1, fundo(y1) + 0.12], [w, y1, fundo(y1) + 0.12], [w, y2, fundo(y2) + 0.12], [-w, y2, fundo(y2) + 0.12], escuro); // costura das costas
   },
   /* Esqueleto do tronco: bacia, coluna, costelas e clavículas. */
   costelas(m, a, s, p) {
@@ -3804,7 +3843,7 @@ const PARTES_DO_BONECO = {
   /* Chapéus. O cone de luz é translúcido (`v`) e flutua; os outros assentam na cabeça da vez. */
   chapeu(m, a, s, p, v) {
     if (p.chapeu === 'nenhum') return;
-    const c1 = cor(p.chapeu1), c2 = cor(p.chapeu2), y = { normal: 14.6, caveira: 14, abobora: 13.6, sem: 11 }[p.cabeca];
+    const c1 = cor(p.chapeu1), c2 = cor(p.chapeu2), y = { normal: 14.6, caveira: 14, abobora: 13.6, sem: 11, esfera: 14.4 }[p.cabeca];
     const roda = (n, r, h) => Array.from({ length: n }, (_, i) => { const t = i / n * PI2; return [Math.cos(t) * r, h, Math.sin(t) * r]; });
     if (p.chapeu === 'cone') {
       const b = p.elmo !== 'nenhum' ? 31 : 17.4, n = 18, aneis = [[0.06, 12], [5.6, 8.6], [11.4, 4.6], [17, 0]].map(([r, h]) => roda(n, r, b + h));
@@ -3882,6 +3921,21 @@ const PARTES_DO_BONECO = {
     tora(m, s, [[-7.4, 2.5, 2.6], [-8.6, 2.5, 2.6]], cor(p.tenis));
     tora(m, s, [[-8.4, 2, 2.3], [-10.4, 2.4, 2.7], [-12.4, 1.7, 2.1]], cor(p.pele));
   },
+  mangaDeTerno(m, a, s, p) { tora(m, s, [[2.4, 2.6, 3], [0.8, 3.4, 3.6], [-3, 3.5, 3.6], [-10.9, 2.7, 2.8]], cor(p.terno)); },
+  punhoDeTerno(m, a, s, p) {
+    const pele = cor(p.pele);
+    tora(m, s, [[0.7, 2.7, 2.8], [-4, 2.75, 2.8], [-8.5, 2.45, 2.6]], cor(p.terno));
+    tora(m, s, [[-8.3, 2.15, 2.3], [-9.3, 2.15, 2.3]], cor(p.ternoCamisa));
+    tora(m, s, [[-9, 1.9, 2.1], [-10.6, 2.4, 2.7], [-12.5, 1.7, 2.1]], pele);
+  },
+  coxaDeTerno(m, a, s, p) { tora(m, s, [[1.5, 3.4, 4], [-3, 4, 4.4], [-15, 3.35, 3.6]], cor(p.terno)); },
+  canelaDeTerno(m, a, s, p) { tora(m, s, [[0.8, 3.35, 3.6], [-6, 3.15, 3.4], [-12.9, 3.05, 3.5, 0, -0.1]], cor(p.terno)); },
+  sapato(m, a, s, p) {
+    const couro = cor(mesclarHex(p.terno, '#000000', 0.35)), sola = cor(mesclarHex(p.terno, '#8a6a48', 0.3)), luz = cor(mesclarHex(p.terno, '#ffffff', 0.5));
+    tora(m, s, [[0.6, 2.7, 3, 0, 0.2], [-0.9, 2.95, 4.3, 0, -1.1], [-2.7, 3.1, 6.3, 0, -2.5]], couro);
+    tora(m, s, [[-2.7, 3.2, 6.5, 0, -2.5], [-3.6, 3.1, 6.3, 0, -2.5]], sola);
+    m.quad([-1.2, -1.5, -6.6], [0.5, -1.5, -6.6], [0.4, -2, -7.7], [-1, -2, -7.7], luz); // brilho do couro
+  },
   coxa(m, a, s, p) { tora(m, s, [[1.5, 4, 4.4], [-3, 4.2, 4.5], [-15, 3.3, 3.5]], cor(p.calca)); },
   canela(m, a, s, p) {
     const calca = cor(p.calca);
@@ -3946,6 +4000,7 @@ const PARTES_DO_BONECO = {
     if (p.cabeca === 'sem') return;
     if (p.cabeca === 'caveira') return PARTES_DO_BONECO.caveira(m, a, s, p);
     if (p.cabeca === 'abobora') return PARTES_DO_BONECO.abobora(m, a, s, p);
+    if (p.cabeca === 'esfera') return PARTES_DO_BONECO.sorrisao(m, a, s, p);
     const preto = cor('#1d1420'), pele = cor(p.pele), z = -8.75;
     tora(m, s, [[0, 5.4, 5.4], [2, 7.5, 7.4], [8, 8.3, 8.2], [14, 7.8, 7.8], [16.6, 5.2, 5.4]], pele);
     if (p.rosto === 'oculos') {
@@ -4004,6 +4059,49 @@ const PARTES_DO_BONECO = {
     }
     m.tri([-0.9, 4.2, -8.5], [0.9, 4.2, -8.5], [0, 6, -8.9], preto);
     for (const x of [-3, -1.5, 0, 1.5, 3]) placaDeRosto(m, x - 0.22, 0.6, x + 0.22, 3.6, -7.9, preto);
+  },
+  /* Bola branca riscada, de óculos escuros e sorriso vermelho. O rosto é pintado em quadradinhos que acompanham a curva. */
+  sorrisao(m, a, s, p) {
+    const [R, CY] = medidasDaBola(p), centro = [0, CY, 0], V = 18, H = 12, px = 0.046;
+    const em = (i, j) => { const t = i / V * PI2, f = j / H * PI; return [Math.sin(t) * Math.sin(f) * R, CY + Math.cos(f) * R * 0.97, Math.cos(t) * Math.sin(f) * R]; };
+    for (let j = 0; j < H; j++) for (let i = 0; i < V; i++) {
+      const tom = variar(cor(mesclarHex(p.bola, '#3c4248', 0.34 * suave(0.5, 1, j / H))), s, 0.025);
+      if (j) m.tri(em(i, j), em(i + 1, j), em(i + (j === H - 1 ? 0 : 1), j + 1), tom, centro);
+      if (j < H - 1) m.tri(em(i, j), em(i + 1, j + 1), em(i, j + 1), tom, centro);
+    }
+    // `u` cresce para a direita de quem olha. O desenho sobe um pouco, para a boca não ficar embaixo da bola.
+    const noRosto = (u, v, k) => { const y = v * 0.92 + 0.07; return [-u * R * k, CY + y * R * k * 0.97, -Math.sqrt(Math.max(0.01, 1 - u * u - y * y)) * R * k]; };
+    const ponto = (u, v, w, h, k, tom) => m.quad(noRosto(u, v, k), noRosto(u + w, v, k), noRosto(u + w, v - h, k), noRosto(u, v - h, k), tom, centro);
+    const feitos = new Set();
+    for (const [u1, v1, u2, v2] of RISCOS) {
+      const n = Math.ceil(Math.max(Math.abs(u2 - u1), Math.abs(v2 - v1)) / px);
+      for (let i = 0; i <= n; i++) {
+        const c = Math.round(misturar(u1, u2, i / n) / px), l = Math.round(misturar(v1, v2, i / n) / px), chave = c + ' ' + l;
+        if (feitos.has(chave)) continue;
+        feitos.add(chave); ponto(c * px, l * px, px, px, 1.022, variar(cor(mesclarHex(p.bola, '#1c2126', 0.52)), s, 0.07));
+      }
+    }
+    // Boca: fina nos cantos e cheia no meio, com duas fileiras de dentes vermelhos.
+    const fundo = mesclarHex(p.sorriso, '#170203', 0.62), N = 40, FILAS = 8;
+    for (let i = 0; i < N; i++) {
+      const t = (i + 0.5) / N, u = -0.73 + i * 0.038, cheio = Math.pow(Math.sin(PI * t), 0.7), alto = -0.5 - 0.06 * cheio + Math.abs(t - 0.5) * 0.06, baixo = alto - 0.05 - 0.29 * cheio, h = (alto - baixo) / FILAS;
+      for (let j = 0; j < FILAS; j++) {
+        const borda = !j || j === FILAS - 1 || i < 2 || i > N - 3, decima = j < 5, k = (i + (decima ? 0 : 2)) % 4; // dente: três colunas e uma fresta
+        const claro = borda || !k || j === 4 ? 0 : (k === 2 ? 1 : 0.5) * (decima && j !== 2 ? 0.7 : 1) * (0.3 + 0.62 * Math.sin(PI * t) ** 2);
+        ponto(u, alto - j * h, 0.038, h, 1.024, variar(cor(borda ? fundo : claro ? mesclarHex(p.sorriso, '#ffc08c', claro) : mesclarHex(p.sorriso, '#170203', 0.16)), s, 0.1));
+      }
+    }
+    // Óculos: uma placa reta na frente e uma haste de cada lado.
+    const larg = R * 1.94 / 24, alt = 0.74, topo = CY + R * 0.18, z = -R - 1.1, preto = cor('#08080b'), lado = cor('#15151b'), branco = cor('#ffffff');
+    const cheio = (l, c) => (OCULOS[l]?.[c] ?? '.') !== '.';
+    OCULOS.forEach((linha, l) => [...linha].forEach((letra, c) => {
+      if (letra === '.') return;
+      const x1 = (12 - c) * larg, x2 = x1 - larg, y1 = topo - l * alt, y2 = y1 - alt, f = z + 0.9;
+      (letra === 'o' ? a : m).quad([x1, y1, z], [x2, y1, z], [x2, y2, z], [x1, y2, z], letra === 'o' ? branco : preto); // o reflexo brilha até no escuro
+      m.quad([x1, y1, f], [x2, y1, f], [x2, y2, f], [x1, y2, f], lado);
+      for (const [dl, dc, q, w] of [[-1, 0, [x1, y1], [x2, y1]], [1, 0, [x1, y2], [x2, y2]], [0, -1, [x1, y1], [x1, y2]], [0, 1, [x2, y1], [x2, y2]]]) if (!cheio(l + dl, c + dc)) m.quad([...q, z], [...w, z], [...w, f], [...q, f], lado);
+    }));
+    for (const l of [1, -1]) { const x = l * (12 * larg - 0.35), b = [x, topo - alt * 0.75, 0], q = [[-0.35, 0.74], [0.35, 0.74], [0.35, -0.74], [-0.35, -0.74]]; for (let k = 0; k < 4; k++) { const [o, w] = [q[k], q[(k + 1) % 4]], canto = (e, zz) => [b[0] + e[0], b[1] + e[1], zz]; m.quad(canto(o, z + 0.4), canto(w, z + 0.4), canto(w, 1.5), canto(o, 1.5), preto); } }
   },
   abobora(m, a, s, p) {
     const casca = cor('#ef7d22'), sombra = cor('#c95c14');
@@ -4178,10 +4276,10 @@ function criarBoneco() {
     const emChamas = p.acessorios.split(' ').includes('chifresFogo'), [yFogo, zFogo] = BASE_DO_FOGO(p);
     refazer(fogo, emChamas ? 'miolo' : null, p, 12); labaredas.vestir(emChamas && p.chifreFogo); fogo.position.set(0, yFogo + 2.6, zFogo); fogo.scale.set(1.25, 1.3, 1.25);
     refazer(alto, 'noAlto', p, 10); refazer(panos, 'panos', p, 11); refazer(chapeu, 'chapeu', p, 14); doCone = p.chapeu === 'cone';
-    solto = p.cabeca === 'sem'; ergue = p.cabeca === 'abobora' && p.elmo !== 'nenhum' ? 2.4 : 0; // para não tampar os olhos da abóbora
+    solto = p.cabeca === 'sem'; ergue = ['abobora', 'esfera'].includes(p.cabeca) && p.elmo !== 'nenhum' ? 2.4 : 0; // para não tampar os olhos da abóbora nem os óculos
     for (const d of lados) {
-      const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
-      const perna = { normal: ['coxa', 'canela', 'pe'], curta: d.l > 0 ? ['ossoGrande', 'pontaDoOssoGrande'] : ['ossoPequeno'], espectral: ['coxaDeOsso', 'canelaDeOsso', 'peDeOsso'], sem: [] }[p['perna' + L]];
+      const L = d.l > 0 ? 'D' : 'E', braco = { normal: ['braco', 'antebraco'], terno: ['mangaDeTerno', 'punhoDeTerno'], osso: ['bracoDeOsso', 'antebracoDeOsso'], sem: [] }[p['braco' + L]];
+      const perna = { normal: ['coxa', 'canela', 'pe'], terno: ['coxaDeTerno', 'canelaDeTerno', 'sapato'], curta: d.l > 0 ? ['ossoGrande', 'pontaDoOssoGrande'] : ['ossoPequeno'], espectral: ['coxaDeOsso', 'canelaDeOsso', 'peDeOsso'], sem: [] }[p['perna' + L]];
       refazer(d.braco, braco[0], p, 5); refazer(d.antebraco, braco[1], p, 6);
       d.canela.position.set(...(perna[0] === 'ossoGrande' ? JOELHO_DE_OSSO : [0, -15]), 0);
       refazer(d.coxa, perna[0], p, 7); refazer(d.canela, perna[1], p, 8); refazer(d.pe, perna[2], p, 13);
@@ -6956,7 +7054,7 @@ const camarim = {
     };
     const o = OPCOES_PERSONAGEM, itens = (nome, rotulo, detalhe) => ({ tipo: 'opcoes', nome, rotulo, detalhe, opcoes: o[nome], figuras: true });
     this.camposDeCor = montarCampos($('bCores'), Object.entries(CORES_PERSONAGEM).map(([nome, rotulo]) => ({ tipo: 'cor', nome, rotulo })), mudar);
-    const detalhes = { cabeca: 'Sem cabeça, o elmo flutua no lugar dela.', pernaD: 'Trocar a perna só muda a aparência. A altura e a colisão são as mesmas.' };
+    const detalhes = { cabeca: 'Sem cabeça, o elmo flutua no lugar dela.', tronco: 'O terno completo está no conjunto Sorrisão.', pernaD: 'Trocar a perna só muda a aparência. A altura e a colisão são as mesmas.' };
     this.camposDoCorpo = montarCampos($('bCorpo'), Object.entries(PARTES_DO_CORPO).map(([nome, rotulo]) => itens(nome, rotulo, detalhes[nome])), mudar);
     this.camposDeAsa = montarCampos($('bItens'), [
       itens('elmo', 'Elmos alados', 'Escolha um pronto ou mude as cores logo abaixo.'), itens('chapeu', 'Chapéus', 'O cone de luz combina com tudo. Os outros tiram o elmo.'), itens('asas', 'Asas'),
@@ -7019,7 +7117,8 @@ const camarim = {
     // Só as cores que aparecem no personagem de agora.
     const tem = (...a) => a.some(x => p.acessorios.split(' ').includes(x)), pernas = [p.pernaD, p.pernaE], bracos = [p.bracoD, p.bracoE], deOsso = p.cabeca === 'caveira' || p.tronco === 'osso' || pernas.includes('espectral'), curta = pernas.includes('curta');
     const usada = {
-      pele: comRosto || bracos.includes('normal') || pernas.includes('normal'), cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
+      pele: comRosto || bracos.includes('normal') || bracos.includes('terno') || pernas.includes('normal'), bola: p.cabeca === 'esfera', sorriso: p.cabeca === 'esfera',
+      terno: [p.tronco, ...bracos, ...pernas].includes('terno'), ternoCamisa: [p.tronco, ...bracos].includes('terno'), gravata: p.tronco === 'terno', cabelo: comRosto, camisa: p.tronco === 'normal' || bracos.includes('normal') || p.rosto === 'mascara',
       calca: p.tronco === 'normal' || pernas.includes('normal') || pernas.includes('espectral'), tenis: pernas.includes('normal') || bracos.includes('normal') || p.rosto === 'oculos',
       osso: deOsso || bracos.includes('osso') || tem('chifres'), ossoPerna: curta, brilho: deOsso || curta, asa1: p.asas !== 'nenhuma', asa2: p.asas !== 'nenhuma', tecido: tem('capa', 'cachecol'), tecido2: tem('capa') && p.capaEstampa !== 'lisa',
       chapeu1: p.chapeu !== 'nenhum', chapeu2: p.chapeu !== 'nenhum', mascote1: p.mascote !== 'nenhum', mascote2: p.mascote !== 'nenhum', carro1: false, carro2: false, // as do carro ficam junto dos emotes
@@ -7044,6 +7143,7 @@ const camarim = {
     const um = lista => lista[Math.floor(Math.random() * lista.length)], p = { ...PERSONAGEM_PADRAO };
     for (const nome in OPCOES_PERSONAGEM) p[nome] = nome in PARTES_DO_CORPO && Math.random() < 0.6 ? 'normal' : um(Object.keys(OPCOES_PERSONAGEM[nome]));
     if (p.tronco === 'sem') p.tronco = 'normal';
+    if (p.tronco === 'terno') for (const c in DE_TERNO) if (p[c] === 'normal') p[c] = 'terno'; // paletó não combina com manga curta
     Object.assign(p, p.chapeu !== 'nenhum' && comChapeu(p.chapeu), this.soMascote());
     if (chapeuFirme(p)) p.elmo = 'nenhum';
     p.acessorios = juntarAcessorios(Object.keys(ACESSORIOS).filter(a => Math.random() < 0.25 && !(a === 'chifresFogo' && chapeuFirme(p))));
@@ -7159,7 +7259,7 @@ const camarim = {
   fotografar(destino) {
     const [tipo, qual] = destino.dataset.item.split('/'), { boneco } = this, manequim = this.manequim ??= criarBoneco();
     const base = { ...PERSONAGEM_PADRAO, camisa: '#2b7485', cabelo: '#4a3340' };
-    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, ...(qual === 'seu' && coresDoElmo({ ...dados.personagem, elmo: 'seu' })), [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)), ...(tipo === 'chapeu' && qual !== 'nenhum' && comChapeu(qual)), ...(tipo === 'mascote' && qual !== 'nenhum' && comMascote(qual)) };
+    const p = tipo === 'conjunto' ? { ...PERSONAGEM_PADRAO, ...CONJUNTOS[qual][1] } : { ...base, ...(qual === 'seu' && coresDoElmo({ ...dados.personagem, elmo: 'seu' })), ...(tipo === 'tronco' && qual === 'terno' && DE_TERNO), [tipo]: qual, ...(tipo === 'asas' && qual !== 'nenhuma' && comAsas(qual)), ...(tipo === 'chapeu' && qual !== 'nenhum' && comChapeu(qual)), ...(tipo === 'mascote' && qual !== 'nenhum' && comMascote(qual)) };
     const bicho = tipo === 'mascote' && qual !== 'nenhum', modelo = bicho ? this.bicho ??= criarMascote() : manequim;
     const lado = tipo.endsWith('D') ? 1 : tipo.endsWith('E') ? -1 : 0;
     const [giro, alto, y, h, w] = {
